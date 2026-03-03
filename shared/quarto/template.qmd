@@ -1,0 +1,129 @@
+---
+title: "[Project Title]"
+subtitle: "[Project Subtitle — e.g., 'Climate Risk Analytics Portfolio | Project X']"
+author: "[Author Name]"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  html:
+    theme: [flatly, "../../shared/quarto/styles.css"]
+    toc: true
+    toc-depth: 3
+    toc-title: "Contents"
+    number-sections: true
+    embed-resources: true
+    smooth-scroll: true
+    anchor-sections: true
+    code-fold: true
+    df-print: paged
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+---
+
+```{r setup, include=FALSE}
+library(here)
+source(here::here("shared/R/utils.R"))
+```
+
+::: {.callout-important appearance="default"}
+## Executive Summary
+
+<!-- GUIDANCE: Write this section last. 150–250 words.
+     Structure: (1) what question this analysis addresses, (2) key findings with numbers,
+     (3) recommended action or decision implication.
+     Audience: a CRO or Head of Underwriting who reads only this section. -->
+
+*[Executive summary text here. Replace with 150–250 words covering the analytical question, headline findings, and decision implications.]*
+:::
+
+## 1. Introduction
+
+<!-- GUIDANCE: State the analytical context, purpose of this report, and how it fits within the
+     broader Climate Risk Analytics Portfolio. Keep to 2–3 paragraphs. -->
+
+*[Introduction text here.]*
+
+## 2. Methodology
+
+<!-- GUIDANCE: Describe data sources, processing steps, and the analytical approach.
+     Sub-sections for: 2.1 Data Sources, 2.2 Processing Pipeline, 2.3 Analytical Method.
+     Include equations where relevant using LaTeX notation: $equation$ or $$block equation$$.
+     Cite every dataset — full citations in Data Provenance section. -->
+
+### 2.1 Data Sources
+
+*[Describe datasets used, their provenance, spatial/temporal resolution.]*
+
+### 2.2 Processing Pipeline
+
+*[Describe data processing steps: cleaning, harmonisation, normalisation.]*
+
+### 2.3 Analytical Method
+
+*[Describe the core analytical approach. Include equations where relevant.]*
+
+## 3. Results
+
+<!-- GUIDANCE: Lead with the main findings. Use figures and tables to support.
+     Figures: assign meaningful captions. Reference in text as "Figure X".
+     Avoid dense tables — prefer charts for comparisons. -->
+
+*[Results text and figures here.]*
+
+## 4. Limitations
+
+<!-- GUIDANCE: Be explicit. State: model assumptions that may not hold in practice,
+     data quality issues or gaps, geographic or temporal scope constraints,
+     what this analysis cannot conclude. Readers trust transparent limitations. -->
+
+*[Explicit limitations here. Do not omit this section.]*
+
+## 5. Uncertainty
+
+<!-- GUIDANCE: Quantify uncertainty where possible. State whether bounds are:
+     one-sigma (68% CI), 95% CI, or expert judgement ranges.
+     Separate: parameter uncertainty (input data quality) from
+     model uncertainty (analytical approach choices). -->
+
+*[Uncertainty discussion here. Include quantified bounds where available.]*
+
+## 6. Glossary
+
+<!-- GUIDANCE: Define every acronym on first use in the text, then collect here.
+     Standard portfolio terms to include (as applicable):
+     IPCC AR6, TCFD, SSP, RCP, HEV (Hazard-Exposure-Vulnerability),
+     AEP (Annual Exceedance Probability), basis risk, ILS, NGFS, GHCN, ERA5, CHIRPS.
+     Format: **Term**: Definition. -->
+
+**ERA5**: ECMWF Reanalysis v5 — a global climate reanalysis dataset produced by the European Centre for Medium-Range Weather Forecasts (ECMWF), providing hourly estimates of atmospheric variables from 1940 to present.
+
+**CHIRPS**: Climate Hazards Group InfraRed Precipitation with Station data — a high-resolution (0.05°) global rainfall dataset from 1981 to near-present.
+
+**HEV**: Hazard-Exposure-Vulnerability framework — the standard risk decomposition used in IPCC AR6, ISO 31000, and UNDRR frameworks. Risk = f(Hazard, Exposure, Vulnerability).
+
+**TCFD**: Task Force on Climate-related Financial Disclosures — an industry-led framework for voluntary climate risk disclosure, structured around Governance, Strategy, Risk Management, and Metrics & Targets.
+
+**SSP**: Shared Socioeconomic Pathway — IPCC AR6 climate scenarios combining emissions trajectories with socioeconomic development narratives. SSP1-2.6 (low emissions) through SSP5-8.5 (high emissions).
+
+*[Add project-specific terms here.]*
+
+## 7. Data Provenance
+
+<!-- GUIDANCE: Full citation for every dataset used. Include:
+     - Dataset name and version
+     - Producer/organisation
+     - Spatial and temporal coverage
+     - Resolution
+     - Access date
+     - URL or DOI
+     This section enables full reproducibility. -->
+
+*[Full dataset citations here.]*
+
+---
+
+*Report generated: `r format(Sys.time(), "%d %B %Y")`*
+*Analytical environment: R `r R.version.string`, renv lockfile committed*

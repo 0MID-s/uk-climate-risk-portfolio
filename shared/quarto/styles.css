@@ -1,0 +1,110 @@
+/* shared/quarto/styles.css */
+/* Climate Risk Analytics Portfolio — Consulting Report Aesthetic */
+/* Navy/slate palette consistent with viz_utils.R PORTFOLIO_COLOURS */
+
+:root {
+  --navy:       #1B2A4A;
+  --slate:      #4A6080;
+  --steel:      #7B95B0;
+  --light:      #C5D4E0;
+  --accent:     #E05A2B;
+  --background: #F8F9FA;
+  --text:       #2C2C2C;
+}
+
+/* -------------------------------------------------------
+   Page typography
+------------------------------------------------------- */
+body {
+  font-family: 'Source Sans Pro', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text);
+  background-color: var(--background);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+/* -------------------------------------------------------
+   Headings
+------------------------------------------------------- */
+h1, h2, h3, h4 { color: var(--navy); font-weight: 600; }
+h1 {
+  border-bottom: 3px solid var(--navy);
+  padding-bottom: 0.4rem;
+  margin-top: 2rem;
+}
+h2 {
+  border-bottom: 1px solid var(--light);
+  padding-bottom: 0.2rem;
+  margin-top: 1.8rem;
+}
+h3 { margin-top: 1.4rem; }
+
+/* -------------------------------------------------------
+   Executive Summary callout — prominent banner
+------------------------------------------------------- */
+.callout-important {
+  border-left: 6px solid var(--navy) !important;
+  background-color: #EEF2F7 !important;
+  border-radius: 4px;
+}
+.callout-important .callout-title-container {
+  color: var(--navy) !important;
+  font-weight: 700;
+  font-size: 1.05em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* -------------------------------------------------------
+   Tables — consulting grid style
+------------------------------------------------------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.2rem 0;
+  font-size: 0.95em;
+}
+thead {
+  background-color: var(--navy);
+  color: white;
+}
+th {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+td {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--light);
+}
+tr:hover { background-color: #F0F4F8; }
+
+/* -------------------------------------------------------
+   Code blocks
+------------------------------------------------------- */
+pre {
+  background-color: #F0F4F8;
+  border-left: 3px solid var(--steel);
+  border-radius: 3px;
+  padding: 0.8rem 1rem;
+  font-size: 0.88em;
+}
+code { font-size: 0.88em; }
+
+/* -------------------------------------------------------
+   Figure captions
+------------------------------------------------------- */
+.figure-caption, figcaption {
+  color: var(--slate);
+  font-style: italic;
+  font-size: 0.9em;
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+/* -------------------------------------------------------
+   Table of contents
+------------------------------------------------------- */
+#TOC a { color: var(--slate); }
+#TOC a:hover { color: var(--navy); text-decoration: underline; }
+#TOC .active { color: var(--navy); font-weight: 600; }

@@ -1,0 +1,20 @@
+# shared/quarto/_quarto.yml
+# Quarto project configuration for shared template.
+# Projects reference shared/quarto/styles.css via relative path in their own .qmd YAML.
+
+project:
+  type: default
+
+format:
+  html:
+    theme: [flatly, styles.css]
+    toc: true
+    toc-depth: 3
+    toc-title: "Contents"
+    number-sections: true
+    embed-resources: true
+    smooth-scroll: true
+    anchor-sections: true
+    code-fold: true
+    code-tools: true
+    df-print: paged
