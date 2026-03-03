@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-03T10:15:08.043Z"
+last_updated: "2026-03-03T14:10:00.000Z"
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # Project State
@@ -23,9 +23,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Current Position
 
 Phase: 0 of 5 (Shared Infrastructure) — COMPLETE
-Plan: 3 of 3 in current phase — ALL PLANS COMPLETE
+Plan: 4 of 4 in current phase — ALL PLANS COMPLETE (including gap-closure plan 04)
 Status: Phase complete — ready for Phase 1
-Last activity: 2026-03-03 -- Completed 00-03 (data download scripts + Quarto consulting template)
+Last activity: 2026-03-03 -- Completed 00-04 (download orchestrator double-execution fix — INFRA-04 closed)
 
 Progress: [███░░░░░░░] 15%
 
@@ -40,16 +40,17 @@ Progress: [███░░░░░░░] 15%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 0 - Shared Infrastructure | 3 of 3 COMPLETE | ~16 min | 5.3 min |
+| 0 - Shared Infrastructure | 4 of 4 COMPLETE | ~18 min | 4.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-01 (6 min), 00-02 (3 min), 00-03 (7 min)
+- Last 5 plans: 00-01 (6 min), 00-02 (3 min), 00-03 (7 min), 00-04 (2 min)
 - Trend: Steady
 
 *Updated after each plan completion*
 | Phase 00 P01 | 6 | 2 tasks | 18 files |
 | Phase 00 P02 | 3 | 2 tasks | 13 files |
 | Phase 00 P03 | 7 | 2 tasks | 8 files |
+| Phase 00 P04 | 2 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -70,7 +71,8 @@ Recent decisions affecting current work:
 - [Phase 00-02]: validation.R sourced last in utils.R (per plan spec); safe because assert_file_exists is only called inside function bodies at runtime
 - [Phase 00-02]: normalise_to_01 percentile method uses ecdf() on non-NA values only to avoid contaminating empirical distribution
 - [Phase 00-02]: ggplot2 4.0 S7 class system means theme_portfolio() returns class c("theme","ggplot2::theme","gg","S7_object"); "theme" and "gg" still present so all downstream code works correctly
-- [Phase 00-03]: Standalone runner guard uses !interactive() (not sys.nframe() == 0L) so sourcing defines function only and Rscript direct call runs it
+- [Phase 00-03]: download_all.R explicitly calls each download function after sourcing — now correct as individual scripts no longer auto-execute on source()
+- [Phase 00-04]: sys.nframe() == 0L replaces !interactive() as standalone entry-point guard in all four download scripts; !interactive() evaluated TRUE in all Rscript sessions causing double-execution when sourced by orchestrator
 - [Phase 00-03]: download_all.R explicitly calls each download function after sourcing to avoid double-execution ambiguity
 - [Phase 00-03]: JRC download uses httr::HEAD() URL-alive check before attempting large binary download
 - [Phase 00-03]: GADM saves to .gpkg via terra::writeVector() for downstream sf::read_sf() compatibility
@@ -86,5 +88,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-03
-Stopped at: Completed 00-03-PLAN.md (data download scripts + Quarto consulting template) — Phase 0 complete
+Stopped at: Completed 00-04-PLAN.md (download orchestrator double-execution fix — INFRA-04 closed) — Phase 0 fully complete
 Resume file: None
