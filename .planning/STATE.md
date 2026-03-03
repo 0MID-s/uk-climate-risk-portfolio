@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-03T22:54:30Z"
+last_updated: "2026-03-04T00:00:00Z"
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 17
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -23,28 +23,28 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Current Position
 
 Phase: 1 of 5 (Asset Physical Risk Scorer) — IN PROGRESS
-Plan: 1 of 3 in current phase — Plan 01 complete
-Status: Active — Plan 01 complete, Plans 02-03 remaining
-Last activity: 2026-03-03 -- Completed 01-01 (portfolio scaffold, hazard data pipeline)
+Plan: 2 of 3 in current phase — Plan 02 complete
+Status: Active — Plans 01-02 complete, Plan 03 remaining
+Last activity: 2026-03-04 -- Completed 01-02 (HEV scoring engine, EAL computation, sensitivity analysis)
 
-Progress: [████░░░░░░] 25%
+Progress: [████░░░░░░] 29%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 5.3 min
-- Total execution time: 0.27 hours
+- Total plans completed: 6
+- Average duration: 4.8 min
+- Total execution time: 0.48 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 0 - Shared Infrastructure | 4 of 4 COMPLETE | ~18 min | 4.5 min |
-| 1 - Asset Physical Risk Scorer | 1 of 3 | ~4 min | 4 min |
+| 1 - Asset Physical Risk Scorer | 2 of 3 | ~8 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-01 (6 min), 00-02 (3 min), 00-03 (7 min), 00-04 (2 min), 01-01 (4 min)
+- Last 5 plans: 00-02 (3 min), 00-03 (7 min), 00-04 (2 min), 01-01 (4 min), 01-02 (4 min)
 - Trend: Steady
 
 *Updated after each plan completion*
@@ -53,6 +53,7 @@ Progress: [████░░░░░░] 25%
 | Phase 00 P03 | 7 | 2 tasks | 8 files |
 | Phase 00 P04 | 2 | 2 tasks | 4 files |
 | Phase 01 P01 | 4 | 2 tasks | 4 files |
+| Phase 01 P02 | 4 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,11 @@ Recent decisions affecting current work:
 - [Phase 01-01]: readr installed explicitly (was implicit ggplot2 dependency, now in renv.lock with version pin)
 - [Phase 01-01]: Rule-based fallback proxy values assigned per city based on real US climate patterns (Phoenix heat=0.95, Chicago wind=0.80)
 - [Phase 01-01]: fld_zone='PROXY' sentinel distinguishes geography-based fallback from real NFHL zone codes for Plan 02 handling
+- [Phase 01-02]: H normalisation uses percentile (ecdf) method — robust to outliers, ranks within portfolio
+- [Phase 01-02]: V_score = HAZUS-MH fragility coefficient directly (already 0-1 damage ratio, no renormalisation)
+- [Phase 01-02]: compute_composite_index() bypassed for data frame pipeline — weights applied manually (same result, verified by decomposition identity check)
+- [Phase 01-02]: purrr 1.2.1 added to renv.lock via snapshot() — was installed but unrecorded
+- [Phase 01-02]: No critical-tier assets in synthetic portfolio (max composite = 0.723, threshold = 0.75) — expected behaviour with proxy data
 
 ### Pending Todos
 
@@ -94,6 +100,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-03
-Stopped at: Completed 01-01-PLAN.md (portfolio scaffold, package install, hazard data pipeline) — Phase 1 Plan 1 complete
+Last session: 2026-03-04
+Stopped at: Completed 01-02-PLAN.md (HEV scoring engine, EAL computation, sensitivity analysis) — Phase 1 Plan 2 complete
 Resume file: None

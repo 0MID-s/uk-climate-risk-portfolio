@@ -53,7 +53,7 @@ Plans:
 
 Plans:
 - [x] 01-01-PLAN.md — Project scaffold, renv package installation, 30-asset synthetic portfolio, and three-hazard data pipeline (FEMA NFHL flood, ERA5 heat, ERA5/NOAA wind)
-- [ ] 01-02-PLAN.md — HEV scoring engine (normalisation, exposure + vulnerability coefficients, composite score, risk tiers), EAL ranges, and tornado sensitivity analysis data
+- [x] 01-02-PLAN.md — HEV scoring engine (normalisation, exposure + vulnerability coefficients, composite score, risk tiers), EAL ranges, and tornado sensitivity analysis data
 - [ ] 01-03-PLAN.md — Five visualisations (Leaflet map, lollipop chart, HEV stacked bar, tornado diagram, EAL table) and Quarto HTML report render
 
 ### Phase 2: TCFD Climate Risk Screener
@@ -131,7 +131,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
-| 1. Asset Physical Risk Scorer | 1/3 | In Progress | - |
+| 1. Asset Physical Risk Scorer | 2/3 | In Progress | - |
 | 2. TCFD Climate Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |
