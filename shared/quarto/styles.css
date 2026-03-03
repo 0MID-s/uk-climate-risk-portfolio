@@ -2,6 +2,8 @@
 /* Climate Risk Analytics Portfolio — Consulting Report Aesthetic */
 /* Navy/slate palette consistent with viz_utils.R PORTFOLIO_COLOURS */
 
+/*-- scss:rules --*/
+
 :root {
   --navy:       #1B2A4A;
   --slate:      #4A6080;
