@@ -12,7 +12,7 @@ Six phases delivering a four-project climate risk analytics portfolio from share
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 0: Shared Infrastructure** - Monorepo structure, renv, shared R utilities, data download scripts, and Quarto template
+- [x] **Phase 0: Shared Infrastructure** - Monorepo structure, renv, shared R utilities, data download scripts, and Quarto template (completed 2026-03-03)
 - [ ] **Phase 1: Multi-Hazard Risk Index** - Three-hazard spatial risk scoring with HEV decomposition and sensitivity analysis
 - [ ] **Phase 2: TCFD Physical Risk Screener** - Scenario-based physical risk screening for a synthetic asset portfolio
 - [ ] **Phase 3: Parametric Trigger Design** - Historical rainfall trigger backtesting with basis risk as central output
@@ -127,7 +127,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Shared Infrastructure | 2/3 | In Progress|  |
+| 0. Shared Infrastructure | 3/3 | Complete   | 2026-03-03 |
 | 1. Multi-Hazard Risk Index | 0/3 | Not started | - |
 | 2. TCFD Physical Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
