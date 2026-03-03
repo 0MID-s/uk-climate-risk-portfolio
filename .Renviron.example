@@ -1,0 +1,6 @@
+# Copy this file to .Renviron and fill in your real values.
+# NEVER commit .Renviron — it is excluded by .gitignore.
+
+# CDS (Copernicus Climate Data Store) personal access token
+# Register at: https://cds.climate.copernicus.eu/how-to-api
+CDSAPI_KEY=your-personal-access-token-here

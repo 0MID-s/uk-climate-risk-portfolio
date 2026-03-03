@@ -1,0 +1,32 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rout
+
+# renv
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+
+# Credentials (NEVER commit real keys)
+.Renviron
+
+# Large data files — excluded permanently
+data/raw/
+data/processed/
+*.nc
+*.tif
+*.tiff
+*.nc4
+*.grib
+*.zip
+
+# Quarto rendered outputs (keep source, exclude renders)
+projects/*/outputs/*.html
+projects/*/outputs/*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
