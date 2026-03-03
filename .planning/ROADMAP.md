@@ -13,7 +13,7 @@ Six phases delivering a four-project climate risk analytics portfolio from share
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 0: Shared Infrastructure** - Monorepo structure, renv, shared R utilities, data download scripts, and Quarto template (completed 2026-03-03)
-- [ ] **Phase 1: Asset Physical Risk Scorer** - Flood, heat, and wind hazard scoring applied directly to a synthetic financial portfolio with HEV decomposition and expected annual loss estimates
+- [x] **Phase 1: Asset Physical Risk Scorer** - Flood, heat, and wind hazard scoring applied directly to a synthetic financial portfolio with HEV decomposition and expected annual loss estimates (completed 2026-03-03)
 - [ ] **Phase 2: TCFD Climate Risk Screener** - Scenario-based physical AND transition risk screening for a synthetic asset portfolio
 - [ ] **Phase 3: Parametric Trigger Design** - Historical rainfall trigger backtesting with basis risk as central output
 - [ ] **Phase 4: Decision-Ready Dashboard** - Interactive Shiny dashboard integrating outputs from all three analytical projects
@@ -131,7 +131,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
-| 1. Asset Physical Risk Scorer | 2/3 | In Progress | - |
+| 1. Asset Physical Risk Scorer | 3/3 | Complete   | 2026-03-03 |
 | 2. TCFD Climate Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |

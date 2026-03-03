@@ -20,9 +20,9 @@
 - [x] **P1-03**: Composite risk score per asset built with transparent, adjustable weighting scheme
 - [x] **P1-04**: Exposure layer defined by asset financial value and sector classification (not population density)
 - [x] **P1-05**: Vulnerability defined by sector-specific fragility curves to complete the explicit HEV decomposition per asset
-- [ ] **P1-06**: Interactive Leaflet map shows portfolio assets coloured by composite risk tier; static ggplot2 bar/lollipop chart ranks assets by risk score
+- [x] **P1-06**: Interactive Leaflet map shows portfolio assets coloured by composite risk tier; static ggplot2 bar/lollipop chart ranks assets by risk score
 - [x] **P1-07**: Sensitivity analysis on index weights produced (tornado diagram) at portfolio and individual asset level
-- [ ] **P1-08**: Quarto methodology report generated with damage function rationale, normalisation approach, assumptions, uncertainty bounds, and limitations section
+- [x] **P1-08**: Quarto methodology report generated with damage function rationale, normalisation approach, assumptions, uncertainty bounds, and limitations section
 - [x] **P1-09**: Expected Annual Loss (EAL) estimated per asset in £/$ using a linear damage function applied to hazard probability × asset value × vulnerability coefficient
 
 ### Phase 2 — TCFD Climate Risk Screener
@@ -107,9 +107,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P1-03 | Phase 1 | Complete |
 | P1-04 | Phase 1 | Complete |
 | P1-05 | Phase 1 | Complete |
-| P1-06 | Phase 1 | Pending |
+| P1-06 | Phase 1 | Complete |
 | P1-07 | Phase 1 | Complete |
-| P1-08 | Phase 1 | Pending |
+| P1-08 | Phase 1 | Complete |
 | P1-09 | Phase 1 | Complete |
 | P2-01 | Phase 2 | Pending |
 | P2-02 | Phase 2 | Pending |
