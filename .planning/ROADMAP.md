@@ -127,7 +127,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Shared Infrastructure | 0/3 | Not started | - |
+| 0. Shared Infrastructure | 1/3 | In Progress|  |
 | 1. Multi-Hazard Risk Index | 0/3 | Not started | - |
 | 2. TCFD Physical Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
