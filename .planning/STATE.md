@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-03T10:05:14.994Z"
+last_updated: "2026-03-03T10:11:38.928Z"
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -23,31 +23,32 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Current Position
 
 Phase: 0 of 5 (Shared Infrastructure)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-03-03 -- Completed 00-01 (monorepo skeleton + renv bootstrap)
+Last activity: 2026-03-03 -- Completed 00-02 (shared R utility modules + testthat suite)
 
-Progress: [█░░░░░░░░░] 5%
+Progress: [██░░░░░░░░] 10%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 6 min
-- Total execution time: 0.1 hours
+- Total plans completed: 2
+- Average duration: 4.5 min
+- Total execution time: 0.15 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 0 - Shared Infrastructure | 1 of 3 | ~6 min | 6 min |
+| 0 - Shared Infrastructure | 2 of 3 | ~9 min | 4.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-01 (6 min)
-- Trend: N/A (first plan)
+- Last 5 plans: 00-01 (6 min), 00-02 (3 min)
+- Trend: Accelerating
 
 *Updated after each plan completion*
 | Phase 00 P01 | 6 | 2 tasks | 18 files |
+| Phase 00 P02 | 3 | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,9 @@ Recent decisions affecting current work:
 - [Phase 00-01]: tmap pinned to 4.2 in renv.lock; v4 API syntax enforced across all downstream code
 - [Phase 00-01]: ecmwfr 2.0.3 (v2.x) selected for post-Oct-2024 CDS personal access token auth (no UID)
 - [Phase 00-01]: renv::snapshot(type='all') used for initial bootstrap; no source files exist yet to drive dependency detection
+- [Phase 00-02]: validation.R sourced last in utils.R (per plan spec); safe because assert_file_exists is only called inside function bodies at runtime
+- [Phase 00-02]: normalise_to_01 percentile method uses ecdf() on non-NA values only to avoid contaminating empirical distribution
+- [Phase 00-02]: ggplot2 4.0 S7 class system means theme_portfolio() returns class c("theme","ggplot2::theme","gg","S7_object"); "theme" and "gg" still present so all downstream code works correctly
 
 ### Pending Todos
 
@@ -77,5 +81,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-03
-Stopped at: Completed 00-01-PLAN.md (monorepo skeleton + renv bootstrap)
+Stopped at: Completed 00-02-PLAN.md (shared R utility modules + 38-test testthat suite)
 Resume file: None

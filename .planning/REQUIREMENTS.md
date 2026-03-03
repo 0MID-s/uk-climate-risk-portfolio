@@ -9,7 +9,7 @@
 
 - [x] **INFRA-01**: Monorepo directory structure established with standard R project conventions (.Rproj, here, renv)
 - [x] **INFRA-02**: `renv` lockfile initialised for reproducible package management across all projects
-- [ ] **INFRA-03**: Shared R utility functions built (data_loader, spatial_utils, hazard_utils, viz_utils, validation)
+- [x] **INFRA-03**: Shared R utility functions built (data_loader, spatial_utils, hazard_utils, viz_utils, validation)
 - [ ] **INFRA-04**: Data download scripts created and documented for ERA5, CHIRPS, JRC flood maps, and GADM boundaries
 - [ ] **INFRA-05**: Project Quarto template created with mandatory sections (executive summary, methodology, limitations, uncertainty, glossary, data provenance)
 
@@ -96,7 +96,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | INFRA-01 | Phase 0 | Complete |
 | INFRA-02 | Phase 0 | Complete |
-| INFRA-03 | Phase 0 | Pending |
+| INFRA-03 | Phase 0 | Complete |
 | INFRA-04 | Phase 0 | Pending |
 | INFRA-05 | Phase 0 | Pending |
 | P1-01 | Phase 1 | Pending |
