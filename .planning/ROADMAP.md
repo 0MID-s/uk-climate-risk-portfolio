@@ -30,12 +30,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Data download scripts retrieve ERA5, CHIRPS, JRC flood maps, and GADM boundaries to `data/raw/` with a single command per dataset
   3. Shared utility functions (data_loader, spatial_utils, hazard_utils, viz_utils, validation) load without error and pass basic smoke tests
   4. A new Quarto report generated from the template contains all mandatory sections (executive summary, methodology, limitations, uncertainty, glossary, data provenance)
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 - [ ] 00-01-PLAN.md — Monorepo skeleton (.Rproj, .gitignore, directory structure) and renv lockfile bootstrap
 - [ ] 00-02-PLAN.md — Shared R utility modules (data_loader, spatial_utils, hazard_utils, viz_utils, validation) and testthat smoke tests
 - [ ] 00-03-PLAN.md — Data download scripts (ERA5, CHIRPS, JRC floods, GADM) and Quarto report template with consulting aesthetics
+- [ ] 00-04-PLAN.md — Gap closure: fix download orchestrator double-execution (!interactive() guard replaced with sys.nframe() == 0L)
 
 ### Phase 1: Multi-Hazard Risk Index
 **Goal**: A complete, published-quality multi-hazard risk index demonstrates the HEV framework with transparent methodology, spatial outputs, and sensitivity analysis
@@ -127,7 +128,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Shared Infrastructure | 3/3 | Complete   | 2026-03-03 |
+| 0. Shared Infrastructure | 3/4 | Gap closure in progress | 2026-03-03 |
 | 1. Multi-Hazard Risk Index | 0/3 | Not started | - |
 | 2. TCFD Physical Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
