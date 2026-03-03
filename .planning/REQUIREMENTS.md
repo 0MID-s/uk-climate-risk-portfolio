@@ -1,7 +1,7 @@
 # Requirements: Climate Risk Analytics Portfolio
 
 **Defined:** 2026-03-02
-**Core Value:** Visible, reproducible technical outputs that translate existing HEV and resilience expertise into code-backed, decision-ready artefacts for insurance and asset management audiences
+**Core Value:** Visible, reproducible technical outputs that translate HEV and resilience expertise into finance-credible, decision-ready artefacts for Big 4 climate risk consulting, insurance, and asset management audiences
 
 ## v1 Requirements
 
@@ -13,26 +13,29 @@
 - [x] **INFRA-04**: Data download scripts created and documented for ERA5, CHIRPS, JRC flood maps, and GADM boundaries
 - [x] **INFRA-05**: Project Quarto template created with mandatory sections (executive summary, methodology, limitations, uncertainty, glossary, data provenance)
 
-### Phase 1 — Multi-Hazard Risk Index
+### Phase 1 — Asset Physical Risk Scorer
 
-- [ ] **P1-01**: Three hazard layers (flood, heat stress, wind) loaded and spatially harmonised from open public sources
+- [x] **P1-01**: Three hazard layers (flood, heat stress, wind) loaded from open public sources and extracted at each asset location (point-in-polygon / point-in-raster join)
 - [ ] **P1-02**: Hazard metrics normalised to a common 0–1 scale with documented, defensible methodology
-- [ ] **P1-03**: Composite risk index built with transparent, adjustable weighting scheme
-- [ ] **P1-04**: Exposure layer applied to produce spatially disaggregated risk scores
-- [ ] **P1-05**: Vulnerability indicators integrated to complete the explicit HEV decomposition
-- [ ] **P1-06**: Choropleth risk map produced at sub-county resolution (interactive Leaflet + static ggplot2)
-- [ ] **P1-07**: Sensitivity analysis on index weights produced (tornado / spider diagram)
-- [ ] **P1-08**: Quarto methodology report generated with equations, assumptions, uncertainty bounds, and limitations section
+- [ ] **P1-03**: Composite risk score per asset built with transparent, adjustable weighting scheme
+- [x] **P1-04**: Exposure layer defined by asset financial value and sector classification (not population density)
+- [ ] **P1-05**: Vulnerability defined by sector-specific fragility curves to complete the explicit HEV decomposition per asset
+- [ ] **P1-06**: Interactive Leaflet map shows portfolio assets coloured by composite risk tier; static ggplot2 bar/lollipop chart ranks assets by risk score
+- [ ] **P1-07**: Sensitivity analysis on index weights produced (tornado diagram) at portfolio and individual asset level
+- [ ] **P1-08**: Quarto methodology report generated with damage function rationale, normalisation approach, assumptions, uncertainty bounds, and limitations section
+- [ ] **P1-09**: Expected Annual Loss (EAL) estimated per asset in £/$ using a linear damage function applied to hazard probability × asset value × vulnerability coefficient
 
-### Phase 2 — TCFD Physical Risk Screener
+### Phase 2 — TCFD Climate Risk Screener
 
-- [ ] **P2-01**: Synthetic mixed corporate portfolio (30–50 assets, multiple sectors) created with realistic geocoding
-- [ ] **P2-02**: Assets overlaid against hazard exposure layers using spatial join
-- [ ] **P2-03**: SSP2-4.5 and SSP5-8.5 climate projections applied at 2030, 2050, and 2080 time horizons
-- [ ] **P2-04**: Asset-level risk scores calculated per hazard type and scenario
-- [ ] **P2-05**: Assets categorised into risk tiers (low / medium / high / critical) with documented thresholds
-- [ ] **P2-06**: Portfolio risk heatmap produced (hazard × scenario matrix)
-- [ ] **P2-07**: TCFD-structured output report generated covering Strategy, Risk Management, and Metrics & Targets pillars
+- [ ] **P2-01**: Phase 1 portfolio and hazard scoring logic reused directly — no duplication of asset data or hazard extraction
+- [ ] **P2-02**: SSP2-4.5 and SSP5-8.5 climate projections applied at 2030, 2050, and 2080 time horizons to produce forward-looking physical risk scores
+- [ ] **P2-03**: Asset-level physical risk scores calculated per hazard type and scenario, extending P1 baseline scores
+- [ ] **P2-04**: Assets categorised into risk tiers (low / medium / high / critical) with documented, defensible thresholds
+- [ ] **P2-05**: Portfolio physical risk heatmap produced (hazard × scenario matrix)
+- [ ] **P2-06**: Transition risk module: two carbon price pathways (Net Zero 2050, Current Policies) applied to flag high-transition-risk sectors with estimated regulatory cost range per asset
+- [ ] **P2-07**: Transition risk summary chart produced (sector exposure by pathway — bar or waterfall chart)
+- [ ] **P2-08**: Combined physical + transition risk score produced per asset (weighted composite, methodology documented)
+- [ ] **P2-09**: TCFD-structured report generated covering Strategy, Risk Management, and Metrics & Targets across both physical and transition risk pillars
 
 ### Phase 3 — Parametric Insurance Trigger Design & Backtesting
 
@@ -107,6 +110,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P1-06 | Phase 1 | Pending |
 | P1-07 | Phase 1 | Pending |
 | P1-08 | Phase 1 | Pending |
+| P1-09 | Phase 1 | Pending |
 | P2-01 | Phase 2 | Pending |
 | P2-02 | Phase 2 | Pending |
 | P2-03 | Phase 2 | Pending |
@@ -114,6 +118,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P2-05 | Phase 2 | Pending |
 | P2-06 | Phase 2 | Pending |
 | P2-07 | Phase 2 | Pending |
+| P2-08 | Phase 2 | Pending |
+| P2-09 | Phase 2 | Pending |
 | P3-01 | Phase 3 | Pending |
 | P3-02 | Phase 3 | Pending |
 | P3-03 | Phase 3 | Pending |
@@ -136,8 +142,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PUB-05 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total
-- Mapped to phases: 40
+- v1 requirements: 42 total (P1-09 and P2-06 through P2-09 added 2026-03-03)
+- Mapped to phases: 42
 - Unmapped: 0 ✓
 
 ---

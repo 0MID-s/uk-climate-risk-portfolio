@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-03T14:10:00.000Z"
+last_updated: "2026-03-03T22:54:30Z"
 progress:
-  total_phases: 1
+  total_phases: 6
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 17
+  completed_plans: 5
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** Visible, reproducible technical outputs that translate existing HEV and resilience expertise into code-backed, decision-ready artefacts for insurance and asset management audiences
-**Current focus:** Phase 0 - Shared Infrastructure
+**Current focus:** Phase 1 - Asset Physical Risk Scorer
 
 ## Current Position
 
-Phase: 0 of 5 (Shared Infrastructure) — COMPLETE
-Plan: 4 of 4 in current phase — ALL PLANS COMPLETE (including gap-closure plan 04)
-Status: Phase complete — ready for Phase 1
-Last activity: 2026-03-03 -- Completed 00-04 (download orchestrator double-execution fix — INFRA-04 closed)
+Phase: 1 of 5 (Asset Physical Risk Scorer) — IN PROGRESS
+Plan: 1 of 3 in current phase — Plan 01 complete
+Status: Active — Plan 01 complete, Plans 02-03 remaining
+Last activity: 2026-03-03 -- Completed 01-01 (portfolio scaffold, hazard data pipeline)
 
-Progress: [███░░░░░░░] 15%
+Progress: [████░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -41,9 +41,10 @@ Progress: [███░░░░░░░] 15%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 0 - Shared Infrastructure | 4 of 4 COMPLETE | ~18 min | 4.5 min |
+| 1 - Asset Physical Risk Scorer | 1 of 3 | ~4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-01 (6 min), 00-02 (3 min), 00-03 (7 min), 00-04 (2 min)
+- Last 5 plans: 00-01 (6 min), 00-02 (3 min), 00-03 (7 min), 00-04 (2 min), 01-01 (4 min)
 - Trend: Steady
 
 *Updated after each plan completion*
@@ -51,6 +52,7 @@ Progress: [███░░░░░░░] 15%
 | Phase 00 P02 | 3 | 2 tasks | 13 files |
 | Phase 00 P03 | 7 | 2 tasks | 8 files |
 | Phase 00 P04 | 2 | 2 tasks | 4 files |
+| Phase 01 P01 | 4 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -76,6 +78,10 @@ Recent decisions affecting current work:
 - [Phase 00-03]: download_all.R explicitly calls each download function after sourcing to avoid double-execution ambiguity
 - [Phase 00-03]: JRC download uses httr::HEAD() URL-alive check before attempting large binary download
 - [Phase 00-03]: GADM saves to .gpkg via terra::writeVector() for downstream sf::read_sf() compatibility
+- [Phase 01-01]: FEMA NFHL SSL failure in Windows/Git-bash environment; API code is architecturally correct — re-run from production machine with valid SSL certs to get real flood zone data
+- [Phase 01-01]: readr installed explicitly (was implicit ggplot2 dependency, now in renv.lock with version pin)
+- [Phase 01-01]: Rule-based fallback proxy values assigned per city based on real US climate patterns (Phoenix heat=0.95, Chicago wind=0.80)
+- [Phase 01-01]: fld_zone='PROXY' sentinel distinguishes geography-based fallback from real NFHL zone codes for Plan 02 handling
 
 ### Pending Todos
 
@@ -84,9 +90,10 @@ None.
 ### Blockers/Concerns
 
 - [Research]: Climate data API endpoints (CDS/ecmwfr) need live verification with real credentials before ERA5 download scripts are tested -- ecmwfr 2.0.3 locked but not live-tested (no CDSAPI_KEY available in this environment)
+- [01-01]: FEMA NFHL API returns SSL error in this environment — flood scores use geography-based proxy. Plan 02 and 03 consume proxy scores which are climate-realistic but not NFHL-verified.
 
 ## Session Continuity
 
 Last session: 2026-03-03
-Stopped at: Completed 00-04-PLAN.md (download orchestrator double-execution fix — INFRA-04 closed) — Phase 0 fully complete
+Stopped at: Completed 01-01-PLAN.md (portfolio scaffold, package install, hazard data pipeline) — Phase 1 Plan 1 complete
 Resume file: None

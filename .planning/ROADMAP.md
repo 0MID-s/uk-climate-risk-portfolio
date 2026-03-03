@@ -2,7 +2,7 @@
 
 ## Overview
 
-Six phases delivering a four-project climate risk analytics portfolio from shared infrastructure through to GitHub publication. Phase 0 builds the monorepo skeleton and shared R utilities. Phases 1-3 each deliver one complete, self-contained analytical project (multi-hazard index, TCFD screener, parametric trigger), following the dependency chain where each project's outputs feed the next. Phase 4 synthesises everything into an interactive Shiny dashboard. Phase 5 polishes cross-project consistency and publishes the portfolio. The ordering is driven by component reuse: P1 builds hazard functions reused by P2, P2 builds portfolio profiling reused by P4, P3 produces backtest outputs consumed by P4.
+Six phases delivering a four-project climate risk analytics portfolio from shared infrastructure through to GitHub publication. Phase 0 builds the monorepo skeleton and shared R utilities. Phases 1-3 each deliver one complete, self-contained analytical project (asset-level physical risk scoring, TCFD physical + transition risk screener, parametric trigger), following the dependency chain where each project's outputs feed the next. Phase 4 synthesises everything into an interactive Shiny dashboard. Phase 5 polishes cross-project consistency and publishes the portfolio. The ordering is driven by component reuse: P1 builds hazard functions and portfolio exposure logic reused by P2, P2 builds portfolio profiling and transition risk logic reused by P4, P3 produces backtest outputs consumed by P4.
 
 ## Phases
 
@@ -13,8 +13,8 @@ Six phases delivering a four-project climate risk analytics portfolio from share
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 0: Shared Infrastructure** - Monorepo structure, renv, shared R utilities, data download scripts, and Quarto template (completed 2026-03-03)
-- [ ] **Phase 1: Multi-Hazard Risk Index** - Three-hazard spatial risk scoring with HEV decomposition and sensitivity analysis
-- [ ] **Phase 2: TCFD Physical Risk Screener** - Scenario-based physical risk screening for a synthetic asset portfolio
+- [ ] **Phase 1: Asset Physical Risk Scorer** - Flood, heat, and wind hazard scoring applied directly to a synthetic financial portfolio with HEV decomposition and expected annual loss estimates
+- [ ] **Phase 2: TCFD Climate Risk Screener** - Scenario-based physical AND transition risk screening for a synthetic asset portfolio
 - [ ] **Phase 3: Parametric Trigger Design** - Historical rainfall trigger backtesting with basis risk as central output
 - [ ] **Phase 4: Decision-Ready Dashboard** - Interactive Shiny dashboard integrating outputs from all three analytical projects
 - [ ] **Phase 5: Polish and Publication** - Cross-project consistency, reproducibility verification, and GitHub publication
@@ -38,33 +38,35 @@ Plans:
 - [ ] 00-03-PLAN.md — Data download scripts (ERA5, CHIRPS, JRC floods, GADM) and Quarto report template with consulting aesthetics
 - [ ] 00-04-PLAN.md — Gap closure: fix download orchestrator double-execution (!interactive() guard replaced with sys.nframe() == 0L)
 
-### Phase 1: Multi-Hazard Risk Index
-**Goal**: A complete, published-quality multi-hazard risk index demonstrates the HEV framework with transparent methodology, spatial outputs, and sensitivity analysis
+### Phase 1: Asset Physical Risk Scorer
+**Goal**: A financial-portfolio physical risk tool scores a synthetic asset portfolio against flood, heat, and wind hazards with explicit HEV decomposition and a simplified expected annual loss (EAL) estimate per asset — the unit of analysis is the asset, not the geographic grid
 **Depends on**: Phase 0
-**Requirements**: P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07, P1-08
+**Requirements**: P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09
 **Success Criteria** (what must be TRUE):
-  1. Three hazard layers (flood, heat, wind) display correctly on an interactive Leaflet map at sub-county resolution
-  2. Adjusting index weights in the weighting scheme produces visibly different risk scores, demonstrated by tornado/spider sensitivity diagrams
-  3. The risk map shows spatially disaggregated scores that explicitly decompose into hazard, exposure, and vulnerability components (not hazard alone)
-  4. The Quarto methodology report renders with equations, normalisation methodology, assumptions, uncertainty bounds, and a limitations section
-  5. A non-specialist reader can follow the report from executive summary through methodology to outputs without undefined acronyms
-**Plans**: TBD
+  1. A synthetic portfolio of 25–35 assets (mixed sectors, realistic geocoding) loads and plots on an interactive map with assets coloured by composite risk tier
+  2. Three hazard layers (flood, heat, wind) are extracted at each asset location — the asset is the unit of analysis, not a geographic grid cell
+  3. Risk scores decompose explicitly into hazard, exposure (asset value / sector), and vulnerability (sector fragility curve) components
+  4. Adjusting index weights produces visibly different per-asset scores, demonstrated by a tornado sensitivity diagram
+  5. Each asset has a simplified Expected Annual Loss (EAL) estimate in USD using a linear damage function — not just a dimensionless score
+  6. The Quarto methodology report renders with assumptions, normalisation approach, damage function rationale, and a limitations section
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [x] 01-01-PLAN.md — Project scaffold, renv package installation, 30-asset synthetic portfolio, and three-hazard data pipeline (FEMA NFHL flood, ERA5 heat, ERA5/NOAA wind)
+- [ ] 01-02-PLAN.md — HEV scoring engine (normalisation, exposure + vulnerability coefficients, composite score, risk tiers), EAL ranges, and tornado sensitivity analysis data
+- [ ] 01-03-PLAN.md — Five visualisations (Leaflet map, lollipop chart, HEV stacked bar, tornado diagram, EAL table) and Quarto HTML report render
 
-### Phase 2: TCFD Physical Risk Screener
-**Goal**: A TCFD-aligned physical risk screening of a synthetic portfolio demonstrates scenario-based climate risk assessment at asset level across multiple time horizons
+### Phase 2: TCFD Climate Risk Screener
+**Goal**: A TCFD-aligned climate risk screening covers both physical risk (SSP scenarios, multiple time horizons) and a lean transition risk module (carbon price scenarios, sector-level stranded asset flags) — the report is structured around TCFD pillars and is credible to a Big 4 financial services audience
 **Depends on**: Phase 1
-**Requirements**: P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07
+**Requirements**: P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07, P2-08, P2-09
 **Success Criteria** (what must be TRUE):
-  1. A 30-50 asset synthetic portfolio with realistic sector distribution and geocoding can be loaded and visualised on a map
-  2. Switching between SSP2-4.5 and SSP5-8.5 scenarios at 2030, 2050, and 2080 produces meaningfully different asset-level risk scores
+  1. The Phase 1 portfolio is reused and extended — no rebuilding of asset data or hazard logic
+  2. Switching between SSP2-4.5 and SSP5-8.5 scenarios at 2030, 2050, and 2080 produces meaningfully different asset-level physical risk scores
   3. Every asset is categorised into a risk tier (low/medium/high/critical) with documented, defensible thresholds
-  4. The portfolio risk heatmap (hazard x scenario matrix) renders and communicates aggregate risk at a glance
-  5. The TCFD-structured output report covers Strategy, Risk Management, and Metrics and Targets pillars with scenario-relative language (not false precision)
+  4. The portfolio physical risk heatmap (hazard × scenario matrix) renders and communicates aggregate exposure at a glance
+  5. A transition risk module applies two carbon price pathways (Net Zero 2050 and Current Policies) to flag high-transition-risk sectors with an estimated regulatory cost range per asset
+  6. The TCFD-structured report covers Strategy, Risk Management, and Metrics & Targets across both physical and transition risk — scenario-relative language throughout, no false precision
 **Plans**: TBD
 
 Plans:
@@ -129,8 +131,8 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
-| 1. Multi-Hazard Risk Index | 0/3 | Not started | - |
-| 2. TCFD Physical Risk Screener | 0/3 | Not started | - |
+| 1. Asset Physical Risk Scorer | 1/3 | In Progress | - |
+| 2. TCFD Climate Risk Screener | 0/3 | Not started | - |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |
 | 5. Polish and Publication | 0/2 | Not started | - |
