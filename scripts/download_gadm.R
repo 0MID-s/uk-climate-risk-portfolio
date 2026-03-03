@@ -47,7 +47,9 @@ download_gadm <- function(
   invisible(target_file)
 }
 
-# Run if called as standalone script (not when sourced)
-if (!interactive()) {
+# Run if this script is the direct entry point (e.g. Rscript scripts/download_gadm.R).
+# sys.nframe() == 0L is FALSE when sourced by another script (e.g. download_all.R),
+# preventing double-execution when the orchestrator sources and calls explicitly.
+if (sys.nframe() == 0L) {
   download_gadm()
 }
