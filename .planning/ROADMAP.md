@@ -67,12 +67,12 @@ Plans:
   4. The portfolio physical risk heatmap (hazard × scenario matrix) renders and communicates aggregate exposure at a glance
   5. A transition risk module applies two carbon price pathways (Net Zero 2050 and Current Policies) to flag high-transition-risk sectors with an estimated regulatory cost range per asset
   6. The TCFD-structured report covers Strategy, Risk Management, and Metrics & Targets across both physical and transition risk — scenario-relative language throughout, no false precision
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
-- [ ] 02-03: TBD
+- [ ] 02-01-PLAN.md — Project scaffold and SSP scenario physical risk engine (30 assets x 6 scenario-horizon combos, portfolio_p2_physical.rds)
+- [ ] 02-02-PLAN.md — Transition risk module and combined composite score (carbon pathways, stranded flags, portfolio_p2_combined.rds)
+- [ ] 02-03-PLAN.md — Visualisations, TCFD-structured Quarto report, and human-verify checkpoint
 
 ### Phase 3: Parametric Trigger Design
 **Goal**: A fully backtested parametric rainfall trigger with basis risk as the central analytical output demonstrates insurance-specific quantitative skills
