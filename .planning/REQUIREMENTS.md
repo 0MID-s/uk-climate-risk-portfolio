@@ -27,10 +27,10 @@
 
 ### Phase 2 — TCFD Climate Risk Screener
 
-- [ ] **P2-01**: Phase 1 portfolio and hazard scoring logic reused directly — no duplication of asset data or hazard extraction
-- [ ] **P2-02**: SSP2-4.5 and SSP5-8.5 climate projections applied at 2030, 2050, and 2080 time horizons to produce forward-looking physical risk scores
-- [ ] **P2-03**: Asset-level physical risk scores calculated per hazard type and scenario, extending P1 baseline scores
-- [ ] **P2-04**: Assets categorised into risk tiers (low / medium / high / critical) with documented, defensible thresholds
+- [x] **P2-01**: Phase 1 portfolio and hazard scoring logic reused directly — no duplication of asset data or hazard extraction
+- [x] **P2-02**: SSP2-4.5 and SSP5-8.5 climate projections applied at 2030, 2050, and 2080 time horizons to produce forward-looking physical risk scores
+- [x] **P2-03**: Asset-level physical risk scores calculated per hazard type and scenario, extending P1 baseline scores
+- [x] **P2-04**: Assets categorised into risk tiers (low / medium / high / critical) with documented, defensible thresholds
 - [ ] **P2-05**: Portfolio physical risk heatmap produced (hazard × scenario matrix)
 - [ ] **P2-06**: Transition risk module: two carbon price pathways (Net Zero 2050, Current Policies) applied to flag high-transition-risk sectors with estimated regulatory cost range per asset
 - [ ] **P2-07**: Transition risk summary chart produced (sector exposure by pathway — bar or waterfall chart)

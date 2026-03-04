@@ -70,7 +70,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Project scaffold and SSP scenario physical risk engine (30 assets x 6 scenario-horizon combos, portfolio_p2_physical.rds)
+- [x] 02-01-PLAN.md — Project scaffold and SSP scenario physical risk engine (30 assets x 6 scenario-horizon combos, portfolio_p2_physical.rds)
 - [ ] 02-02-PLAN.md — Transition risk module and combined composite score (carbon pathways, stranded flags, portfolio_p2_combined.rds)
 - [ ] 02-03-PLAN.md — Visualisations, TCFD-structured Quarto report, and human-verify checkpoint
 
@@ -132,7 +132,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
 | 1. Asset Physical Risk Scorer | 3/3 | Complete   | 2026-03-03 |
-| 2. TCFD Climate Risk Screener | 0/3 | Not started | - |
+| 2. TCFD Climate Risk Screener | 1/3 | In Progress|  |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |
 | 5. Polish and Publication | 0/2 | Not started | - |

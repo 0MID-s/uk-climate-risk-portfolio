@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-03T23:12:49.199Z"
+last_updated: "2026-03-04T12:55:57Z"
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_phases: 5
+  completed_phases: 1
+  total_plans: 10
+  completed_plans: 8
 ---
 
 # Project State
@@ -18,34 +18,35 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** Visible, reproducible technical outputs that translate existing HEV and resilience expertise into code-backed, decision-ready artefacts for insurance and asset management audiences
-**Current focus:** Phase 1 - Asset Physical Risk Scorer
+**Current focus:** Phase 2 - TCFD Climate Risk Screener
 
 ## Current Position
 
-Phase: 1 of 5 (Asset Physical Risk Scorer) — IN PROGRESS
-Plan: 3 of 3 in current phase — Plan 03 Tasks 1-2 complete, awaiting Task 3 human-verify checkpoint
-Status: Active — Plans 01-02-03(partial) complete; checkpoint at 01-03 Task 3 visual verification
-Last activity: 2026-03-04 -- Completed 01-03 Tasks 1-2 (visualisations, Quarto render 2.47MB HTML)
+Phase: 2 of 5 (TCFD Climate Risk Screener) — IN PROGRESS
+Plan: 1 of 3 complete — 02-01 SSP scenario engine complete
+Status: Active — Phase 1 complete (01-03 Task 3 human-verify approved); Phase 2 Plan 01 complete
+Last activity: 2026-03-04 -- Completed 02-01 (SSP scenario engine, 180-row portfolio_p2_physical.rds)
 
-Progress: [█████░░░░░] 36%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 4.8 min
-- Total execution time: 0.48 hours
+- Total plans completed: 8
+- Average duration: 4.4 min
+- Total execution time: ~0.59 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 0 - Shared Infrastructure | 4 of 4 COMPLETE | ~18 min | 4.5 min |
-| 1 - Asset Physical Risk Scorer | 3 of 3 (checkpoint pending) | ~14 min | 4.7 min |
+| 1 - Asset Physical Risk Scorer | 3 of 3 COMPLETE | ~14 min | 4.7 min |
+| 2 - TCFD Climate Risk Screener | 1 of 3 in progress | ~3 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-02 (3 min), 00-03 (7 min), 00-04 (2 min), 01-01 (4 min), 01-02 (4 min)
-- Trend: Steady
+- Last 5 plans: 00-04 (2 min), 01-01 (4 min), 01-02 (4 min), 01-03 (6 min), 02-01 (3 min)
+- Trend: Steady, slightly faster
 
 *Updated after each plan completion*
 | Phase 00 P01 | 6 | 2 tasks | 18 files |
@@ -55,6 +56,7 @@ Progress: [█████░░░░░] 36%
 | Phase 01 P01 | 4 | 2 tasks | 4 files |
 | Phase 01 P02 | 4 | 2 tasks | 6 files |
 | Phase 01 P03 | 6 | 2 tasks | 4 files |
+| Phase 02 P01 | 3 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -92,6 +94,10 @@ Recent decisions affecting current work:
 - [Phase 01]: Leaflet returned directly from Quarto chunk (not saveWidget) — required for embed-resources:true to work correctly
 - [Phase 01]: SCSS layer marker added to styles.css — Quarto 1.7.32 requires boundary marker in theme: CSS files
 - [Phase 01]: quarto.exe used over quarto.cmd in environments with spaces in working directory path
+- [Phase 02-01]: pmin() per H sub-score (not composite) ensures composite_delta always non-negative; renormalising would cause negative deltas
+- [Phase 02-01]: SSP_MULTIPLIERS as nested list (scenario -> horizon -> named vector) enables clean purrr::map_dfr() iteration
+- [Phase 02-01]: classify_tier() replicated locally in each Phase 2 script — identical to Phase 1 case_when+factor() pattern
+- [Phase 02-01]: Rscript invocation requires source('renv/activate.R') prefix — renv library not on PATH in R 4.5.2 Windows install
 
 ### Pending Todos
 
@@ -105,5 +111,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-04
-Stopped at: 01-03-PLAN.md Task 3 (human-verify checkpoint) — open physical_risk_report.html in browser and approve visual/functional checks
+Stopped at: Completed 02-01-PLAN.md — SSP scenario engine complete, portfolio_p2_physical.rds produced
 Resume file: None
