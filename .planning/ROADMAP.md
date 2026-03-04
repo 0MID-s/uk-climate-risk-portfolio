@@ -84,12 +84,12 @@ Plans:
   3. Backtesting produces a complete contingency table (hits, misses, false alarms, correct nulls) and the basis risk ratio is reported as a headline metric
   4. Binary and linear payout structures are compared side-by-side with quantified performance differences
   5. The Monte Carlo simulation produces a loss exceedance curve and pricing indication from 10,000+ iterations
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — CHIRPS daily rainfall download (Houston, 1981-2023) and parametric trigger specification (30-day index, 85th pct threshold, binary/linear payout structures)
+- [ ] 03-02-PLAN.md — Full historical backtest: contingency table, basis risk ratio (headline), Type I/II errors, binary vs linear payout comparison, named event validation (Harvey 2017, Allison 2001)
+- [ ] 03-03-PLAN.md — Monte Carlo (10,000 iterations), AEP curve, pricing indication, all visualisations, Quarto HTML report, and human-verify checkpoint
 
 ### Phase 4: Decision-Ready Dashboard
 **Goal**: An interactive Shiny dashboard integrates all three analytical projects into a single decision-ready tool that a CRO or Head of Underwriting could use
