@@ -32,9 +32,9 @@
 - [x] **P2-03**: Asset-level physical risk scores calculated per hazard type and scenario, extending P1 baseline scores
 - [x] **P2-04**: Assets categorised into risk tiers (low / medium / high / critical) with documented, defensible thresholds
 - [ ] **P2-05**: Portfolio physical risk heatmap produced (hazard × scenario matrix)
-- [ ] **P2-06**: Transition risk module: two carbon price pathways (Net Zero 2050, Current Policies) applied to flag high-transition-risk sectors with estimated regulatory cost range per asset
-- [ ] **P2-07**: Transition risk summary chart produced (sector exposure by pathway — bar or waterfall chart)
-- [ ] **P2-08**: Combined physical + transition risk score produced per asset (weighted composite, methodology documented)
+- [x] **P2-06**: Transition risk module: two carbon price pathways (Net Zero 2050, Current Policies) applied to flag high-transition-risk sectors with estimated regulatory cost range per asset
+- [x] **P2-07**: Transition risk summary chart produced (sector exposure by pathway — bar or waterfall chart)
+- [x] **P2-08**: Combined physical + transition risk score produced per asset (weighted composite, methodology documented)
 - [ ] **P2-09**: TCFD-structured report generated covering Strategy, Risk Management, and Metrics & Targets across both physical and transition risk pillars
 
 ### Phase 3 — Parametric Insurance Trigger Design & Backtesting
@@ -116,9 +116,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P2-03 | Phase 2 | Pending |
 | P2-04 | Phase 2 | Pending |
 | P2-05 | Phase 2 | Pending |
-| P2-06 | Phase 2 | Pending |
-| P2-07 | Phase 2 | Pending |
-| P2-08 | Phase 2 | Pending |
+| P2-06 | Phase 2 | Complete |
+| P2-07 | Phase 2 | Complete |
+| P2-08 | Phase 2 | Complete |
 | P2-09 | Phase 2 | Pending |
 | P3-01 | Phase 3 | Pending |
 | P3-02 | Phase 3 | Pending |

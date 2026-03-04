@@ -132,7 +132,7 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
 | 1. Asset Physical Risk Scorer | 3/3 | Complete   | 2026-03-03 |
-| 2. TCFD Climate Risk Screener | 1/3 | In Progress|  |
+| 2. TCFD Climate Risk Screener | 2/3 | In Progress|  |
 | 3. Parametric Trigger Design | 0/3 | Not started | - |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |
 | 5. Polish and Publication | 0/2 | Not started | - |

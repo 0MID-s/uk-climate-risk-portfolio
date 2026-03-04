@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-04T12:55:57Z"
+last_updated: "2026-03-04T13:05:00Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State
@@ -23,11 +23,11 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Current Position
 
 Phase: 2 of 5 (TCFD Climate Risk Screener) — IN PROGRESS
-Plan: 1 of 3 complete — 02-01 SSP scenario engine complete
-Status: Active — Phase 1 complete (01-03 Task 3 human-verify approved); Phase 2 Plan 01 complete
-Last activity: 2026-03-04 -- Completed 02-01 (SSP scenario engine, 180-row portfolio_p2_physical.rds)
+Plan: 2 of 3 complete — 02-02 Transition risk module + combined score complete
+Status: Active — Phase 1 complete; Phase 2 Plans 01 and 02 complete; Plan 03 (TCFD Quarto report) next
+Last activity: 2026-03-04 -- Completed 02-02 (transition risk module, combined composite score)
 
-Progress: [████████░░] 80%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -42,11 +42,11 @@ Progress: [████████░░] 80%
 |-------|-------|-------|----------|
 | 0 - Shared Infrastructure | 4 of 4 COMPLETE | ~18 min | 4.5 min |
 | 1 - Asset Physical Risk Scorer | 3 of 3 COMPLETE | ~14 min | 4.7 min |
-| 2 - TCFD Climate Risk Screener | 1 of 3 in progress | ~3 min | 3 min |
+| 2 - TCFD Climate Risk Screener | 2 of 3 in progress | ~9 min | 4.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 00-04 (2 min), 01-01 (4 min), 01-02 (4 min), 01-03 (6 min), 02-01 (3 min)
-- Trend: Steady, slightly faster
+- Last 5 plans: 01-01 (4 min), 01-02 (4 min), 01-03 (6 min), 02-01 (3 min), 02-02 (6 min)
+- Trend: Steady
 
 *Updated after each plan completion*
 | Phase 00 P01 | 6 | 2 tasks | 18 files |
@@ -57,6 +57,7 @@ Progress: [████████░░] 80%
 | Phase 01 P02 | 4 | 2 tasks | 6 files |
 | Phase 01 P03 | 6 | 2 tasks | 4 files |
 | Phase 02 P01 | 3 | 2 tasks | 5 files |
+| Phase 02 P02 | 6 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -98,6 +99,10 @@ Recent decisions affecting current work:
 - [Phase 02-01]: SSP_MULTIPLIERS as nested list (scenario -> horizon -> named vector) enables clean purrr::map_dfr() iteration
 - [Phase 02-01]: classify_tier() replicated locally in each Phase 2 script — identical to Phase 1 case_when+factor() pattern
 - [Phase 02-01]: Rscript invocation requires source('renv/activate.R') prefix — renv library not on PATH in R 4.5.2 Windows install
+- [Phase 02-02]: scales::label_number(scale=1e-6, suffix='M', accuracy=0.1) with en-dash \u2013 separator produces correct TCFD-format cost labels
+- [Phase 02-02]: stranded_flag binary (not scored): TCFD disclosure requires binary flag; threshold H_score>0.60 for Energy & Utilities targets above-median physical risk
+- [Phase 02-02]: trans_cost_mid normalised (not raw): mid-point of NZ2050 range avoids double-weighting uncertainty bounds in composite score
+- [Phase 02-02]: renv lockfile already up to date after snapshot() — scales captured in Plan 01; no new packages required for Plans 02-03
 
 ### Pending Todos
 
@@ -111,5 +116,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-04
-Stopped at: Completed 02-01-PLAN.md — SSP scenario engine complete, portfolio_p2_physical.rds produced
+Stopped at: Completed 02-02-PLAN.md — transition risk module and combined composite score complete
 Resume file: None
