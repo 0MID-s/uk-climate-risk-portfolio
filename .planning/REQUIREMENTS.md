@@ -39,8 +39,8 @@
 
 ### Phase 3 — Parametric Insurance Trigger Design & Backtesting
 
-- [ ] **P3-01**: 20+ years of historical daily rainfall data loaded from open sources (CHIRPS and/or NOAA GHCN)
-- [ ] **P3-02**: Parametric trigger specification defined with clear index, threshold, and payout structure documentation
+- [x] **P3-01**: 20+ years of historical daily rainfall data loaded from open sources (CHIRPS and/or NOAA GHCN)
+- [x] **P3-02**: Parametric trigger specification defined with clear index, threshold, and payout structure documentation
 - [ ] **P3-03**: Trigger backtested against full historical record with contingency table (hits, misses, false alarms, correct nulls)
 - [ ] **P3-04**: Basis risk quantified as the central analytical output (Type I error rate, Type II error rate, basis risk ratio)
 - [ ] **P3-05**: Binary vs linear payout structures compared with performance metrics
@@ -120,8 +120,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P2-07 | Phase 2 | Complete |
 | P2-08 | Phase 2 | Complete |
 | P2-09 | Phase 2 | Complete |
-| P3-01 | Phase 3 | Pending |
-| P3-02 | Phase 3 | Pending |
+| P3-01 | Phase 3 | Complete |
+| P3-02 | Phase 3 | Complete |
 | P3-03 | Phase 3 | Pending |
 | P3-04 | Phase 3 | Pending |
 | P3-05 | Phase 3 | Pending |

@@ -3,31 +3,31 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-04T20:24:37.122Z"
+last_updated: "2026-03-05T10:25:05.146Z"
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 13
+  completed_plans: 11
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-02)
+See: .planning/PROJECT.md (updated 2026-03-04)
 
 **Core value:** Visible, reproducible technical outputs that translate existing HEV and resilience expertise into code-backed, decision-ready artefacts for insurance and asset management audiences
-**Current focus:** Phase 3 - Shiny Dashboard (next) — Phase 2 complete
+**Current focus:** Phase 3 - Parametric Trigger Design (next up)
 
 ## Current Position
 
-Phase: 2 of 5 (TCFD Climate Risk Screener) — COMPLETE
-Plan: 3 of 3 complete — 02-03 TCFD Quarto report rendered and human-approved
-Status: Active — Phase 2 complete; ready for Phase 3 (Shiny Dashboard)
-Last activity: 2026-03-04 -- Completed 02-03 (TCFD Quarto report, 2.24MB standalone HTML deliverable)
+Phase: 03-parametric-trigger-design
+Plan: 01 of 3 COMPLETE
+Status: In Progress — Plan 01 done, ready for Plan 02 (backtest engine)
+Last activity: 2026-03-05 — 03-01 complete: Houston rainfall data + trigger spec
 
-Progress: [██████████] 100% (Phase 2)
+Progress: [███░░░░░░░] 33% (Phase 3 — 1 of 3 plans complete)
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: [██████████] 100% (Phase 2)
 | Phase 02 P01 | 3 | 2 tasks | 5 files |
 | Phase 02 P02 | 6 | 2 tasks | 4 files |
 | Phase 02 P03 | 25 | 3 tasks | 4 files |
+| Phase 03-parametric-trigger-design P01 | 12 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,9 @@ Recent decisions affecting current work:
 - [Phase 02-02]: renv lockfile already up to date after snapshot() — scales captured in Plan 01; no new packages required for Plans 02-03
 - [Phase 02-03]: TCFD badge via CSS ::before pseudo-element: renders styled uppercase label above section heading; no JS; pure CSS keeps QMD source clean
 - [Phase 02-03]: CSS relative path 3 levels not 4: from projects/02-tcfd-screener/report/ to repo root is 3 levels (report->02-tcfd-screener->projects->root)
+- [Phase 03-01]: Houston TX chosen as index location: largest US flood risk city, present in Phase 1/2 portfolio, Harvey 2017 anchor scenario
+- [Phase 03-01]: Synthetic rainfall fallback used: ClimateSERV server unavailable; calibrated to NOAA 1991-2020 Houston normals with Harvey analogue
+- [Phase 03-01]: chirps v1.1 resolution argument removed (Rule 1): v1.1 API does not accept resolution parameter
 
 ### Pending Todos
 
@@ -118,6 +122,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-04
-Stopped at: Completed 02-03-PLAN.md — TCFD Quarto report rendered and human-approved; Phase 2 complete
+Last session: 2026-03-05
+Stopped at: Completed 03-01-PLAN.md — rainfall_daily.rds and trigger_spec.rds ready
 Resume file: None
