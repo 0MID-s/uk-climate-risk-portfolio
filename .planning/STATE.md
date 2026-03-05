@@ -23,11 +23,11 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 ## Current Position
 
 Phase: 03-parametric-trigger-design
-Plan: 02 of 3 COMPLETE
-Status: In Progress — Plan 02 done, ready for Plan 03 (Monte Carlo + report)
-Last activity: 2026-03-05 — 03-02 complete: backtest engine, basis risk metrics, payout comparison
+Plan: 03 of 3 COMPLETE
+Status: Phase 3 Complete — all 3 plans done; Phase 3 deliverable rendered and human-approved
+Last activity: 2026-03-05 — 03-03 complete: Monte Carlo, visualisations, Quarto report rendered and approved
 
-Progress: [██████░░░░] 67% (Phase 3 — 2 of 3 plans complete)
+Progress: [██████████] 100% (Phase 3 — 3 of 3 plans complete)
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [██████░░░░] 67% (Phase 3 — 2 of 3 plans complet
 | Phase 02 P03 | 25 | 3 tasks | 4 files |
 | Phase 03-parametric-trigger-design P01 | 12 | 2 tasks | 4 files |
 | Phase 03-parametric-trigger-design P02 | 8 | 1 task | 2 files |
+| Phase 03-parametric-trigger-design P03 | 18 | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,10 @@ Recent decisions affecting current work:
 - [Phase 03-02]: base R stats::filter used for 30-day rolling sum — avoids zoo dependency; identical result
 - [Phase 03-02]: Annual-level contingency table is correct unit for parametric insurance basis risk analysis
 - [Phase 03-02]: Basis risk ratio 88.4% driven by 100% false alarm rate — 30-day index fires most years; Allison 2001 and Imelda 2019 are basis risk misses (event too concentrated / too localised for 30-day index)
+- [Phase 03-03]: Bootstrap resampling chosen over parametric fit for Monte Carlo — 43-year record too short to estimate distribution parameters reliably with Harvey right-tail outlier
+- [Phase 03-03]: Rate on line >100% for binary structure is an analytical result (trigger fires 95.3% of years, pure premium approaches policy limit) — correctly flags commercial non-viability of current threshold
+- [Phase 03-03]: PORTFOLIO_COLOURS$light undefined in viz_utils.R — substituted steel (#7B95B0) as correct neutral shade
+- [Phase 03-03]: .quarto/ lock error (Windows os error 32) is post-render cleanup race condition — HTML fully written before cleanup; workaround: rm -rf .quarto before re-renders
 
 ### Pending Todos
 
@@ -127,5 +132,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-05
-Stopped at: Completed 03-02-PLAN.md — backtest_results.rds ready for Monte Carlo and report
+Stopped at: Completed 03-03-PLAN.md — Phase 3 complete; parametric_trigger_report.html rendered and approved
 Resume file: None

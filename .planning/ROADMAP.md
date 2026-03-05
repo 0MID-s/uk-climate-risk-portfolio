@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 0: Shared Infrastructure** - Monorepo structure, renv, shared R utilities, data download scripts, and Quarto template (completed 2026-03-03)
 - [x] **Phase 1: Asset Physical Risk Scorer** - Flood, heat, and wind hazard scoring applied directly to a synthetic financial portfolio with HEV decomposition and expected annual loss estimates (completed 2026-03-03)
 - [x] **Phase 2: TCFD Climate Risk Screener** - Scenario-based physical AND transition risk screening for a synthetic asset portfolio (completed 2026-03-04)
-- [ ] **Phase 3: Parametric Trigger Design** - Historical rainfall trigger backtesting with basis risk as central output
+- [x] **Phase 3: Parametric Trigger Design** - Historical rainfall trigger backtesting with basis risk as central output (completed 2026-03-05)
 - [ ] **Phase 4: Decision-Ready Dashboard** - Interactive Shiny dashboard integrating outputs from all three analytical projects
 - [ ] **Phase 5: Polish and Publication** - Cross-project consistency, reproducibility verification, and GitHub publication
 
@@ -133,6 +133,6 @@ Phases execute in numeric order: 0 -> 1 -> 2 -> 3 -> 4 -> 5
 | 0. Shared Infrastructure | 4/4 | Complete   | 2026-03-03 |
 | 1. Asset Physical Risk Scorer | 3/3 | Complete   | 2026-03-03 |
 | 2. TCFD Climate Risk Screener | 3/3 | Complete   | 2026-03-04 |
-| 3. Parametric Trigger Design | 2/3 | In Progress|  |
+| 3. Parametric Trigger Design | 3/3 | Complete   | 2026-03-05 |
 | 4. Decision-Ready Dashboard | 0/2 | Not started | - |
 | 5. Polish and Publication | 0/2 | Not started | - |
