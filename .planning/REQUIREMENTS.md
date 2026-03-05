@@ -41,10 +41,10 @@
 
 - [x] **P3-01**: 20+ years of historical daily rainfall data loaded from open sources (CHIRPS and/or NOAA GHCN)
 - [x] **P3-02**: Parametric trigger specification defined with clear index, threshold, and payout structure documentation
-- [ ] **P3-03**: Trigger backtested against full historical record with contingency table (hits, misses, false alarms, correct nulls)
-- [ ] **P3-04**: Basis risk quantified as the central analytical output (Type I error rate, Type II error rate, basis risk ratio)
-- [ ] **P3-05**: Binary vs linear payout structures compared with performance metrics
-- [ ] **P3-06**: Trigger performance validated against named historical flood events
+- [x] **P3-03**: Trigger backtested against full historical record with contingency table (hits, misses, false alarms, correct nulls)
+- [x] **P3-04**: Basis risk quantified as the central analytical output (Type I error rate, Type II error rate, basis risk ratio)
+- [x] **P3-05**: Binary vs linear payout structures compared with performance metrics
+- [x] **P3-06**: Trigger performance validated against named historical flood events
 - [ ] **P3-07**: Monte Carlo simulation (10,000+ iterations) of annual payout distribution producing loss exceedance curve and pricing indication
 - [ ] **P3-08**: Trigger performance and basis risk analysis report produced in Quarto
 
@@ -122,10 +122,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | P2-09 | Phase 2 | Complete |
 | P3-01 | Phase 3 | Complete |
 | P3-02 | Phase 3 | Complete |
-| P3-03 | Phase 3 | Pending |
-| P3-04 | Phase 3 | Pending |
-| P3-05 | Phase 3 | Pending |
-| P3-06 | Phase 3 | Pending |
+| P3-03 | Phase 3 | Complete |
+| P3-04 | Phase 3 | Complete |
+| P3-05 | Phase 3 | Complete |
+| P3-06 | Phase 3 | Complete |
 | P3-07 | Phase 3 | Pending |
 | P3-08 | Phase 3 | Pending |
 | P4-01 | Phase 4 | Pending |

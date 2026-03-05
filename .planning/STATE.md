@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-05T10:25:05.146Z"
+last_updated: "2026-03-05T11:28:00.000Z"
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State
@@ -23,11 +23,11 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 ## Current Position
 
 Phase: 03-parametric-trigger-design
-Plan: 01 of 3 COMPLETE
-Status: In Progress — Plan 01 done, ready for Plan 02 (backtest engine)
-Last activity: 2026-03-05 — 03-01 complete: Houston rainfall data + trigger spec
+Plan: 02 of 3 COMPLETE
+Status: In Progress — Plan 02 done, ready for Plan 03 (Monte Carlo + report)
+Last activity: 2026-03-05 — 03-02 complete: backtest engine, basis risk metrics, payout comparison
 
-Progress: [███░░░░░░░] 33% (Phase 3 — 1 of 3 plans complete)
+Progress: [██████░░░░] 67% (Phase 3 — 2 of 3 plans complete)
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: [███░░░░░░░] 33% (Phase 3 — 1 of 3 plans complet
 | Phase 02 P02 | 6 | 2 tasks | 4 files |
 | Phase 02 P03 | 25 | 3 tasks | 4 files |
 | Phase 03-parametric-trigger-design P01 | 12 | 2 tasks | 4 files |
+| Phase 03-parametric-trigger-design P02 | 8 | 1 task | 2 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - [Phase 03-01]: Houston TX chosen as index location: largest US flood risk city, present in Phase 1/2 portfolio, Harvey 2017 anchor scenario
 - [Phase 03-01]: Synthetic rainfall fallback used: ClimateSERV server unavailable; calibrated to NOAA 1991-2020 Houston normals with Harvey analogue
 - [Phase 03-01]: chirps v1.1 resolution argument removed (Rule 1): v1.1 API does not accept resolution parameter
+- [Phase 03-02]: base R stats::filter used for 30-day rolling sum — avoids zoo dependency; identical result
+- [Phase 03-02]: Annual-level contingency table is correct unit for parametric insurance basis risk analysis
+- [Phase 03-02]: Basis risk ratio 88.4% driven by 100% false alarm rate — 30-day index fires most years; Allison 2001 and Imelda 2019 are basis risk misses (event too concentrated / too localised for 30-day index)
 
 ### Pending Todos
 
@@ -123,5 +127,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-05
-Stopped at: Completed 03-01-PLAN.md — rainfall_daily.rds and trigger_spec.rds ready
+Stopped at: Completed 03-02-PLAN.md — backtest_results.rds ready for Monte Carlo and report
 Resume file: None
