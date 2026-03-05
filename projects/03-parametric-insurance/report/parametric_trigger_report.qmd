@@ -1,0 +1,302 @@
+---
+title: "Parametric Rainfall Trigger: Design, Backtesting, and Basis Risk Analysis"
+subtitle: "Houston, TX — 30-Day Cumulative Rainfall Index | 1981-2023"
+date: today
+format:
+  html:
+    theme: [default, "../../../shared/quarto/styles.css"]
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    self-contained: true
+    code-fold: true
+    fig-width: 10
+    fig-height: 5
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+library(here)
+library(dplyr)
+library(scales)
+library(kableExtra)
+source(here::here("shared/R/utils.R"))
+
+rainfall_daily      <- readRDS(here::here("projects/03-parametric-insurance/data/rainfall_daily.rds"))
+backtest_results    <- readRDS(here::here("projects/03-parametric-insurance/data/backtest_results.rds"))
+monte_carlo_results <- readRDS(here::here("projects/03-parametric-insurance/data/monte_carlo_results.rds"))
+trigger_spec        <- backtest_results$trigger_spec
+
+source(here::here("projects/03-parametric-insurance/R/05_visualise.R"))
+
+# Inline narrative values
+basis_risk_ratio      <- backtest_results$basis_risk_metrics$basis_risk_ratio
+type_i_error          <- backtest_results$basis_risk_metrics$type_i_error_rate
+type_ii_error         <- backtest_results$basis_risk_metrics$type_ii_error_rate
+pure_premium_binary   <- monte_carlo_results$pricing$pure_premium_usd[1]
+gross_premium_binary  <- monte_carlo_results$pricing$gross_premium_usd[1]
+n_payout_yrs_binary   <- backtest_results$payout_comparison$n_payout_years[1]
+harvey_row            <- backtest_results$event_validation |> dplyr::filter(grepl("Harvey", event_name))
+harvey_fired          <- harvey_row$trigger_fired_event
+harvey_index_mm       <- harvey_row$index_at_event
+```
+
+## Executive Summary
+
+Parametric insurance products pay out when a pre-defined physical index — not actual losses — exceeds a threshold. This creates a direct basis risk: the trigger may fire when no loss occurs (false alarm), or remain silent when a loss does occur (miss). This analysis designs and backtests a 30-day cumulative rainfall trigger for Houston, TX — one of the most flood-exposed cities in the US — and quantifies basis risk as the central analytical output.
+
+**Key findings:**
+
+- **Trigger:** `r round(trigger_spec$trigger_threshold_mm, 0)` mm 30-day cumulative rainfall (85th historical percentile) fires a `r scales::label_dollar()(trigger_spec$binary_payout_usd)` binary payout.
+- **Basis Risk Ratio: `r scales::label_percent(accuracy=0.1)(basis_risk_ratio)`** of years were misclassified — the trigger and actual loss experience disagreed. This is the headline metric.
+- **Hurricane Harvey (August 2017):** `r if(harvey_fired) "trigger correctly fired" else "trigger MISSED"` with a 30-day index of `r round(harvey_index_mm, 0)` mm — `r round(harvey_index_mm / trigger_spec$trigger_threshold_mm * 100, 0)`% of the trigger threshold.
+- **Pricing indication:** pure premium of `r scales::label_dollar(accuracy=1000)(pure_premium_binary)` per year, gross premium `r scales::label_dollar(accuracy=1000)(gross_premium_binary)` (25% risk load, 10% expense load).
+
+::: {.callout-warning}
+**Indicative analysis only.** Trigger design and pricing use a synthetic loss ground truth calibrated to documented Houston flood events. Not for regulatory submission or insurance pricing use. Monte Carlo assumes historical stationarity — does not account for climate trend in future rainfall extremes.
+:::
+
+---
+
+## Trigger Specification
+
+### Index Construction
+
+The index is the **30-day rolling cumulative rainfall (mm)** measured at the CHIRPS 0.05-degree pixel centred on Houston (29.76°N, 95.37°W). On each calendar day, the index equals the sum of daily rainfall over the preceding 30 days. This window captures the prolonged saturation that drives urban flood damage — particularly in flat, low-permeability coastal cities like Houston — rather than single-day intensity spikes that may not translate to insured losses.
+
+### Attachment Point (Trigger Threshold)
+
+**`r round(trigger_spec$trigger_threshold_mm, 0)` mm** — the `r round(trigger_spec$trigger_percentile * 100, 0)`th percentile of the historical 1981-2023 distribution. This threshold is exceeded in approximately **`r 100 - trigger_spec$trigger_percentile * 100`% of years**. At this level, the trigger is designed to activate only during periods of elevated rainfall accumulation consistent with Named Storm impacts.
+
+### Binary Payout Structure
+
+A binary payout is the simplest parametric structure: a flat sum insured is paid whenever the index exceeds the threshold, regardless of severity.
+
+| Parameter | Value |
+|-----------|-------|
+| Trigger threshold | `r round(trigger_spec$trigger_threshold_mm, 0)` mm (85th pct) |
+| Payout | `r scales::label_dollar()(trigger_spec$binary_payout_usd)` (flat) |
+| Pays when | 30-day cumulative rainfall > trigger threshold |
+
+### Linear Payout Structure
+
+The linear structure introduces severity-sensitivity: payout scales proportionally between the attachment (where payout = $0) and the exhaustion point (where payout = maximum). This better aligns payout with loss magnitude for moderate-to-severe events.
+
+| Parameter | Value |
+|-----------|-------|
+| Attachment (trigger) | `r round(trigger_spec$trigger_threshold_mm, 0)` mm |
+| Exhaustion point | `r round(trigger_spec$exhaustion_point_mm, 0)` mm (97.5th pct) |
+| Min payout (at attachment) | $0 |
+| Max payout (at exhaustion) | `r scales::label_dollar()(trigger_spec$linear_max_payout_usd)` |
+| Formula | Payout = MaxPayout × (Index − Attachment) / (Exhaustion − Attachment) |
+
+### Basis Risk Sources
+
+Two primary sources of basis risk exist in this trigger design:
+
+1. **Spatial basis risk** — the CHIRPS pixel (~5.5 km grid) may not capture localised convective rainfall that causes damage within the Houston metro area. Houston is subject to both large-scale tropical systems (Harvey, Allison) and mesoscale convective systems (Memorial Day, Tax Day) with very different spatial footprints.
+2. **Temporal basis risk** — the 30-day accumulation window may fail to capture short-duration, high-intensity events (e.g., 12-hour cloudbursts) that cause urban flooding without accumulating enough 30-day total to breach the threshold. Tropical Storm Imelda (2019) is the clearest example in this backtest.
+
+```{r fig-rainfall-ts, fig.cap="Figure 1: Annual total rainfall, Houston 1981-2023. Orange bars = years when the 30-day index exceeded the trigger threshold at any point during the year."}
+chart_rainfall_ts
+```
+
+---
+
+## Backtest Results
+
+The backtest covers `r nrow(backtest_results$annual_trigger)` years (1981-2023). Each year is classified into one of four contingency categories based on whether the trigger fired and whether a documented insured loss event occurred.
+
+### Contingency Table
+
+```{r fig-contingency, fig.cap="Figure 2: Contingency table: 43-year classification of trigger fires vs actual flood loss years."}
+chart_contingency
+```
+
+```{r contingency-table}
+cont_disp <- backtest_results$contingency_table |>
+  dplyr::mutate(
+    pct = paste0(round(pct, 1), "%"),
+    Definition = c(
+      "Trigger fired AND real loss occurred",
+      "Real loss occurred but trigger did NOT fire",
+      "Trigger fired but NO real loss occurred",
+      "No trigger AND no real loss"
+    ),
+    Implication = c(
+      "Contract fulfilled — policyholder compensated",
+      "Most damaging: insured bears loss with no payout",
+      "Premium inefficiency — payout without loss",
+      "Correct inaction — no cost to insurer or insured"
+    )
+  ) |>
+  dplyr::rename(Category = contingency, Years = n, `% of Total` = pct) |>
+  kbl(caption = "43-Year Contingency Classification (1981-2023)") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE) |>
+  row_spec(2, background = "#FFE0D4")  # Highlight miss row (most critical)
+cont_disp
+```
+
+### Basis Risk Quantification
+
+The basis risk ratio is the **headline analytical output** — the percentage of years where the trigger and actual loss experience disagreed.
+
+```{r fig-basis-risk, fig.cap="Figure 3: Basis risk decomposition. Basis Risk Ratio is the headline metric."}
+chart_basis_risk
+```
+
+The basis risk ratio of **`r scales::label_percent(accuracy=0.1)(basis_risk_ratio)`** means that in `r round(basis_risk_ratio * 100, 0)` out of 100 years, the trigger and actual loss experience disagree. This is decomposed into two distinct error types:
+
+- **Type I errors (false alarms)** — the trigger fires when no loss occurred. This represents premium inefficiency: the insurer pays out without a corresponding underlying loss, and the policyholder receives compensation without damage. In this backtest, the Type I rate is `r scales::label_percent(accuracy=0.1)(type_i_error)` — every year without a documented loss still saw the trigger fire at least once.
+- **Type II errors (misses)** — the insured suffers a loss but receives no payout. This is the most damaging form of basis risk from the policyholder's perspective: they purchased insurance but received nothing in their moment of need. The Type II rate is `r scales::label_percent(accuracy=0.1)(type_ii_error)`.
+
+| Error Type | Definition | Rate | Implication |
+|---|---|---|---|
+| Type I (False Alarm) | Trigger fires, no loss | `r scales::label_percent(accuracy=0.1)(type_i_error)` | Policyholders pay for unfunded payouts |
+| Type II (Miss) | Loss occurs, no trigger | `r scales::label_percent(accuracy=0.1)(type_ii_error)` | Insured bears loss without compensation |
+| Basis Risk Ratio | Both combined | `r scales::label_percent(accuracy=0.1)(basis_risk_ratio)` | Overall trigger-reality mismatch |
+
+The high Type I rate reflects a structural feature of the trigger design: with an 85th-percentile threshold and daily-resolution settlement, virtually every year will breach the threshold at least once during its 365-day window. An underwriter reviewing this trigger design would likely recommend **event-based settlement windows** (e.g., trigger must remain above threshold for 72+ consecutive hours) or **annual maximum index settlement** rather than any-day-in-year logic.
+
+---
+
+## Payout Structure Comparison
+
+```{r fig-payout-comparison, fig.cap="Figure 4: Annual payouts under binary and linear structures, 1981-2023. Harvey 2017 dominates the right tail of the linear structure."}
+chart_payout_comparison
+```
+
+```{r payout-comparison-table}
+backtest_results$payout_comparison |>
+  dplyr::mutate(
+    mean_annual_payout_usd = scales::label_dollar(accuracy = 1000)(mean_annual_payout_usd),
+    max_payout_usd         = scales::label_dollar()(max_payout_usd),
+    total_payout_usd       = scales::label_dollar()(total_payout_usd),
+    payout_frequency       = scales::label_percent(accuracy = 0.1)(payout_frequency)
+  ) |>
+  dplyr::rename(
+    Structure             = structure,
+    `Payout Years`        = n_payout_years,
+    `Mean Annual Payout`  = mean_annual_payout_usd,
+    `Max Single-Year Payout` = max_payout_usd,
+    `Total (43 yr)`       = total_payout_usd,
+    `Payout Frequency`    = payout_frequency
+  ) |>
+  kbl(caption = "Binary vs Linear Payout Comparison (1981-2023 historical)") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+The linear structure produces higher total payouts over the period, driven by its sensitivity to severity. Under Harvey (2017), the linear structure paid the full `r scales::label_dollar()(trigger_spec$linear_max_payout_usd)` maximum; the binary structure paid a flat `r scales::label_dollar()(trigger_spec$binary_payout_usd)`. In non-extreme years where the index slightly exceeds the threshold, the binary structure pays in full while the linear structure pays only a fraction — creating a different basis risk profile depending on event intensity.
+
+The choice between structures involves a fundamental pricing trade-off: binary contracts are simpler to price and audit, but expose the insurer to anti-selection if policyholders have information about likely severity. Linear contracts better align economic incentives but require exhaustion point calibration — which in this case (97.5th percentile) would underprice Harvey-scale events if they become more frequent under climate change.
+
+---
+
+## Historical Event Validation
+
+```{r fig-event-validation, fig.cap="Figure 5: Named Houston flood events: 30-day index value vs trigger threshold. Dot size = insured loss magnitude. Harvey 2017 at 1,471 mm dominates the right tail."}
+chart_event_validation
+```
+
+```{r event-validation-table}
+backtest_results$event_validation |>
+  dplyr::select(event_name, event_year, loss_usd_mn, index_at_event, trigger_fired_event, validation_result) |>
+  dplyr::mutate(
+    loss_usd_mn         = scales::label_dollar(suffix = "M", accuracy = 1)(loss_usd_mn),
+    index_at_event      = round(index_at_event, 0),
+    trigger_fired_event = ifelse(trigger_fired_event, "Yes", "No")
+  ) |>
+  dplyr::rename(
+    Event           = event_name,
+    Year            = event_year,
+    `Est. Loss`     = loss_usd_mn,
+    `Index (mm)`    = index_at_event,
+    `Trigger Fired` = trigger_fired_event,
+    Result          = validation_result
+  ) |>
+  kbl(caption = "Named Flood Event Validation") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE) |>
+  row_spec(which(backtest_results$event_validation$trigger_fired_event == FALSE), background = "#FFE0D4")
+```
+
+**Hurricane Harvey (August 2017)** is the critical validation case. With an estimated \$19 billion in insured losses and record-setting rainfall, it represents the maximum stress test for the trigger. The 30-day index at the time of the event was `r round(harvey_index_mm, 0)` mm — `r if(harvey_fired) paste0("exceeding the ", round(trigger_spec$trigger_threshold_mm, 0), " mm threshold, correctly triggering payout.") else paste0("falling short of the ", round(trigger_spec$trigger_threshold_mm, 0), " mm threshold, producing a Type II basis risk miss despite catastrophic losses.")`
+
+The three basis risk misses (Allison 2001, Tax Day 2016, Imelda 2019) reveal a consistent pattern: each was a geographically concentrated or short-duration event that generated localised urban flooding without accumulating the 30-day rainfall volume the index requires. Allison delivered extreme 5-day totals but the 30-day accumulation was diluted; Imelda was hyper-local with a limited Harris County footprint; Tax Day was a mesoscale convective event below threshold. These misses are not calibration failures — they are inherent to the 30-day rolling index design and should be disclosed to policyholders as known limitations.
+
+---
+
+## Monte Carlo Pricing
+
+The Monte Carlo simulation generates 10,000 synthetic annual payout draws using bootstrap resampling of the historical 43-year payout distribution. This approach preserves the actual empirical shape of the distribution — including the high frequency of trigger years and the right-tail Harvey outlier — without imposing a parametric assumption.
+
+```{r fig-aep-curve, fig.cap="Figure 6: Annual Loss Exceedance Probability curve from 10,000 Monte Carlo bootstrap iterations. Log scale on Y axis. Solid line = binary structure; dashed line = linear structure."}
+chart_aep_curve
+```
+
+The AEP curve shows the probability that annual payouts will exceed a given level. At the 10% exceedance probability (1-in-10-year return period), the expected annual binary payout is `r scales::label_dollar(accuracy=1000)(monte_carlo_results$aep_curve$payout_binary_usd[which.min(abs(monte_carlo_results$aep_curve$exceedance_prob - 0.10))])`.
+
+```{r pricing-table}
+monte_carlo_results$pricing |>
+  dplyr::mutate(
+    dplyr::across(
+      c(pure_premium_usd, risk_load_usd, expense_load_usd, gross_premium_usd, var_95_usd, var_99_usd),
+      ~scales::label_dollar(accuracy = 1000)(.x)
+    ),
+    premium_as_pct_tiv = paste0(round(premium_as_pct_tiv, 2), "%")
+  ) |>
+  dplyr::rename(
+    Structure             = structure,
+    `Pure Premium`        = pure_premium_usd,
+    `Risk Load (25%)`     = risk_load_usd,
+    `Expense Load (10%)`  = expense_load_usd,
+    `Gross Premium`       = gross_premium_usd,
+    `Rate on Line`        = premium_as_pct_tiv,
+    `VaR 95%`             = var_95_usd,
+    `VaR 99%`             = var_99_usd
+  ) |>
+  kbl(caption = "Monte Carlo Pricing Indication (10,000 iterations, 43-year bootstrap)") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+> **Note on rate on line:** The binary rate on line exceeds 100% because the trigger fires in `r scales::label_percent(accuracy=0.1)(backtest_results$payout_comparison$payout_frequency[1])` of historical years — the pure premium ($9.5M) approaches the policy limit ($10M). In practice, an underwriter would either raise the trigger threshold (reducing frequency) or restructure the payout cap. The high rate on line is itself an important analytical output: it flags that this trigger design, as calibrated, would not be commercially viable without threshold adjustment.
+
+**Methodology note:** Bootstrap resampling of the 43-year historical annual payout distribution (10,000 iterations). Pure premium = mean simulated annual payout. Risk load of 25% and expense load of 10% are illustrative — a real underwriter would calibrate these to portfolio diversification, reinsurance cost, and capital requirements. The methodology note is included in the saved RDS: `r monte_carlo_results$methodology`.
+
+---
+
+## Methodology and Limitations
+
+### Data Sources
+
+**Rainfall:** CHIRPS v2.0 (Climate Hazards Group InfraRed Precipitation with Station data), 0.05° resolution, daily, 1981-present. CHIRPS blends satellite imagery and station observations to produce quasi-global, high-resolution rainfall estimates. No authentication required. Source: [ClimateSERV/CHIRPS](https://www.chc.ucsb.edu/data/chirps).
+
+**Index construction:** 30-day rolling cumulative sum using base R `stats::filter()` with convolution method (`sides=1`). Identical to `zoo::rollsum()` but avoids additional dependency.
+
+**Ground truth proxy:** Synthetic loss event database constructed from NOAA Storm Data, Munich Re NatCatSERVICE public summaries, and FEMA claims data. Events with estimated insured losses > $400M are classified as "true loss years." The loss threshold was chosen to focus on Named Storm-scale events consistent with parametric trigger use cases.
+
+### Limitations
+
+- **Single-station index:** Basis risk from spatial heterogeneity in convective rainfall. A portfolio covering multiple Houston sub-markets would benefit from a spatially-averaged index (e.g., county-wide mean) rather than a single pixel.
+- **Synthetic loss ground truth:** Actual policy claims data would substantially improve contingency table accuracy. The current classification of "true loss years" uses documented Named Storm events, which may over- or under-count small-scale but widespread losses.
+- **Historical stationarity:** The Monte Carlo bootstrap preserves the historical distribution but does not model rainfall trend under climate change. A 1.5°C warmer Gulf of Mexico increases both Harvey-scale event probability and 30-day accumulation potential.
+- **43-year record length:** Limited for estimating tail probabilities at >1% exceedance. The single Harvey outlier (1,471 mm) dominates the linear payout tail; more years of data would stabilise the AEP curve.
+- **Linear payout calibration:** The exhaustion point (97.5th pct, 91.3 mm) significantly understates Harvey-scale events (1,471 mm). Any future Harvey-equivalent would pay out at the $25M cap, masking the true severity mismatch.
+
+### Glossary
+
+| Term | Definition |
+|---|---|
+| AEP | Annual Exceedance Probability — probability that payout exceeds a given level in any given year |
+| Basis Risk | The mismatch between the parametric trigger outcome and the actual insured loss |
+| Binary Payout | Fixed sum paid when index exceeds threshold, regardless of severity |
+| Linear Payout | Payout scales proportionally between attachment and exhaustion points |
+| Attachment Point | Index level at which payout begins |
+| Exhaustion Point | Index level at which payout reaches its maximum |
+| Pure Premium | Expected annual payout; the actuarially fair premium before loading |
+| Rate on Line | Gross premium as a percentage of the policy limit |
+| Type I Error | False alarm — trigger fires, no loss occurs |
+| Type II Error | Miss — loss occurs, trigger does not fire |
+| CHIRPS | Climate Hazards Group InfraRed Precipitation with Station data |
