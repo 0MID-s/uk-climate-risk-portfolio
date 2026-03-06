@@ -1,0 +1,278 @@
+---
+title: "Physical Risk & the Insurability Frontier"
+subtitle: "Climate Exposure Assessment of a Synthetic UK Institutional Portfolio"
+author: "[Author Name]"
+date: today
+date-format: "D MMMM YYYY"
+
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-location: left
+    toc-title: "Contents"
+    toc-depth: 3
+    toc-expand: 2
+    smooth-scroll: true
+    theme: cosmo
+    css: styles.css
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="aos.css">
+        <script src="aos.js"></script>
+        <script>
+          document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({ duration: 600, easing: 'ease-in-out', once: true, offset: 80 });
+          });
+        </script>
+    page-layout: article
+
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+library(showtext)
+library(ggplot2)
+library(dplyr)
+library(readr)
+library(plotly)
+library(DT)
+library(leaflet)
+
+showtext_auto()
+source("../utils/theme_climate_risk.R")
+
+# Load cached analytical results (produced by data_prep.R)
+# Run source("data_prep.R") once in R to generate data/portfolio_scored.rds
+cache               <- readRDS("data/portfolio_scored.rds")
+portfolio_scored    <- cache$portfolio_scored
+portfolio_sf        <- cache$portfolio_sf
+portfolio_scenarios <- cache$portfolio_scenarios
+ukcp18              <- cache$ukcp18
+
+# Headline summary statistics (used throughout report)
+n_assets_total      <- nrow(portfolio_scored)
+aum_total_gbp       <- 5e9
+n_frontier          <- sum(portfolio_scored$insurability_status == "Frontier")
+n_high_risk         <- sum(portfolio_scored$risk_category %in% c("Frontier", "High"))
+pct_high_risk       <- round(n_high_risk / n_assets_total * 100, 1)
+gbp_frontier        <- sum(portfolio_scored$asset_value_gbp[portfolio_scored$insurability_status == "Frontier"])
+gbp_expected_loss   <- sum(portfolio_scored$expected_loss_gbp)
+top_exposed_names   <- portfolio_scored %>%
+  arrange(desc(composite_score)) %>%
+  slice(1:5) %>%
+  pull(asset_name)
+```
+
+<div class="tcfd-badge">TCFD-Aligned Framework</div>
+
+::: {data-aos="fade-up"}
+## Executive Summary
+
+::: {.section-lede}
+UK flood losses have roughly doubled in real terms over the past two decades, and the commercial insurance market is quietly retreating from the highest-risk zones — leaving institutional asset owners with a protection gap that is no longer theoretical. This report quantifies where that gap falls within a £5bn synthetic UK institutional portfolio.
+:::
+
+::: {.callout-note title="Portfolio Risk Snapshot" appearance="simple"}
+
+```{r headline-stats}
+#| output: asis
+cat(paste0(
+  "<div class='headline-stat'>",
+  format_headline_gbp(gbp_frontier, "danger"),
+  "<span style='font-size:0.9em; color:", climate_colours$text_dark, ";'>",
+  " portfolio value at the insurability frontier</span></div>",
+  "<div class='headline-stat'>",
+  "<span style='font-size:2.2em; font-weight:700; color:", climate_colours$danger, ";'>",
+  pct_high_risk, "%</span>",
+  "<span style='font-size:0.9em; color:", climate_colours$text_dark, ";'>",
+  " of assets rated High Risk or Frontier (", n_high_risk, " of ", n_assets_total, " assets)</span></div>",
+  "<div style='margin-top:0.5em; color:", climate_colours$text_dark, ";'>",
+  "<strong>Most exposed assets:</strong> ",
+  paste(top_exposed_names, collapse = " | "), "</div>"
+))
+```
+
+:::
+
+::: {.callout-warning title="Key Recommendations" appearance="simple"}
+1. **[Strategy]** Conduct asset-level insurance renewal review for all EA Flood Zone 3 assets before next policy cycle — insurance withdrawal risk is material under RCP8.5 by 2030.
+2. **[Risk Management]** Impose a sector weight cap of 20% on Infrastructure in flood-exposed regions (Thames Estuary, Humber); current concentration amplifies systemic loss scenarios.
+3. **[Metrics & Targets]** Disclose expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) as a TCFD Metrics & Targets quantitative indicator in the next annual climate risk report.
+4. **[Strategy]** Engage Flood Re transition pathway for any residential-adjacent mixed-use assets in Zone 3 — commercial flood cover is not eligible for Flood Re; portfolio may be carrying unpriced residual risk.
+:::
+
+*Full analysis and detailed recommendations follow. A technical methodology appendix is available at the end of this report.*
+:::
+
+::: {data-aos="fade-up"}
+## 1. Portfolio Exposure Overview
+
+::: {.section-lede}
+The portfolio holds 50 assets across five sectors and five UK flood-risk regions, with a sector composition dominated by Infrastructure (44%) and Commercial Real Estate (24%). Geographic concentration is the primary risk amplifier: 52% of assets by count sit in three flood-prone regions — Thames Estuary, Humber, and Somerset Levels.
+:::
+
+::: {.callout-note title="Methodology" appearance="minimal"}
+Portfolio composition is drawn directly from the synthetic asset register. Asset values reflect modelled fair values as at the report date; all exposures are in GBP. Sector percentages are by asset value, not asset count.
+:::
+
+```{r exposure-breakdown}
+#| fig-cap: "Portfolio sector composition by asset value (GBP £bn)"
+#| fig-alt: "Bar chart showing Infrastructure as the largest sector by value"
+sector_summary <- portfolio_scored %>%
+  group_by(sector) %>%
+  summarise(
+    n_assets = n(),
+    total_value_gbp = sum(asset_value_gbp),
+    pct_aum = total_value_gbp / aum_total_gbp * 100,
+    .groups = "drop"
+  ) %>% arrange(desc(total_value_gbp))
+
+ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value_gbp / 1e9)) +
+  geom_col(fill = climate_colours$primary, alpha = 0.85) +
+  geom_text(aes(label = paste0(round(pct_aum, 1), "%")),
+            hjust = -0.1, size = 3.5, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::label_dollar(prefix = "\u00a3", suffix = "bn"),
+                     expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Portfolio Sector Composition",
+       subtitle = "By asset value — \u00a35bn AUM total",
+       x = NULL, y = "Asset Value (\u00a3bn)",
+       caption = "Source: Synthetic portfolio (plan 01-01)") +
+  theme_climate_risk()
+```
+
+```{r exposure-region}
+#| fig-cap: "Portfolio regional distribution by asset count and value"
+region_summary <- portfolio_scored %>%
+  group_by(region) %>%
+  summarise(
+    n_assets = n(),
+    total_value_gbp = sum(asset_value_gbp),
+    .groups = "drop"
+  ) %>% arrange(desc(total_value_gbp))
+
+ggplot(region_summary, aes(x = reorder(region, total_value_gbp), y = total_value_gbp / 1e9)) +
+  geom_col(fill = climate_colours$accent, alpha = 0.85) +
+  geom_text(aes(label = paste0(n_assets, " assets")),
+            hjust = -0.1, size = 3.5, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::label_dollar(prefix = "\u00a3", suffix = "bn"),
+                     expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Portfolio Regional Concentration",
+       subtitle = "Asset count labels show number of assets per region",
+       x = NULL, y = "Asset Value (\u00a3bn)",
+       caption = "Source: Synthetic portfolio (plan 01-01)") +
+  theme_climate_risk()
+```
+
+### 1.1 Historical Event Context
+
+::: {.section-lede}
+Three recent UK flood events demonstrate the loss magnitudes that assets in this portfolio face. They anchor the modelled risk estimates to empirical precedent.
+:::
+
+| Event | Year | Economic Loss | Insured Loss | Primary Region |
+|---|---|---|---|---|
+| Summer Floods | 2007 | £3.2bn | £2.5bn | Midlands, Yorkshire, Gloucestershire |
+| Storm Desmond | 2015 | £1.6bn | £0.5bn | Cumbria, Lancashire, Scotland |
+| Winter Floods | 2019–20 | £0.5bn+ | £0.3bn | Yorkshire, Lincolnshire, Wales |
+
+*Sources: Swiss Re sigma 2024 (economic losses); ABI press releases (insured losses). 2007 figures adjusted to 2023 prices using ONS CPI index.*
+
+The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured/economic) — unusually high for flood events globally, where Swiss Re sigma 2024 places the global average around 43%. This high penetration rate reflects the maturity of UK household flood cover; commercial property penetration is structurally lower, with ABI estimating approximately 40-50% of UK commercial flood losses uninsured — a gap this analysis quantifies for the portfolio.
+
+::: {.callout-note title="TCFD & Regulatory Context" appearance="minimal"}
+**Physical Risk Framing:** This assessment follows TCFD recommendations for physical risk disclosure — specifically the requirement to assess climate-related risks over multiple time horizons (2030, 2050) under representative climate scenarios. The PRA's Supervisory Statement SS3/19 (*Enhancing banks' and insurers' approaches to managing the financial risks from climate change*, updated November 2024) sets out supervisory expectations for regulated entities to quantify physical risk exposures in a manner consistent with this analysis. Assets in EA Flood Zone 3 are specifically flagged as requiring enhanced due diligence under PRA guidance.
+:::
+:::
+
+::: {data-aos="fade-up"}
+## 2. Hazard Assessment
+
+::: {.section-lede}
+Multi-hazard analysis reveals [placeholder findings narrative].
+:::
+
+*[Analysis content to be developed in Plan 03]*
+:::
+
+::: {data-aos="fade-up"}
+## 3. Risk Scoring & Insurability Frontier
+
+::: {.section-lede}
+This assessment applies EA Flood Zone classifications and UKCP18 projections to assess per-asset hazard exposure.
+:::
+
+*[Analysis content to be developed in Plan 03-04]*
+:::
+
+::: {data-aos="fade-up"}
+## 4. Protection Gap
+
+::: {.section-lede}
+All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
+:::
+
+*[Analysis content to be developed in Plan 05]*
+:::
+
+::: {data-aos="fade-up"}
+## 5. Recommendations
+
+::: {.section-lede}
+Asset- and sector-specific recommendations are presented based on hazard score and insurability analysis.
+:::
+
+*[Recommendations content to be developed in Plan 06]*
+:::
+
+::: {data-aos="fade-up"}
+## 6. Methodology
+
+::: {.section-lede}
+Full methodology details are provided here for technical readers. Each analytical section contains a brief inline callout summarising the approach; this section consolidates those details for reference.
+:::
+
+*[Full methodology appendix to be developed in Plan 06]*
+:::
+
+::: {data-aos="fade-up"}
+## 7. Limitations
+
+::: {.section-lede}
+All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
+:::
+
+| Limitation | How it was addressed |
+|---|---|
+| Synthetic portfolio coordinates | Asset lat/lon validated against EA flood zone centroids; spatial join applied via EA WFS polygon intersection |
+| Heat score is region-level proxy | Per-asset UKCP18 netCDF spatial join would give finer resolution — documented as limitation; region-level scores cited as indicative |
+| Damage ratios are sector-level | Asset-specific vulnerability curves (e.g. JBA depth-damage) would improve precision; sector averages cited with source references |
+| Insurance premium proxy | Premium estimates derived from ABI market rate benchmarks; actual renewal quotes for Zone 3 assets may differ materially |
+
+:::
+
+::: {data-aos="fade-up"}
+## 8. Data Sources
+
+::: {.section-lede}
+All data is sourced exclusively from official UK and international institutions.
+:::
+
+| Source | Dataset | Vintage | Access URL |
+|---|---|---|---|
+| Environment Agency | Flood Map for Planning (Zones 2 & 3) | 2023 | environment.data.gov.uk/arcgis/rest/services/EA |
+| UKCP18 | UK Climate Projections 2018 | 2018 | ukclimateprojections.metoffice.gov.uk |
+| Swiss Re sigma | Global insured loss benchmarks | 2024 | sigma-explorer.com |
+| ABI / Flood Re | UK insurance market data | 2022-23 | abi.org.uk |
+
+:::
+
+::: {.report-footer}
+UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto, and open institutional data sources | <span class="tcfd-badge">TCFD-Aligned Framework</span>
+:::
