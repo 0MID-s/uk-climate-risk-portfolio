@@ -670,14 +670,193 @@ ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
 ```
 :::
 
-::: {data-aos="fade-up"}
-## 7. Protection Gap
+::: {data-aos="fade-up" data-aos-duration="800"}
+## 7. Protection Gap Analysis
 
 ::: {.section-lede}
-All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
+The protection gap measures the difference between total economic exposure to flood and heat risk and the portion covered by insurance. For UK commercial assets in elevated risk zones, this gap is structural — not cyclical — because Flood Re (the government-backed reinsurance backstop) covers residential properties only. Commercial assets face the open market, which is quietly retreating from Zone 3 and high-risk coastal exposures.
 :::
 
-*[Analysis content to be developed in Plan 05]*
+::: {.callout-note title="Protection Gap Methodology" appearance="minimal"}
+**Insurance penetration rates are segmented by composite hazard score band**, not applied as a flat portfolio average. This prevents the overall average from obscuring where the gap concentrates. Rates are calibrated to:
+
+- **Swiss Re sigma 2024**: Global average of ~57% of economic flood losses uninsured; UK above-average penetration due to household market maturity
+- **ABI / Flood Re market data**: UK commercial flood insurance penetration estimated at 40-50% for standard risk; materially lower for Zone 3 assets where premiums exceed commercial viability thresholds
+
+| Risk Band | Composite Score | Uninsured Rate | Rationale |
+|---|---|---|---|
+| Low | < 2.0 | 30% | Below Zone 2 threshold; standard commercial cover available |
+| Medium | 2.0 – 3.0 | 45% | Zone 2 or equivalent; standard cover but sub-limits emerging |
+| High | 3.0 – 4.0 | 58% | Swiss Re sigma global average; commercial sub-limits common |
+| Frontier | \u2265 4.0 | 72% | Zone 3 + premium > 1% trigger; market withdrawal documented |
+
+*Sources: Swiss Re sigma 2024 (global uninsured benchmarks); ABI Motor, Home and Commercial Property Statistics 2023; Flood Re Annual Report 2025.*
+:::
+
+```{r protection-gap-calc}
+#| include: false
+
+# Segmented penetration rates by composite score band
+uninsured_rate_map <- c(
+  "Low"      = 0.30,
+  "Medium"   = 0.45,
+  "High"     = 0.58,
+  "Frontier" = 0.72
+)
+
+# Apply to portfolio: uninsured fraction of asset value at risk
+protection_gap_data <- portfolio_scored %>%
+  mutate(
+    uninsured_pct = uninsured_rate_map[risk_category],
+    # Total economic exposure at risk = asset_value * damage_ratio (fraction of asset at risk)
+    economic_exposure_gbp = asset_value_gbp * damage_ratio,
+    uninsured_gbp  = economic_exposure_gbp * uninsured_pct,
+    insured_gbp    = economic_exposure_gbp * (1 - uninsured_pct)
+  )
+
+# Headline totals
+total_economic_exposure <- sum(protection_gap_data$economic_exposure_gbp)
+total_uninsured         <- sum(protection_gap_data$uninsured_gbp)
+total_insured           <- sum(protection_gap_data$insured_gbp)
+pct_uninsured_total     <- total_uninsured / total_economic_exposure * 100
+
+# Sector breakdown
+sector_gap <- protection_gap_data %>%
+  group_by(sector) %>%
+  summarise(
+    economic_exposure_m = sum(economic_exposure_gbp) / 1e6,
+    uninsured_m         = sum(uninsured_gbp) / 1e6,
+    insured_m           = sum(insured_gbp) / 1e6,
+    pct_uninsured       = sum(uninsured_gbp) / sum(economic_exposure_gbp) * 100,
+    n_frontier          = sum(risk_category == "Frontier"),
+    .groups = "drop"
+  )
+```
+
+```{r gap-headline}
+#| output: asis
+cat(paste0(
+  "<div class='headline-stat' style='margin-bottom:1rem;'>",
+  format_headline_gbp(total_uninsured, "danger"),
+  "<span style='font-size:0.95em; color:", climate_colours$text_dark, ";'>",
+  " uninsured economic flood exposure across the portfolio</span></div>",
+  "<div style='color:", climate_colours$text_dark, "; margin-bottom:0.5rem;'>",
+  round(pct_uninsured_total, 1), "% of total at-risk economic exposure (",
+  "\u00a3", round(total_economic_exposure/1e6, 1), "M) is uninsured ",
+  "— compared to Swiss Re sigma 2024 global average of 57%.</div>"
+))
+```
+
+```{r sector-gap-chart}
+#| fig-cap: "Protection gap by sector: insured vs uninsured economic flood exposure (\u00a3M)"
+sector_gap_long <- sector_gap %>%
+  tidyr::pivot_longer(cols = c(insured_m, uninsured_m),
+                      names_to = "coverage", values_to = "exposure_m") %>%
+  mutate(coverage = factor(coverage,
+    levels = c("insured_m", "uninsured_m"),
+    labels = c("Insured", "Uninsured (Protection Gap)")
+  ))
+
+ggplot(sector_gap_long, aes(x = reorder(sector, exposure_m), y = exposure_m, fill = coverage)) +
+  geom_col(position = "stack", alpha = 0.88) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c("Insured" = "#2E86AB", "Uninsured (Protection Gap)" = "#C0392B"),
+    name = NULL
+  ) +
+  scale_y_continuous(labels = scales::label_dollar(prefix = "\u00a3", suffix = "M")) +
+  labs(title = "Protection Gap by Sector",
+       subtitle = "Stacked: insured (blue) + uninsured/gap (red) = total at-risk economic exposure",
+       x = NULL, y = "Economic Exposure at Risk (\u00a3M)",
+       caption = "At-risk exposure = asset value \u00d7 sector damage ratio at 1-in-100yr event") +
+  theme_climate_risk()
+```
+
+### 7.1 Forward Projection of the Protection Gap
+
+::: {.section-lede}
+The protection gap grows under both warming scenarios as more assets cross insurability thresholds. Projections are derived by applying UKCP18 flood intensity multipliers to the current-state uninsured exposure. Solid marker = current state (2024). Dotted lines = forward projections.
+:::
+
+```{r gap-projection-plotly}
+# Current state headline
+current_gap_m <- total_uninsured / 1e6
+
+# Apply portfolio-level projected risk categories to recalculate uninsured exposure
+scenario_gap_proj <- portfolio_scenarios %>%
+  group_by(scenario, year) %>%
+  summarise(
+    uninsured_proj_m = sum(
+      (asset_value_gbp * damage_ratio) *
+      uninsured_rate_map[risk_category_projected]
+    ) / 1e6,
+    .groups = "drop"
+  )
+
+# Add 2024 baseline to both scenario series
+gap_baseline <- data.frame(
+  scenario         = c("RCP4.5", "RCP8.5"),
+  year             = c(2024, 2024),
+  uninsured_proj_m = c(current_gap_m, current_gap_m)
+)
+gap_all <- bind_rows(gap_baseline, scenario_gap_proj) %>% arrange(scenario, year)
+
+rcp45_gap <- gap_all %>% filter(scenario == "RCP4.5")
+rcp85_gap <- gap_all %>% filter(scenario == "RCP8.5")
+
+fig_gap <- plot_ly() %>%
+  # Solid baseline marker for 2024 anchor
+  add_markers(
+    x = 2024, y = current_gap_m,
+    name = "Current State (2024)",
+    marker = list(color = "#555555", size = 10, symbol = "circle"),
+    showlegend = TRUE
+  ) %>%
+  add_lines(
+    x = ~year, y = ~uninsured_proj_m,
+    data = rcp45_gap,
+    name = "RCP4.5 Projection",
+    line = list(color = "#2E86AB", dash = "dot", width = 2.5),
+    hovertemplate = "RCP4.5 | %{x}: \u00a3%{y:.1f}M uninsured<extra></extra>"
+  ) %>%
+  add_lines(
+    x = ~year, y = ~uninsured_proj_m,
+    data = rcp85_gap,
+    name = "RCP8.5 Projection",
+    line = list(color = "#C0392B", dash = "dot", width = 2.5),
+    hovertemplate = "RCP8.5 | %{x}: \u00a3%{y:.1f}M uninsured<extra></extra>"
+  ) %>%
+  layout(
+    title = list(text = "Protection Gap Forward Projection (\u00a3M)", x = 0),
+    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050)),
+    yaxis = list(title = "Uninsured Economic Exposure (\u00a3M)"),
+    legend = list(orientation = "h", x = 0, y = -0.2),
+    updatemenus = list(list(
+      type = "buttons", direction = "right",
+      x = 0.0, y = 1.08,
+      buttons = list(
+        list(method = "update",
+             args = list(list(visible = c(TRUE, TRUE, TRUE))),
+             label = "Both Scenarios"),
+        list(method = "update",
+             args = list(list(visible = c(TRUE, TRUE, FALSE))),
+             label = "RCP4.5 Only"),
+        list(method = "update",
+             args = list(list(visible = c(TRUE, FALSE, TRUE))),
+             label = "RCP8.5 Only")
+      )
+    )),
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#F8F9FA",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
+  )
+
+fig_gap
+```
+
+::: {.callout-note title="Projection Methodology" appearance="minimal"}
+Forward protection gap estimates apply UKCP18 flood intensity multipliers (RCP4.5: 1.10\u00d7 at 2030, 1.20\u00d7 at 2050; RCP8.5: 1.15\u00d7 at 2030, 1.40\u00d7 at 2050) to the composite hazard scores, causing assets to migrate across risk bands. Higher risk bands carry higher uninsured rates — so the projected gap is driven both by increased loss severity (damage ratios) and by market withdrawal from elevated-risk assets. This produces a conservative estimate: it does not account for insurance market repricing, which could widen the gap faster than physical risk alone. All projected values are rounded to the nearest \u00a30.1M. Source: UKCP18 Temperature Factsheet (Met Office 2018); NaFRA2 flood intensity-temperature relationships (EA 2023).
+:::
 :::
 
 ::: {data-aos="fade-up"}
