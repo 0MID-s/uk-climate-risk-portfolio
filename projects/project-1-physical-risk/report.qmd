@@ -411,18 +411,267 @@ Marker colour = sector. Marker size = risk category (larger = higher risk). EA F
 :::
 :::
 
-::: {data-aos="fade-up"}
-## 4. Risk Scoring & Insurability Frontier
+::: {data-aos="fade-up" data-aos-duration="800"}
+## 4. Risk Scoring
 
 ::: {.section-lede}
-This assessment applies EA Flood Zone classifications and UKCP18 projections to assess per-asset hazard exposure.
+Composite scores combine the three hazard sub-scores (Flood 50%, Heat 30%, Coastal 20%) into a single 0-5 metric per asset. The distribution of scores across the portfolio reveals where risk is concentrating and which sectors carry the greatest tail exposure.
 :::
 
-*[Analysis content to be developed in Plan 04]*
+```{r risk-distribution}
+#| fig-cap: "Distribution of composite hazard scores across all 50 portfolio assets"
+ggplot(portfolio_scored, aes(x = composite_score, fill = risk_category)) +
+  geom_histogram(binwidth = 0.5, colour = "white", linewidth = 0.3) +
+  scale_fill_manual(
+    values = c("Low" = "#2E86AB", "Medium" = "#E8A838",
+               "High" = "#C0392B", "Frontier" = "#7B241C"),
+    name = "Risk Category"
+  ) +
+  scale_x_continuous(limits = c(0, 5.5), breaks = 0:5) +
+  labs(title = "Portfolio Risk Score Distribution",
+       subtitle = paste0(sum(portfolio_scored$risk_category %in% c("High","Frontier")),
+                         " of 50 assets rated High or Frontier"),
+       x = "Composite Hazard Score (0-5)", y = "Number of Assets",
+       caption = "Source: EA Flood Zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
+  theme_climate_risk()
+```
+
+```{r top10-risk}
+#| fig-cap: "Top 10 assets by composite hazard score"
+top10 <- portfolio_scored %>%
+  arrange(desc(composite_score)) %>%
+  slice(1:10)
+
+ggplot(top10, aes(x = reorder(asset_name, composite_score), y = composite_score,
+                  fill = risk_category)) +
+  geom_col(alpha = 0.9) +
+  geom_text(aes(label = round(composite_score, 1)),
+            hjust = -0.2, size = 3.5, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c("High" = "#C0392B", "Frontier" = "#7B241C"),
+    name = "Risk Category"
+  ) +
+  scale_y_continuous(limits = c(0, 5.5)) +
+  labs(title = "Top 10 Assets by Composite Hazard Score",
+       x = NULL, y = "Composite Score (0-5)",
+       caption = "Hazard score excludes forward scenario uplift — see Section 5 for scenario projections") +
+  theme_climate_risk()
+```
+:::
+
+::: {data-aos="fade-up" data-aos-duration="800"}
+## 5. Insurability Frontier
+
+::: {.section-lede}
+An asset is classified as 'Frontier' when it meets both the regulatory anchor (EA Flood Zone 3 membership — 1-in-100yr or worse flood probability) and the economic anchor (estimated annual flood insurance premium exceeding 1% of asset value, a proxy for commercial market retreat). The number of assets meeting this dual threshold expands materially as scenarios escalate.
+:::
+
+::: {.callout-warning title="Dual-Anchor Threshold Explained" appearance="minimal"}
+**Regulatory anchor:** EA Flood Zone 3 membership signals that a 1-in-100yr flood event is the local design standard — meaning the asset has at least 1% annual probability of being inundated. This is the threshold at which the PRA expects insurers and lenders to apply heightened scrutiny.
+
+**Economic anchor:** When estimated annual flood insurance premiums exceed ~1% of asset value, commercial insurers typically begin withdrawing standard cover or applying sub-limits. This threshold aligns with observed commercial market behaviour reported in ABI market bulletins and Lloyd's of London underwriting guidance. Flood Re covers residential properties only; commercial assets at this cost level have no backstop.
+
+*Both anchors must be breached for an asset to be classified 'Frontier' in this analysis.*
+:::
+
+```{r frontier-table}
+frontier_assets <- portfolio_scored %>%
+  filter(insurability_status == "Frontier") %>%
+  select(`Asset` = asset_name, `Sector` = sector, `Region` = region,
+         `EA Zone` = flood_zone, `Composite` = composite_score,
+         `Est. Premium (% value)` = est_annual_premium_pct,
+         `Est. Annual Premium (£M)` = est_annual_premium_gbp) %>%
+  mutate(
+    `Composite` = round(`Composite`, 1),
+    `Est. Premium (% value)` = paste0(round(`Est. Premium (% value)` * 100, 1), "%"),
+    `Est. Annual Premium (£M)` = paste0("\u00a3", round(`Est. Annual Premium (£M)` / 1e6, 1), "M")
+  )
+
+DT::datatable(frontier_assets, rownames = FALSE,
+  options = list(pageLength = 20, dom = "tip"),
+  class = "compact stripe"
+) %>%
+  DT::formatStyle("Composite",
+    color = "#C0392B", fontWeight = "bold"
+  )
+```
+
+### 5.1 Scenario Migration of the Insurability Frontier
+
+*The chart below shows how the number of frontier assets evolves across four scenario-year combinations. Use the buttons to overlay or isolate scenarios. Dotted lines = forward projections.*
+
+```{r frontier-scenario-plotly}
+# Summarise frontier counts by scenario-year
+frontier_migration <- portfolio_scenarios %>%
+  group_by(scenario, year) %>%
+  summarise(n_frontier = sum(insurability_projected == "Frontier"),
+            n_high     = sum(insurability_projected == "High Risk"),
+            .groups = "drop") %>%
+  arrange(scenario, year)
+
+# Add baseline (current state) as year 2024
+baseline_row <- data.frame(
+  scenario = c("RCP4.5", "RCP8.5"),
+  year     = c(2024, 2024),
+  n_frontier = rep(sum(portfolio_scored$insurability_status == "Frontier"), 2),
+  n_high     = rep(sum(portfolio_scored$insurability_status == "High Risk"), 2)
+)
+frontier_migration <- bind_rows(baseline_row, frontier_migration) %>%
+  arrange(scenario, year)
+
+rcp45 <- frontier_migration %>% filter(scenario == "RCP4.5")
+rcp85 <- frontier_migration %>% filter(scenario == "RCP8.5")
+
+fig <- plot_ly() %>%
+  # Solid line for 2024 baseline (observed), dotted for projections
+  add_lines(
+    x = ~year, y = ~n_frontier,
+    data = rcp45 %>% filter(year == 2024),
+    name = "Baseline (2024)",
+    line = list(color = "#555555", dash = "solid", width = 2),
+    showlegend = TRUE
+  ) %>%
+  add_lines(
+    x = ~year, y = ~n_frontier,
+    data = rcp45,
+    name = "RCP4.5 \u2014 Frontier Assets",
+    line = list(color = "#2E86AB", dash = "dot", width = 2.5),
+    hovertemplate = "RCP4.5 | %{x}: %{y} frontier assets<extra></extra>"
+  ) %>%
+  add_lines(
+    x = ~year, y = ~n_frontier,
+    data = rcp85,
+    name = "RCP8.5 \u2014 Frontier Assets",
+    line = list(color = "#C0392B", dash = "dot", width = 2.5),
+    hovertemplate = "RCP8.5 | %{x}: %{y} frontier assets<extra></extra>"
+  ) %>%
+  layout(
+    title = list(text = "Insurability Frontier Migration by Scenario", x = 0),
+    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050)),
+    yaxis = list(title = "Number of Assets at Frontier", range = c(0, 50)),
+    legend = list(orientation = "h", x = 0, y = -0.2),
+    updatemenus = list(list(
+      type = "buttons",
+      direction = "right",
+      x = 0.0, y = 1.08,
+      buttons = list(
+        list(method = "update",
+             args = list(list(visible = c(TRUE, TRUE, TRUE))),
+             label = "Both Scenarios"),
+        list(method = "update",
+             args = list(list(visible = c(TRUE, TRUE, FALSE))),
+             label = "RCP4.5 Only"),
+        list(method = "update",
+             args = list(list(visible = c(TRUE, FALSE, TRUE))),
+             label = "RCP8.5 Only")
+      )
+    )),
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#F8F9FA",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
+  )
+
+fig
+```
+
+::: {.callout-note title="Reading the Chart" appearance="minimal"}
+Solid line (2024): current baseline frontier asset count. Dotted lines: forward projections under RCP4.5 (moderate emissions reduction) and RCP8.5 (high emissions, business as usual). The gap between RCP4.5 and RCP8.5 by 2050 represents the value of emissions mitigation in preserving portfolio insurability. Use toggle buttons to isolate scenarios.
+:::
+:::
+
+::: {data-aos="fade-up" data-aos-duration="800"}
+## 6. Portfolio Concentration Risk
+
+::: {.section-lede}
+Concentration analysis identifies where risk is not just high, but systemically correlated — clustered assets in shared flood zones or sectors amplify the probability that multiple large losses occur in the same event.
+:::
+
+```{r top10-expected-loss}
+#| fig-cap: "Top 10 assets by risk-adjusted expected annual loss (£M)"
+top10_loss <- portfolio_scored %>%
+  arrange(desc(expected_loss_gbp)) %>%
+  slice(1:10) %>%
+  mutate(
+    expected_loss_m = expected_loss_gbp / 1e6,
+    label = paste0("\u00a3", round(expected_loss_m, 2), "M")
+  )
+
+ggplot(top10_loss, aes(x = reorder(asset_name, expected_loss_m), y = expected_loss_m,
+                       fill = risk_category)) +
+  geom_col(alpha = 0.9) +
+  geom_text(aes(label = label), hjust = -0.1, size = 3.2, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c("Medium" = "#E8A838", "High" = "#C0392B", "Frontier" = "#7B241C"),
+    name = "Risk Category"
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(title = "Top 10 Assets by Risk-Adjusted Expected Annual Loss",
+       subtitle = "Expected loss = asset value \u00d7 damage ratio \u00d7 AEP (1-in-100yr event probability)",
+       x = NULL, y = "Expected Annual Loss (\u00a3M)",
+       caption = "Source: EA flood zone AEP definitions; sector damage ratios from UK Multi-Coloured Manual") +
+  theme_climate_risk()
+```
+
+```{r sector-concentration}
+#| fig-cap: "Sector risk concentration: total expected annual loss by sector (£M)"
+sector_conc <- portfolio_scored %>%
+  group_by(sector) %>%
+  summarise(
+    total_expected_loss_m = sum(expected_loss_gbp) / 1e6,
+    n_frontier = sum(insurability_status == "Frontier"),
+    n_high     = sum(risk_category == "High"),
+    pct_frontier = n_frontier / n() * 100,
+    .groups = "drop"
+  ) %>% arrange(desc(total_expected_loss_m))
+
+ggplot(sector_conc, aes(x = reorder(sector, total_expected_loss_m),
+                        y = total_expected_loss_m, fill = sector)) +
+  geom_col(alpha = 0.85, show.legend = FALSE) +
+  geom_text(aes(label = paste0(n_frontier, " frontier / ", n_high, " high")),
+            hjust = -0.1, size = 3.2, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_fill_manual(values = c(
+    "Infrastructure" = "#1B4F72", "Commercial RE" = "#2E86AB",
+    "Energy" = "#E8A838", "Industrial" = "#4CA899", "Financial" = "#C0392B"
+  )) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+  labs(title = "Total Expected Annual Loss by Sector",
+       subtitle = "Labels show frontier and high-risk asset counts per sector",
+       x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
+       caption = "Sector damage ratios vary by flood zone — Infrastructure and Commercial RE carry highest absolute exposure") +
+  theme_climate_risk()
+```
+
+```{r regional-concentration}
+#| fig-cap: "Regional risk concentration: total expected annual loss and frontier asset counts"
+region_conc <- portfolio_scored %>%
+  group_by(region) %>%
+  summarise(
+    total_expected_loss_m = sum(expected_loss_gbp) / 1e6,
+    n_frontier = sum(insurability_status == "Frontier"),
+    total_value_bn = sum(asset_value_gbp) / 1e9,
+    .groups = "drop"
+  ) %>% arrange(desc(total_expected_loss_m))
+
+ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
+                        y = total_expected_loss_m)) +
+  geom_col(fill = climate_colours$danger, alpha = 0.80) +
+  geom_text(aes(label = paste0(n_frontier, " frontier")),
+            hjust = -0.1, size = 3.5, colour = climate_colours$text_dark) +
+  coord_flip() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+  labs(title = "Total Expected Annual Loss by Region",
+       subtitle = "Labels show frontier asset count per region",
+       x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
+       caption = "Source: Composite of EA flood zones, UKCP18 regional proxies, and sector damage ratios") +
+  theme_climate_risk()
+```
 :::
 
 ::: {data-aos="fade-up"}
-## 5. Protection Gap
+## 7. Protection Gap
 
 ::: {.section-lede}
 All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
@@ -432,7 +681,7 @@ All analytical constraints are documented to ensure methodological transparency 
 :::
 
 ::: {data-aos="fade-up"}
-## 6. Recommendations
+## 8. Recommendations
 
 ::: {.section-lede}
 Asset- and sector-specific recommendations are presented based on hazard score and insurability analysis.
@@ -442,7 +691,7 @@ Asset- and sector-specific recommendations are presented based on hazard score a
 :::
 
 ::: {data-aos="fade-up"}
-## 7. Methodology
+## 9. Methodology
 
 ::: {.section-lede}
 Full methodology details are provided here for technical readers. Each analytical section contains a brief inline callout summarising the approach; this section consolidates those details for reference.
@@ -452,7 +701,7 @@ Full methodology details are provided here for technical readers. Each analytica
 :::
 
 ::: {data-aos="fade-up"}
-## 8. Limitations
+## 10. Limitations
 
 ::: {.section-lede}
 All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
@@ -468,7 +717,7 @@ All analytical constraints are documented to ensure methodological transparency 
 :::
 
 ::: {data-aos="fade-up"}
-## 9. Data Sources
+## 11. Data Sources
 
 ::: {.section-lede}
 All data is sourced exclusively from official UK and international institutions.
