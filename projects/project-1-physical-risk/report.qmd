@@ -195,24 +195,234 @@ The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured
 ## 2. Hazard Assessment
 
 ::: {.section-lede}
-Multi-hazard analysis reveals [placeholder findings narrative].
+Each of the 50 portfolio assets is scored on three physical hazard dimensions: fluvial/surface flood risk (drawn from EA Flood Zone membership), chronic heat stress (drawn from UKCP18 regional temperature projections), and coastal inundation exposure (drawn from EA coastal flood boundaries and regional proximity). These are combined into a single weighted composite score on a 0-5 scale.
 :::
 
-*[Analysis content to be developed in Plan 03]*
+::: {.callout-note title="Weighting Rationale" appearance="minimal"}
+**Flood: 50% | Heat: 30% | Coastal: 20%**
+
+Weights reflect the UK loss dominance hierarchy established in Swiss Re sigma reports and ABI industry data. Flood is the primary UK physical risk driver — UK flood events have accounted for an average of 63% of total insured weather losses over the past 20 years (Swiss Re sigma 2024). Heat stress has materially higher loss costs in southern UK and is increasing faster under both RCP pathways. Coastal inundation affects fewer inland assets but carries the highest tail severity due to sea level rise non-linearity under RCP8.5. The 50/30/20 split is consistent with NaFRA2 (National Flood Risk Assessment 2) sectoral priority ordering.
+:::
+
+### 2.1 Hazard Sub-Scores by Asset
+
+*Table sorted by composite score descending. Row colour: red = Frontier/High, amber = Medium, green = Low.*
+
+```{r hazard-table}
+#| label: tbl-hazard-scores
+hazard_display <- portfolio_scored %>%
+  select(
+    `Asset`         = asset_name,
+    `Sector`        = sector,
+    `Region`        = region,
+    `EA Flood Zone` = flood_zone,
+    `Flood (50%)`   = flood_score,
+    `Heat (30%)`    = heat_score,
+    `Coastal (20%)` = coastal_score,
+    `Composite`     = composite_score,
+    `Category`      = risk_category,
+    `Insurability`  = insurability_status
+  ) %>%
+  arrange(desc(Composite))
+
+DT::datatable(
+  hazard_display,
+  options = list(
+    pageLength    = 15,
+    scrollX       = TRUE,
+    dom           = "ftip",
+    order         = list(list(7, "desc")),
+    columnDefs    = list(
+      list(width = "180px", targets = 0),
+      list(className = "dt-center", targets = 3:7)
+    )
+  ),
+  rownames   = FALSE,
+  filter     = "top",
+  class      = "compact stripe hover"
+) %>%
+  DT::formatRound(columns = c("Flood (50%)", "Heat (30%)", "Coastal (20%)", "Composite"),
+                  digits = 1) %>%
+  DT::formatStyle(
+    "Category",
+    backgroundColor = DT::styleEqual(
+      c("Frontier", "High", "Medium", "Low"),
+      c("#FDDEDE",  "#FDEDDE", "#FDFADE", "#E8F5E9")
+    ),
+    fontWeight = DT::styleEqual(c("Frontier", "High"), c("bold", "bold"))
+  ) %>%
+  DT::formatStyle(
+    "Composite",
+    color = DT::styleInterval(c(2, 3, 4), c("#2E86AB", "#E8A838", "#C0392B", "#7B241C")),
+    fontWeight = "bold"
+  )
+```
+
+### 2.2 Sector Risk Profile
+
+```{r sector-risk-chart}
+#| fig-cap: "Average composite hazard score by sector (error bars show min-max range)"
+sector_risk <- portfolio_scored %>%
+  group_by(sector) %>%
+  summarise(
+    mean_score = mean(composite_score),
+    min_score  = min(composite_score),
+    max_score  = max(composite_score),
+    n_frontier = sum(risk_category == "Frontier"),
+    .groups    = "drop"
+  )
+
+ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
+  geom_col(fill = climate_colours$primary, alpha = 0.8) +
+  geom_errorbar(aes(ymin = min_score, ymax = max_score), width = 0.3,
+                colour = climate_colours$text_dark) +
+  geom_text(aes(label = paste0(n_frontier, " frontier")),
+            y = 0.2, hjust = 0, size = 3.2, colour = climate_colours$danger) +
+  coord_flip() +
+  scale_y_continuous(limits = c(0, 5), breaks = 1:5) +
+  labs(title = "Sector Hazard Profile",
+       subtitle = "Mean composite score | bars = min-max range | labels = frontier asset count",
+       x = NULL, y = "Composite Hazard Score (0-5)",
+       caption = "Source: EA Flood Zones + UKCP18 regional proxies + author scoring") +
+  theme_climate_risk()
+```
+
 :::
 
 ::: {data-aos="fade-up"}
-## 3. Risk Scoring & Insurability Frontier
+## 3. Spatial Exposure Analysis
+
+::: {.section-lede}
+The map below shows all 50 portfolio assets overlaid on Environment Agency Flood Zone 2 (1-in-200yr or worse) and Flood Zone 3 (1-in-100yr or worse) boundaries. Asset markers are coloured by sector; marker size encodes risk category. Use layer controls to filter by flood zone or sector group.
+:::
+
+```{r leaflet-map}
+#| out-height: "450px"
+
+# Sector colour palette
+sector_colours <- c(
+  "Infrastructure" = "#1B4F72",
+  "Commercial RE"  = "#2E86AB",
+  "Energy"         = "#E8A838",
+  "Industrial"     = "#4CA899",
+  "Financial"      = "#C0392B"
+)
+
+# Risk radius mapping
+risk_radius <- c("Low" = 6, "Medium" = 8, "High" = 11, "Frontier" = 15)
+
+# Build popup HTML
+portfolio_scored_map <- portfolio_scored %>%
+  mutate(
+    marker_colour = sector_colours[sector],
+    marker_radius = risk_radius[risk_category],
+    popup_html = paste0(
+      "<strong>", asset_name, "</strong><br>",
+      "<span style='color:#555'>", sector, " | ", region, "</span><br>",
+      "Composite Score: <strong>", round(composite_score, 1), "/5.0</strong><br>",
+      "EA Flood Zone: <strong>", flood_zone, "</strong><br>",
+      "Insurability: <strong style='color:",
+        ifelse(insurability_status %in% c("Frontier", "High Risk"), "#C0392B", "#2E86AB"),
+        "'>", insurability_status, "</strong>"
+    )
+  )
+
+# Load flood zone polygons (from local GeoJSON cache)
+fz2_poly <- tryCatch(sf::read_sf("data/fz2_all.geojson"), error = function(e) NULL)
+fz3_poly <- tryCatch(sf::read_sf("data/fz3_all.geojson"), error = function(e) NULL)
+
+# Build map
+m <- leaflet(options = leafletOptions(minZoom = 5, maxZoom = 14)) %>%
+  addProviderTiles("CartoDB.Positron", group = "Base Map")
+
+# Add flood zone polygons if available
+if (!is.null(fz3_poly) && nrow(fz3_poly) > 0) {
+  m <- m %>% addPolygons(
+    data        = fz3_poly,
+    fillColor   = "#C0392B",
+    fillOpacity = 0.25,
+    color       = "#C0392B",
+    weight      = 0.5,
+    group       = "EA Flood Zone 3 (1-in-100yr+)",
+    label       = "Flood Zone 3"
+  )
+}
+if (!is.null(fz2_poly) && nrow(fz2_poly) > 0) {
+  m <- m %>% addPolygons(
+    data        = fz2_poly,
+    fillColor   = "#E8A838",
+    fillOpacity = 0.20,
+    color       = "#E8A838",
+    weight      = 0.5,
+    group       = "EA Flood Zone 2 (1-in-200yr)",
+    label       = "Flood Zone 2"
+  )
+}
+
+# Add asset markers by sector group (enables sector filtering via layer control)
+for (sec in names(sector_colours)) {
+  sec_data <- portfolio_scored_map %>% filter(sector == sec)
+  m <- m %>% addCircleMarkers(
+    data        = sec_data,
+    lng         = ~lon,
+    lat         = ~lat,
+    radius      = ~marker_radius,
+    color       = "#FFFFFF",
+    weight      = 2,
+    fillColor   = ~marker_colour,
+    fillOpacity = 0.85,
+    popup       = ~popup_html,
+    label       = ~asset_name,
+    group       = sec
+  )
+}
+
+# Layer controls
+m <- m %>%
+  addLayersControl(
+    overlayGroups = c(
+      "EA Flood Zone 3 (1-in-100yr+)",
+      "EA Flood Zone 2 (1-in-200yr)",
+      names(sector_colours)
+    ),
+    options = layersControlOptions(collapsed = FALSE)
+  ) %>%
+  addLegend(
+    position = "bottomright",
+    colors   = unname(sector_colours),
+    labels   = names(sector_colours),
+    title    = "Sector",
+    opacity  = 0.85
+  ) %>%
+  addLegend(
+    position = "bottomleft",
+    colors   = c("#2E86AB", "#E8A838", "#C0392B", "#7B241C"),
+    labels   = c("Low (r=6)", "Medium (r=8)", "High (r=11)", "Frontier (r=15)"),
+    title    = "Risk Category (marker size)",
+    opacity  = 0.85
+  ) %>%
+  fitBounds(-5.0, 49.5, 2.0, 58.5)
+
+m
+```
+
+::: {.callout-note title="Map Notes" appearance="minimal"}
+Marker colour = sector. Marker size = risk category (larger = higher risk). EA Flood Zone polygons are shown as semi-transparent overlays — use the layer control (top-right) to toggle between Zone 2 and Zone 3 boundaries, or to filter asset display by sector. Flood zone data: Environment Agency Flood Map for Planning (WFS endpoint, accessed 2026). If WFS data was unavailable at pipeline run time, flood zone overlays will not display; asset markers will still show scored risk categories.
+:::
+:::
+
+::: {data-aos="fade-up"}
+## 4. Risk Scoring & Insurability Frontier
 
 ::: {.section-lede}
 This assessment applies EA Flood Zone classifications and UKCP18 projections to assess per-asset hazard exposure.
 :::
 
-*[Analysis content to be developed in Plan 03-04]*
+*[Analysis content to be developed in Plan 04]*
 :::
 
 ::: {data-aos="fade-up"}
-## 4. Protection Gap
+## 5. Protection Gap
 
 ::: {.section-lede}
 All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
@@ -222,7 +432,7 @@ All analytical constraints are documented to ensure methodological transparency 
 :::
 
 ::: {data-aos="fade-up"}
-## 5. Recommendations
+## 6. Recommendations
 
 ::: {.section-lede}
 Asset- and sector-specific recommendations are presented based on hazard score and insurability analysis.
@@ -232,7 +442,7 @@ Asset- and sector-specific recommendations are presented based on hazard score a
 :::
 
 ::: {data-aos="fade-up"}
-## 6. Methodology
+## 7. Methodology
 
 ::: {.section-lede}
 Full methodology details are provided here for technical readers. Each analytical section contains a brief inline callout summarising the approach; this section consolidates those details for reference.
@@ -242,7 +452,7 @@ Full methodology details are provided here for technical readers. Each analytica
 :::
 
 ::: {data-aos="fade-up"}
-## 7. Limitations
+## 8. Limitations
 
 ::: {.section-lede}
 All analytical constraints are documented to ensure methodological transparency consistent with PRA and TCFD expectations.
@@ -258,7 +468,7 @@ All analytical constraints are documented to ensure methodological transparency 
 :::
 
 ::: {data-aos="fade-up"}
-## 8. Data Sources
+## 9. Data Sources
 
 ::: {.section-lede}
 All data is sourced exclusively from official UK and international institutions.
