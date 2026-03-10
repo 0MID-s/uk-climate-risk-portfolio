@@ -359,34 +359,25 @@ if (!is.null(fz2_poly) && nrow(fz2_poly) > 0) {
   )
 }
 
-# Add asset markers by sector group (enables sector filtering via layer control)
-for (sec in names(sector_colours)) {
-  sec_data <- portfolio_scored_map %>% filter(sector == sec)
-  m <- m %>% addCircleMarkers(
-    data        = sec_data,
+# Add all asset markers in one call using colorFactor palette
+sector_pal <- colorFactor(palette = unname(sector_colours), domain = names(sector_colours))
+
+m <- m %>%
+  addCircleMarkers(
+    data        = portfolio_scored_map,
     lng         = ~lon,
     lat         = ~lat,
     radius      = ~marker_radius,
     color       = "#FFFFFF",
     weight      = 2,
-    fillColor   = ~marker_colour,
+    fillColor   = ~sector_pal(sector),
     fillOpacity = 0.85,
     popup       = ~popup_html,
-    label       = ~asset_name,
-    group       = sec
+    label       = ~asset_name
   )
-}
 
 # Layer controls
 m <- m %>%
-  addLayersControl(
-    overlayGroups = c(
-      "EA Flood Zone 3 (1-in-100yr+)",
-      "EA Flood Zone 2 (1-in-200yr)",
-      names(sector_colours)
-    ),
-    options = layersControlOptions(collapsed = FALSE)
-  ) %>%
   addLegend(
     position = "bottomright",
     colors   = unname(sector_colours),
