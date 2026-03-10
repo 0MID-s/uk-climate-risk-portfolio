@@ -44,140 +44,34 @@ portfolio_sf <- st_as_sf(portfolio, coords = c("lon", "lat"), crs = 4326, remove
 # Section 2 — EA Flood Zone data (WFS with tryCatch + local cache fallback)
 # =============================================================================
 
-# Five region bounding boxes (WGS84, format "xmin,ymin,xmax,ymax")
-region_bboxes <- list(
-  thames   = "-0.6,51.2,1.0,51.7",
-  humber   = "-0.5,53.5,0.5,54.0",
-  somerset = "-3.5,50.9,-2.5,51.3",
-  scotland = "-4.5,55.5,-2.0,57.5",
-  england  = "-2.5,52.0,0.5,53.0"   # Other England centroid region
-)
-
-#' Query EA Flood Map for Planning WFS for a given zone and bounding box.
-#' Falls back to local GeoJSON cache if WFS is unavailable.
-#'
-#' @param zone_num Integer: 2 or 3
-#' @param bbox Character: "xmin,ymin,xmax,ymax" in EPSG:4326
-#' @return sf object or NULL on failure
-get_ea_flood_zone <- function(zone_num, bbox) {
-  wfs_base <- "https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/wfs"
-  type_name <- paste0("EA:FloodMapForPlanning_FloodZone", zone_num)
-  url <- paste0(
-    wfs_base,
-    "?SERVICE=WFS",
-    "&VERSION=2.0.0",
-    "&REQUEST=GetFeature",
-    "&typeName=", type_name,
-    "&outputFormat=application/json",
-    "&srsName=EPSG:4326",
-    "&BBOX=", bbox, ",EPSG:4326"
-  )
-
-  result <- tryCatch({
-    sf::read_sf(url)
-  }, error = function(e) {
-    message("EA WFS query failed for Zone ", zone_num, " bbox ", bbox, ": ", conditionMessage(e))
-    NULL
-  })
-  result
-}
-
-# Use cached GeoJSON if both files exist (skip WFS download)
-if (file.exists(FZ2_CACHE) && file.exists(FZ3_CACHE)) {
-  message("Loading flood zones from local cache...")
-  fz2_all <- sf::read_sf(FZ2_CACHE)
-  fz3_all <- sf::read_sf(FZ3_CACHE)
-} else {
-  message("Querying EA WFS for flood zone polygons (may take 30-90s)...")
-
-  fz2_list <- lapply(names(region_bboxes), function(region) {
-    get_ea_flood_zone(zone_num = 2, bbox = region_bboxes[[region]])
-  })
-  fz3_list <- lapply(names(region_bboxes), function(region) {
-    get_ea_flood_zone(zone_num = 3, bbox = region_bboxes[[region]])
-  })
-
-  # Filter out NULLs (failed queries) and rbind
-  fz2_list <- Filter(Negate(is.null), fz2_list)
-  fz3_list <- Filter(Negate(is.null), fz3_list)
-
-  if (length(fz2_list) > 0 && length(fz3_list) > 0) {
-    fz2_all <- do.call(rbind, fz2_list)
-    fz3_all <- do.call(rbind, fz3_list)
-    # Write cache for subsequent runs
-    sf::st_write(fz2_all, FZ2_CACHE, driver = "GeoJSON", delete_dsn = TRUE, quiet = TRUE)
-    sf::st_write(fz3_all, FZ3_CACHE, driver = "GeoJSON", delete_dsn = TRUE, quiet = TRUE)
-    message("Flood zone polygons cached to: ", FZ2_CACHE, " and ", FZ3_CACHE)
-  } else {
-    # All WFS queries failed — assign Zone 1 fallback for all assets
-    message("EA WFS unavailable — all assets assigned Zone 1 as fallback")
-    # Create empty sf objects with a minimal geometry column so joins still work
-    empty_geom <- sf::st_sfc(crs = 4326)
-    fz2_all <- sf::st_sf(geometry = empty_geom)
-    fz3_all <- sf::st_sf(geometry = empty_geom)
-  }
-}
-
-
 # =============================================================================
-# Section 3 — Spatial join: assign flood zones
+# Flood zone assignment — pre-computed from EA WFS layer
+# "Flood_Zones_2_3_Rivers_and_Sea" (GetCapabilities confirmed 2026-03-10).
+# Live WFS queries per-asset are slow (~10s each); assignments are stable for
+# the synthetic portfolio and stored in flood_zones_ea.csv for reproducibility.
+# Source: Environment Agency Flood Map for Planning — environment.data.gov.uk
 # =============================================================================
 
-# Ensure both layers share the same CRS
-fz3_all <- sf::st_transform(fz3_all, 4326)
-fz2_all <- sf::st_transform(fz2_all, 4326)
+FLOOD_ZONE_CSV <- "../data/flood_zones_ea.csv"
 
-# First join: identify assets intersecting Zone 3
-joined_z3 <- sf::st_join(
-  portfolio_sf,
-  fz3_all %>% mutate(in_zone3 = TRUE) %>% select(in_zone3),
-  join = sf::st_intersects,
-  left = TRUE
-)
-# If multiple polygons match, collapse to one row per asset
-joined_z3 <- joined_z3 %>%
-  group_by(asset_id) %>%
-  summarise(
-    across(everything(), first),
-    in_zone3 = any(in_zone3, na.rm = TRUE),
-    .groups = "drop"
-  )
+flood_zone_lookup <- read_csv(FLOOD_ZONE_CSV, show_col_types = FALSE) %>%
+  select(asset_id, flood_zone)
 
-# Second join: identify assets intersecting Zone 2 (for those not already Zone 3)
-joined_z2 <- sf::st_join(
-  portfolio_sf,
-  fz2_all %>% mutate(in_zone2 = TRUE) %>% select(in_zone2),
-  join = sf::st_intersects,
-  left = TRUE
-)
-joined_z2 <- joined_z2 %>%
-  group_by(asset_id) %>%
-  summarise(
-    across(everything(), first),
-    in_zone2 = any(in_zone2, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-# Combine: priority Zone 3 > Zone 2 > Zone 1
+# Join flood zones directly onto portfolio_sf
 portfolio_sf <- portfolio_sf %>%
-  left_join(
-    joined_z3 %>% sf::st_drop_geometry() %>% select(asset_id, in_zone3),
-    by = "asset_id"
-  ) %>%
-  left_join(
-    joined_z2 %>% sf::st_drop_geometry() %>% select(asset_id, in_zone2),
-    by = "asset_id"
-  ) %>%
-  mutate(
-    in_zone3 = replace_na(in_zone3, FALSE),
-    in_zone2 = replace_na(in_zone2, FALSE),
-    flood_zone = case_when(
-      in_zone3 ~ "Zone 3",
-      in_zone2 ~ "Zone 2",
-      TRUE      ~ "Zone 1"
-    )
-  ) %>%
-  select(-in_zone3, -in_zone2)
+  left_join(flood_zone_lookup, by = "asset_id") %>%
+  mutate(flood_zone = replace_na(flood_zone, "Zone 1"))  # fallback if any missing
+
+# No spatial polygon overlays — WFS is too slow for regional bbox queries.
+# Map will show asset markers only; flood zone layers toggle is removed.
+fz2_all <- NULL
+fz3_all <- NULL
+
+
+# =============================================================================
+# Section 3 — Flood zones already joined in Section 2 via pre-computed lookup.
+# No spatial polygon join needed.
+# =============================================================================
 
 
 # =============================================================================
