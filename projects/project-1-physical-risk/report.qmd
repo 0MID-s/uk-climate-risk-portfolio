@@ -128,9 +128,10 @@ sector_summary <- portfolio_scored %>%
   summarise(
     n_assets = n(),
     total_value_gbp = sum(asset_value_gbp),
-    pct_aum = total_value_gbp / aum_total_gbp * 100,
     .groups = "drop"
-  ) %>% arrange(desc(total_value_gbp))
+  ) %>%
+  mutate(pct_aum = total_value_gbp / aum_total_gbp * 100) %>%
+  arrange(desc(total_value_gbp))
 
 ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value_gbp / 1e9)) +
   geom_col(fill = climate_colours$primary, alpha = 0.85) +
@@ -208,8 +209,7 @@ Weights reflect the UK loss dominance hierarchy established in Swiss Re sigma re
 
 *Table sorted by composite score descending. Row colour: red = Frontier/High, amber = Medium, green = Low.*
 
-```{r hazard-table}
-#| label: tbl-hazard-scores
+```{r tbl-hazard-scores}
 hazard_display <- portfolio_scored %>%
   select(
     `Asset`         = asset_name,

@@ -349,10 +349,9 @@ portfolio_scenarios <- portfolio_sf %>%
 # Section 12 — Save RDS cache
 # =============================================================================
 
-# portfolio_scored: flat tibble (no geometry) with lat/lon columns
+# portfolio_scored: flat tibble (no geometry) — lat/lon already present (remove=FALSE in st_as_sf)
 portfolio_scored <- portfolio_sf %>%
-  sf::st_drop_geometry() %>%
-  left_join(portfolio %>% select(asset_id, lat, lon), by = "asset_id")
+  sf::st_drop_geometry()
 
 saveRDS(list(
   portfolio_scored    = portfolio_scored,    # flat tibble for tabular analysis
