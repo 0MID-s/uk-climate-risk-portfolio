@@ -120,7 +120,7 @@ sector_summary <- portfolio_scored %>%
   arrange(desc(total_value_gbp))
 
 ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value_gbp / 1e9)) +
-  geom_col(fill = climate_colours$primary, alpha = 0.85) +
+  geom_col(fill = climate_colours$accent, alpha = 0.85) +
   geom_text(aes(label = paste0(round(pct_aum, 1), "%")),
             hjust = -0.1, size = 3.5, colour = climate_colours$text_dark) +
   coord_flip() +
@@ -130,7 +130,7 @@ ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value
        subtitle = "By asset value — \u00a35bn AUM total",
        x = NULL, y = "Asset Value (\u00a3bn)",
        caption = "Source: Synthetic portfolio (plan 01-01)") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ```{r exposure-region}
@@ -154,7 +154,7 @@ ggplot(region_summary, aes(x = reorder(region, total_value_gbp), y = total_value
        subtitle = "Asset count labels show number of assets per region",
        x = NULL, y = "Asset Value (\u00a3bn)",
        caption = "Source: Synthetic portfolio (plan 01-01)") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ### 1.1 Historical Event Context
@@ -257,7 +257,7 @@ sector_risk <- portfolio_scored %>%
   )
 
 ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
-  geom_col(fill = climate_colours$primary, alpha = 0.8) +
+  geom_col(fill = climate_colours$accent, alpha = 0.8) +
   geom_errorbar(aes(ymin = min_score, ymax = max_score), width = 0.3,
                 colour = climate_colours$text_dark) +
   geom_text(aes(label = paste0(n_frontier, " frontier")),
@@ -268,7 +268,7 @@ ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
        subtitle = "Mean composite score | bars = min-max range | labels = frontier asset count",
        x = NULL, y = "Composite Hazard Score (0-5)",
        caption = "Source: EA Flood Zones + UKCP18 regional proxies + author scoring") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ## 3. Spatial Exposure Analysis
@@ -403,7 +403,7 @@ ggplot(portfolio_scored, aes(x = composite_score, fill = risk_category)) +
                          " of 50 assets rated High or Frontier"),
        x = "Composite Hazard Score (0-5)", y = "Number of Assets",
        caption = "Source: EA Flood Zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ```{r top10-risk}
@@ -426,7 +426,7 @@ ggplot(top10, aes(x = reorder(asset_name, composite_score), y = composite_score,
   labs(title = "Top 10 Assets by Composite Hazard Score",
        x = NULL, y = "Composite Score (0-5)",
        caption = "Hazard score excludes forward scenario uplift — see Section 5 for scenario projections") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ## 5. Insurability Frontier
@@ -577,7 +577,7 @@ ggplot(top10_loss, aes(x = reorder(asset_name, expected_loss_m), y = expected_lo
        subtitle = "Expected loss = asset value \u00d7 damage ratio \u00d7 AEP (1-in-100yr event probability)",
        x = NULL, y = "Expected Annual Loss (\u00a3M)",
        caption = "Source: EA flood zone AEP definitions; sector damage ratios from UK Multi-Coloured Manual") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ```{r sector-concentration}
@@ -607,7 +607,7 @@ ggplot(sector_conc, aes(x = reorder(sector, total_expected_loss_m),
        subtitle = "Labels show frontier and high-risk asset counts per sector",
        x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
        caption = "Sector damage ratios vary by flood zone — Infrastructure and Commercial RE carry highest absolute exposure") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ```{r regional-concentration}
@@ -632,7 +632,7 @@ ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
        subtitle = "Labels show frontier asset count per region",
        x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
        caption = "Source: Composite of EA flood zones, UKCP18 regional proxies, and sector damage ratios") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ## 7. Protection Gap Analysis
@@ -733,7 +733,7 @@ ggplot(sector_gap_long, aes(x = reorder(sector, exposure_m), y = exposure_m, fil
        subtitle = "Stacked: insured (blue) + uninsured/gap (red) = total at-risk economic exposure",
        x = NULL, y = "Economic Exposure at Risk (\u00a3M)",
        caption = "At-risk exposure = asset value \u00d7 sector damage ratio at 1-in-100yr event") +
-  theme_climate_risk()
+  theme_climate_risk_dark()
 ```
 
 ### 7.1 Forward Projection of the Protection Gap
