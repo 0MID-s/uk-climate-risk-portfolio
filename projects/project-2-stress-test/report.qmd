@@ -8,23 +8,10 @@ date-format: "D MMMM YYYY"
 format:
   html:
     embed-resources: true
-    toc: true
-    toc-location: left
-    toc-title: "Contents"
-    toc-depth: 3
-    toc-expand: 2
+    toc: false
     smooth-scroll: true
     theme: cosmo
     css: styles.css
-    include-in-header:
-      text: |
-        <link rel="stylesheet" href="aos.css">
-        <script src="aos.js"></script>
-        <script>
-          document.addEventListener('DOMContentLoaded', function() {
-            AOS.init({ duration: 600, easing: 'ease-in-out', once: true, offset: 80 });
-          });
-        </script>
     page-layout: article
 
 execute:
@@ -85,7 +72,8 @@ pct_ltv_breach     <- round(n_ltv_breach / n_loans * 100, 0)
 
 <div class="tcfd-badge">TCFD-Aligned Framework</div>
 
-::: {data-aos="fade-up"}
+:::{.panel-tabset}
+
 ## Executive Summary
 
 ::: {.section-lede}
@@ -103,9 +91,7 @@ This report presents Meridian Bank plc's climate stress test of a £`r round(por
 ::: {.callout-important title="TCFD Statement" appearance="simple"}
 This report is structured in accordance with the Task Force on Climate-related Financial Disclosures (TCFD) four-pillar framework: Governance, Strategy, Risk Management, and Metrics & Targets.
 :::
-:::
 
-::: {data-aos="fade-up"}
 ## 1. Governance
 
 ::: {.section-lede}
@@ -127,9 +113,7 @@ This report forms part of Meridian Bank's annual climate scenario analysis progr
 ::: {.callout-note title="Governance Framework" appearance="minimal"}
 **PRA alignment:** SS3/19 | **Disclosure framework:** TCFD | **Scenario methodology:** BoE CBES 2022 | **Data sources:** NGFS Phase IV, UKCP18
 :::
-:::
 
-::: {data-aos="fade-up"}
 ## 2. Strategy
 
 ::: {.section-lede}
@@ -435,9 +419,6 @@ fig_ecl
 
 *Figure: Additional expected credit loss by loan type under three NGFS scenarios at 2050 horizon. Corporate loans include Infrastructure, Energy, and Industrial sectors. CRE = Commercial Real Estate.*
 
-:::
-
-::: {data-aos="fade-up"}
 ## 3. Risk Management
 
 ::: {.section-lede}
@@ -532,9 +513,6 @@ DT::datatable(
 
 *Table: Meridian Bank plc loan book — 70 loans with Hot House World 2050 stressed PD, ECL increase, and LTV breach flag. Sortable by any column. LTV breach = stressed LTV > 80% (covenant trigger). Stressed PD calculated from full CBES transmission chain.*
 
-:::
-
-::: {data-aos="fade-up"}
 ## 4. Metrics and Targets
 
 ::: {.section-lede}
@@ -672,9 +650,6 @@ knitr::kable(
 Published BoE CBES 2022 aggregate figures represent the average across the UK banking system, not individual firm results. Meridian Bank's synthetic results are calibrated to be directionally consistent with these aggregates. Differences reflect: (1) our portfolio's concentration in corporate and CRE lending with no retail mortgage book; (2) stylised transmission parameters that are intentionally conservative relative to NGFS upper bounds; (3) a smaller, more concentrated loan book than the system aggregate.
 :::
 
-:::
-
-::: {data-aos="fade-up"}
 ## 5. Recommendations
 
 ::: {.section-lede}
@@ -729,9 +704,6 @@ Based on Meridian Bank's NGFS scenario analysis, the following recommendations a
 **PRA alignment:** BoE expects firms to set and track climate-related targets with clear governance. This also supports TCFD Metrics & Targets pillar disclosure requirements.
 :::
 
-:::
-
-::: {data-aos="fade-up"}
 ## 6. Limitations
 
 ::: {.section-lede}
@@ -747,9 +719,6 @@ This analysis uses stylised transmission parameters calibrated against BoE CBES 
 | Physical hazard uses regional proxy, not asset-level UKCP18 | Collateral impairment estimates are sector averages, not asset-specific | Physical sensitivity factors referenced to UKCP18 RCP regional ranges; consistent with Phase 1 NaFRA2-derived approach |
 | No liability risk channel | Third-party litigation and stranded asset write-offs not modelled | BoE CBES confirmed liability risk was the least material channel; excluded from core results |
 
-:::
-
-::: {data-aos="fade-up"}
 ## 7. Data Sources
 
 | Source | Data Used | Citation |
@@ -761,12 +730,7 @@ This analysis uses stylised transmission parameters calibrated against BoE CBES 
 | PRA / FCA | Regulatory framework references | PRA SS3/19 (2019). *Enhancing banks' and insurers' approaches to managing the financial risks from climate change*. PRA CP18/21 (2021). FCA PS21/23 (2021). |
 | Science Based Targets initiative | Portfolio decarbonisation target reference | SBTi (2022). *Financial Sector Science-Based Targets Guidance*. |
 
-:::
-
-<details>
-<summary><strong>Technical Appendix — Methodology and Parameter Tables</strong></summary>
-
-::: {data-aos="fade-up"}
+## Appendix
 
 ### A.1 NGFS Scenario Parameter Table
 
@@ -820,7 +784,6 @@ Synthetic results were validated against BoE CBES 2022 published aggregates:
 - No Inf/NaN values in LTV calculations — **PASS**
 
 :::
-</details>
 
 ::: {.report-footer}
 UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto, and open institutional data sources | <span class="tcfd-badge">TCFD-Aligned Framework</span>
