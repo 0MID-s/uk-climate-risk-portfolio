@@ -1,0 +1,254 @@
+---
+title: "Parametric Solutions for Uninsurable UK Assets"
+subtitle: "Index Design, Trigger Calibration, and Basis Risk Quantification for UK Commercial Flood Exposure"
+author: "Climate Risk Analytics"
+date: today
+date-format: "D MMMM YYYY"
+
+format:
+  html:
+    embed-resources: true
+    toc: false
+    smooth-scroll: true
+    theme: cosmo
+    css: styles.css
+    page-layout: article
+
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+library(evd)
+library(extRemes)
+library(dplyr)
+library(tibble)
+library(ggplot2)
+library(plotly)
+library(DT)
+library(scales)
+library(purrr)
+library(showtext)
+library(tidyr)
+
+# Load font (matches project-1 and project-2 pattern)
+font_add_google("IBM Plex Sans", "ibm")
+showtext_auto()
+
+# Load all analytical objects
+parametric_results <- readRDS("data/parametric.rds")
+
+# Convenience aliases for inline R
+record_length     <- parametric_results$record_length
+trigger_10yr      <- parametric_results$trigger_10yr
+trigger_ci        <- parametric_results$trigger_ci
+trigger_breaches  <- parametric_results$trigger_breaches
+asset_name        <- parametric_results$asset_name
+asset_value_gbp   <- parametric_results$asset_value_gbp
+payout_max_gbp    <- parametric_results$payout_max_gbp
+basis_risk_table  <- parametric_results$basis_risk_table
+sensitivity_table <- parametric_results$sensitivity_table
+worked_example    <- parametric_results$worked_example
+amax_data         <- parametric_results$amax_data
+fit_gev           <- parametric_results$fit_gev
+```
+
+<div class="report-header">
+<div class="report-meta">Project 3 of 3 &nbsp;|&nbsp; UK Climate Risk Analytics Portfolio</div>
+</div>
+
+:::{ .panel-tabset}
+
+## Executive Summary
+
+::: {.section-lede}
+Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in EA Flood Zone 3 operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.
+:::
+
+<div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
+
+::: {.callout-note appearance="simple"}
+### Trigger Threshold
+**`r round(trigger_10yr, 0)` m&sup3;/s**
+
+10-year return level, Thames at Kingston (NRFA 39001). Exceedance triggers full payout under Structure A.
+:::
+
+::: {.callout-note appearance="simple"}
+### Pure Premium Range
+**`r paste0("\u00a3", format(round(worked_example$pp_A / 1e6, 1), nsmall = 1), "m \u2013 \u00a3", format(round(worked_example$pp_B / 1e6, 1), nsmall = 1), "m")`**
+
+Expected annual payout under current climate — Structure A (binary) vs Structure B (tiered).
+:::
+
+::: {.callout-note appearance="simple"}
+### Type II Basis Risk
+**`r round(basis_risk_table$Type_II_pct[1], 1)`% of loss-years unpaid**
+
+Under Structure A: proportion of years in which a physical loss occurs but the trigger does not fire. The residual protection gap.
+:::
+
+</div>
+
+::: {.callout-note appearance="simple"}
+**TCFD alignment:** Analysis presented in alignment with TCFD physical risk disclosure expectations — covering identification, assessment, and quantification of physical climate risk to individual assets, with scenario-conditioned premium sensitivity under UKCP18 RCP4.5 and RCP8.5.
+:::
+
+## 1. Market Context
+
+::: {.section-lede}
+The withdrawal of traditional insurance from UK commercial flood-exposed assets is accelerating. Parametric insurance — products that pay on a measurable index rather than assessed damage — is the primary structural solution being deployed to bridge the resulting protection gap.
+:::
+
+### 1.1 The Insurance Withdrawal Problem
+
+UK flood insurance has historically been provided through a unique industry agreement — the Statement of Principles (1961–2013) — under which insurers cross-subsidised high-risk properties as a condition of broad market participation. That agreement collapsed in 2013 and was replaced by Flood Re, a government-backed reinsurance pool launched in 2016.
+
+**However, Flood Re explicitly excludes commercial and industrial properties.** The scheme covers residential properties only. Under the [Flood Re scheme rules](https://www.floodre.co.uk/faq/which-properties-are-excluded-from-the-flood-re-scheme/), the following are excluded:
+
+- Properties with a Council Tax band above Band H
+- Properties built after 1 January 2009
+- **All commercial and business properties** — regardless of flood risk classification
+- Leasehold properties with more than three residential units
+
+For institutional investors holding infrastructure, port facilities, logistics hubs, and commercial real estate — the assets most exposed to systemic flood risk — Flood Re provides no protection. This is not a gap at the margins: it is a structural exclusion that applies to the entire commercial and industrial asset class.
+
+The consequence is a widening protection gap. ABI data indicates that UK commercial flood insurance penetration has been declining steadily, as insurers withdraw capacity from high-risk commercial zones or price coverage beyond economic viability. The gap between economic flood losses and insured flood losses in the UK commercial sector has widened materially since 2000 — a trend that climate projections suggest will accelerate.
+
+::: {.callout-important appearance="simple"}
+**Why this matters:** ASSET_001 Tilbury Container Port Terminal A (£331m) sits in EA Flood Zone 3 — the highest risk classification. It is explicitly excluded from Flood Re as a commercial property. It was classified as "Frontier" (uninsurable under traditional terms) in Project 1's composite risk scoring. This report designs the parametric product that would cover it.
+:::
+
+### 1.2 The Parametric Solution
+
+Parametric insurance pays a pre-agreed sum when a measured index value breaches a contractually defined threshold — regardless of whether actual damage can be assessed at that moment. The key structural advantages over traditional indemnity insurance are:
+
+- **Speed of settlement:** Payout is triggered by the index reading alone; no loss adjustment process, no claims investigation. Settlement within days of the triggering event — critical for infrastructure operators where operational downtime is a primary financial risk.
+- **No basis for dispute:** The trigger is an objective, publicly observable number. There is no scope for insurers to contest the quantum of loss.
+- **Coverage of unassessable risks:** Traditional insurance requires loss assessment; parametric products work for assets where rapid post-event access is impractical (submerged terminals, flood-isolated industrial sites).
+
+::: {.callout-note appearance="simple"}
+**Parametric products settle within days of trigger breach — critical for infrastructure operators where downtime cost is a primary risk.** At a port facility handling containerised cargo, a 10-day operational suspension following a flood event can result in demurrage costs, cargo diversions, and contractual penalties that may exceed the direct physical damage. Parametric insurance addresses this timing problem that indemnity products cannot.
+:::
+
+### 1.3 Market Precedents
+
+Parametric flood insurance for commercial applications is no longer theoretical. Several precedents establish that the technology and market appetite exist:
+
+**Descartes Underwriting** launched a UK commercial flood parametric product in 2024 — the first mover explicitly targeting the gap left by Flood Re's commercial exclusion. The product uses river gauge and satellite-derived flood extent data as its trigger index, paying on objective measurements rather than assessed damage. This demonstrates that the index design approach used in this report — river flow at a NRFA gauging station as the trigger variable — has direct commercial precedent.
+
+**World Bank IBRD sovereign parametric structures** (Jamaica, Mexico, Philippines) demonstrate that flow-based and weather-based parametric triggers operate at scale across multiple peril types. The Caribbean Catastrophe Risk Insurance Facility (CCRIF) has paid parametric claims within 14 days of hurricane landfall, validating the settlement speed advantage in practice.
+
+**Insurance-Linked Securities (ILS) market:** Catastrophe bonds using river flow and weather-station-based triggers are now standard in the reinsurance market. Annual issuance of climate-parametric ILS exceeded USD 15bn in 2023 (Artemis). The adaptation of these structures to primary commercial insurance is the current frontier — exactly the product designed in this report.
+
+::: {.callout-note appearance="simple"}
+**Key precedents summary:** Descartes Underwriting (UK commercial flood, 2024), CCRIF parametric hurricane triggers, World Bank IBRD cat bonds, Swiss Re parametric agriculture. The technology is proven at institutional scale; UK commercial flood is the current deployment frontier.
+:::
+
+## 2. Index Design
+
+::: {.section-lede}
+The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1's "Frontier" (uninsurable) asset class. Index variable selection, historical data quality, and the relationship between the trigger gauge and the insured site are documented here.
+:::
+
+### 2.1 Asset Selection
+
+**Asset:** ASSET_001 Tilbury Container Port Terminal A
+
+| Parameter | Value |
+|---|---|
+| Sector | Industrial — Port Infrastructure |
+| Location | Thames Estuary, Thurrock (Essex) |
+| EA Flood Zone | Zone 3 (High Probability) |
+| Asset Value | £331 million |
+| Project 1 Classification | Frontier (Uninsurable) |
+| Flood Re Status | Explicitly excluded — commercial property |
+
+**Maximum covered loss:** The parametric payout cap is set at 40% of asset value = **`r paste0("\u00a3", format(round(payout_max_gbp/1e6, 1), nsmall = 1), "m")`**. This reflects the infrastructure flood damage literature: Merz et al. (2010) estimate 20–60% damage ratios for industrial sites depending on flood depth; 40% is a central estimate for a port terminal with ground-level warehousing and equipment.
+
+### 2.2 Index Variable Selection
+
+**Index variable:** Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston.
+
+**Rationale for river flow over rainfall:**
+
+1. **Catchment integration:** River flow integrates catchment-wide precipitation, antecedent soil moisture, snowmelt, and upstream storage effects — all of which determine whether rainfall translates into downstream flooding at Tilbury. Point rainfall misses these amplifying factors; river flow captures the full hydrological signal.
+
+2. **Record length:** NRFA station 39001 provides `r record_length` years of quality-controlled annual maximum series (AMAX) data — among the longest available records for the Thames basin. Extreme value statistics require long records; a short series produces unstable return level estimates.
+
+3. **No access barriers:** Using NRFA flow data avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. The NRFA data is available via open API, reducing operational complexity and improving replicability.
+
+**Geographic proximity and spatial basis risk:** Thames at Kingston lies approximately 30 km upstream of Tilbury Docks. At Tilbury, the Thames is tidal; the Kingston gauge reads pre-tidal freshwater flow, which is the upstream driver of flood events at the estuary. The spatial mismatch between the gauge site and the insured site is the primary source of **basis risk** in this product — quantified in Section 4.
+
+### 2.3 Historical Record
+
+The AMAX series for station 39001 is summarised below. All non-rejected water years are included (rejected years are those flagged by NRFA for incomplete record or instrumentation issues).
+
+```{r amax-summary-table}
+amax_summary <- amax_data %>%
+  summarise(
+    `Years of Record`  = n(),
+    `First Year`       = min(WaterYear),
+    `Last Year`        = max(WaterYear),
+    `Min Flow (m\u00b3/s)`  = round(min(Flow), 1),
+    `Mean Flow (m\u00b3/s)` = round(mean(Flow), 1),
+    `Max Flow (m\u00b3/s)`  = round(max(Flow), 1),
+    `90th Percentile (m\u00b3/s)` = round(quantile(Flow, 0.90), 1)
+  )
+
+datatable(
+  amax_summary,
+  options  = list(dom = "t", scrollX = TRUE),
+  rownames = FALSE,
+  caption  = "Table 1: NRFA Station 39001 \u2014 Thames at Kingston AMAX Summary Statistics"
+)
+```
+
+```{r amax-timeseries}
+#| fig-cap: "Figure 1: Annual Maximum Flow series, Thames at Kingston (NRFA 39001). Red dashed line = 10-year return level trigger threshold."
+
+p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
+  geom_col(fill = "#1a3a5c", alpha = 0.75, width = 0.8) +
+  geom_hline(
+    yintercept = trigger_10yr,
+    linetype   = "dashed",
+    colour     = "#c0392b",
+    linewidth  = 0.8
+  ) +
+  annotate(
+    "text",
+    x     = min(amax_data$WaterYear) + 2,
+    y     = trigger_10yr + 15,
+    label = paste0("10-yr trigger: ", round(trigger_10yr, 0), " m\u00b3/s"),
+    colour = "#c0392b",
+    size   = 3.5,
+    hjust  = 0,
+    family = "ibm"
+  ) +
+  scale_y_continuous(
+    labels = comma_format(suffix = " m\u00b3/s"),
+    expand = expansion(mult = c(0, 0.08))
+  ) +
+  scale_x_continuous(breaks = seq(1940, 2020, by = 10)) +
+  labs(
+    x = "Water Year",
+    y = "Annual Maximum Flow (m\u00b3/s)"
+  ) +
+  theme_minimal(base_family = "ibm") +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    axis.text  = element_text(size = 10),
+    axis.title = element_text(size = 11)
+  )
+
+ggplotly(p_amax, tooltip = c("x", "y")) %>%
+  layout(
+    font = list(family = "IBM Plex Sans, sans-serif"),
+    margin = list(t = 20)
+  )
+```
+
