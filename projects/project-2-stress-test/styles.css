@@ -1,6 +1,46 @@
 /* Climate Risk Consulting Portfolio — Custom Styles */
 /* Overrides Quarto cosmo theme for consulting-standard appearance */
 
+/* ---- Layout: 1100px centered content width ---- */
+.quarto-container {
+  max-width: 1100px !important;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+@media (min-width: 1200px) {
+  .container,
+  .container-lg,
+  .container-md,
+  .container-sm,
+  .container-xl {
+    max-width: 1100px;
+  }
+}
+
+/* ---- Heading size hierarchy (IBM Plex Sans) ---- */
+h1 { font-size: 2.2rem; font-weight: 700; color: #1B4F72; }
+h2 { font-size: 1.6rem; font-weight: 600; color: #1B4F72; }
+h3 { font-size: 1.2rem; font-weight: 600; color: #2E86AB; }
+body, p { font-size: 1rem; line-height: 1.7; }
+
+/* ---- DT table row striping ---- */
+table.dataTable tbody tr:nth-child(even) {
+  background-color: #f0f4f8 !important;
+}
+table.dataTable tbody tr:nth-child(odd) {
+  background-color: #ffffff !important;
+}
+table.dataTable tbody tr:hover {
+  background-color: #dde8f0 !important;
+}
+/* All HTML table headers (kable + markdown tables): navy ---- */
+table thead th {
+  background-color: #1B4F72 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
 /* ---- Callout box overrides: branded left borders ---- */
 div.callout-note.callout-style-simple {
   border-left: 4px solid #1B4F72 !important;
@@ -110,34 +150,36 @@ table.limitations th {
   flex-shrink: 0;
 }
 
-/* ── Tab links ─────────────────────────────────────────────── */
+/* ── Tab links (pill style) ─────────────────────────────────── */
 .panel-tabset .nav-tabs .nav-link {
   border: none !important;
-  border-radius: 0 !important;
-  color: rgba(255, 255, 255, 0.58);
+  border-radius: 20px !important;
+  color: rgba(255, 255, 255, 0.65);
   font-size: 0.76em;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  padding: 0.95em 1.25em 0.85em;
+  padding: 0.5em 1.1em;
+  margin: 0.4em 0.2em;
   white-space: nowrap;
-  transition: color 0.18s ease, background 0.18s ease, border-bottom-color 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease;
   background: transparent;
-  border-bottom: 3px solid transparent !important;
-  margin-bottom: 0;
+  border-bottom: none !important;
 }
 
 .panel-tabset .nav-tabs .nav-link:hover {
   color: rgba(255, 255, 255, 0.92);
-  background: rgba(255, 255, 255, 0.07);
-  border-bottom-color: #2E86AB !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-bottom-color: transparent !important;
+  border-radius: 20px !important;
 }
 
 .panel-tabset .nav-tabs .nav-link.active {
   color: #ffffff !important;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.10);
-  border-bottom: 3px solid #E8A838 !important;
+  background: #E8A838 !important;
+  border-bottom: none !important;
+  border-radius: 20px !important;
 }
 
 /* ── Tab content area ─────────────────────────────────────── */
@@ -161,6 +203,18 @@ table.limitations th {
   margin-top: 3em;
   margin-bottom: 0.5em;
   letter-spacing: 0.2em;
+}
+
+/* ── Section separation inside tab pane ─── */
+.tab-pane h2 {
+  padding-top: 1.2em;
+  border-top: 1px solid rgba(27, 79, 114, 0.10);
+  margin-top: 1.8em;
+}
+.tab-pane h2:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
 }
 
 /* ── Arrow navigation buttons ─────────────────────────────── */
