@@ -219,11 +219,20 @@ DT::datatable(
     columnDefs    = list(
       list(width = "180px", targets = 0),
       list(className = "dt-center", targets = 3:7)
+    ),
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
     )
   ),
   rownames   = FALSE,
   filter     = "top",
-  class      = "compact stripe hover"
+  class      = "compact hover"
 ) %>%
   DT::formatRound(columns = c("Flood (50%)", "Heat (30%)", "Coastal (20%)", "Composite"),
                   digits = 1) %>%
@@ -457,8 +466,20 @@ frontier_assets <- portfolio_scored %>%
   )
 
 DT::datatable(frontier_assets, rownames = FALSE,
-  options = list(pageLength = 20, dom = "tip"),
-  class = "compact stripe"
+  options = list(
+    pageLength = 20,
+    dom = "tip",
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  ),
+  class = "compact hover"
 ) %>%
   DT::formatStyle("Composite",
     color = "#C0392B", fontWeight = "bold"
@@ -516,8 +537,10 @@ fig <- plot_ly() %>%
   ) %>%
   layout(
     title = list(text = "Insurability Frontier Migration by Scenario", x = 0),
-    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050)),
-    yaxis = list(title = "Number of Assets at Frontier", range = c(0, 50)),
+    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
+                 color = "#e0e0e0", gridcolor = "#2e3450"),
+    yaxis = list(title = "Number of Assets at Frontier", range = c(0, 50),
+                 color = "#e0e0e0", gridcolor = "#2e3450"),
     legend = list(orientation = "h", x = 0, y = -0.2),
     updatemenus = list(list(
       type = "buttons",
@@ -535,9 +558,9 @@ fig <- plot_ly() %>%
              label = "RCP8.5 Only")
       )
     )),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#e0e0e0")
   )
 
 fig
@@ -792,8 +815,10 @@ fig_gap <- plot_ly() %>%
   ) %>%
   layout(
     title = list(text = "Protection Gap Forward Projection (\u00a3M)", x = 0),
-    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050)),
-    yaxis = list(title = "Uninsured Economic Exposure (\u00a3M)"),
+    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
+                 color = "#e0e0e0", gridcolor = "#2e3450"),
+    yaxis = list(title = "Uninsured Economic Exposure (\u00a3M)",
+                 color = "#e0e0e0", gridcolor = "#2e3450"),
     legend = list(orientation = "h", x = 0, y = -0.2),
     updatemenus = list(list(
       type = "buttons", direction = "right",
@@ -810,9 +835,9 @@ fig_gap <- plot_ly() %>%
              label = "RCP8.5 Only")
       )
     )),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#e0e0e0")
   )
 
 fig_gap
