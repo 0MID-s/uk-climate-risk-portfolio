@@ -444,3 +444,132 @@ p_scatter <- plot_ly(
 p_scatter
 ```
 
+## 5. Premium Sensitivity
+
+::: {.section-lede}
+The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the historical trigger threshold (calibrated to the 1-in-10 year return level under current climate) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.
+:::
+
+::: {.callout-note}
+**UKCP18 Uplift Methodology**
+
+UKCP18 high-resolution projections sample RCP8.5 only. RCP4.5 2050 estimates are derived from the UKCP18 probabilistic factsheet (Met Office, 2018) by interpolation — treated as indicative proxies. Both are applied as multiplicative shifts to the GEV location parameter (μ), consistent with the proxy approach used in Project 1 of this portfolio (Phase 2 Physical Risk Report). RCP4.5 2050: +12% uplift to μ. RCP8.5 2050: +25% uplift to μ.
+:::
+
+```{r premium-sensitivity-chart}
+#| fig-cap: "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A — Binary Trigger)"
+
+sens_plot <- sensitivity_table %>%
+  mutate(
+    pp_m    = pure_premium_gbp / 1e6,
+    lower_m = pp_lower / 1e6,
+    upper_m = pp_upper / 1e6,
+    uplift_pct = round((pure_premium_gbp / pure_premium_gbp[1] - 1) * 100, 0),
+    label = paste0("\u00a3", round(pp_m, 2), "m\n(+", uplift_pct, "%)")
+  )
+sens_plot$label[1] <- paste0("\u00a3", round(sens_plot$pp_m[1], 2), "m\n(Baseline)")
+
+p_sens <- plot_ly(sens_plot,
+                  x = ~Scenario, y = ~pp_m,
+                  type = "bar",
+                  error_y = list(type = "data",
+                                 symmetric = FALSE,
+                                 array      = ~(upper_m - pp_m),
+                                 arrayminus = ~(pp_m - lower_m),
+                                 color = "#334155"),
+                  marker = list(color = c("#1e3a5f", "#f59e0b", "#dc2626"),
+                                line  = list(color = "#ffffff", width = 1)),
+                  text  = ~label, textposition = "outside") %>%
+  layout(
+    title  = list(text = "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A \u2014 Binary Trigger)",
+                  font = list(size = 14)),
+    xaxis  = list(title = "Climate Scenario"),
+    yaxis  = list(title = "Pure Premium (\u00a3m per year)", rangemode = "tozero"),
+    bargap = 0.4,
+    showlegend = FALSE,
+    font   = list(family = "IBM Plex Sans, sans-serif")
+  )
+p_sens
+```
+
+```{r premium-sensitivity-table}
+sensitivity_table %>%
+  mutate(
+    `Annual Exceedance Probability` = paste0(round(exceedance_prob * 100, 1), "%"),
+    `Expected Annual Payout`        = paste0("\u00a3", format(round(pure_premium_gbp / 1e6, 2), nsmall = 2), "m"),
+    `95% Confidence Interval`       = paste0("\u00a3", format(round(pp_lower / 1e6, 2), nsmall = 2), "m \u2013 \u00a3",
+                                             format(round(pp_upper / 1e6, 2), nsmall = 2), "m"),
+    `Premium Uplift vs Current`     = ifelse(row_number() == 1, "\u2014",
+                                             paste0("+", round((pure_premium_gbp / first(pure_premium_gbp) - 1) * 100, 0), "%"))
+  ) %>%
+  select(Scenario, `Annual Exceedance Probability`, `Expected Annual Payout`,
+         `95% Confidence Interval`, `Premium Uplift vs Current`) %>%
+  datatable(rownames = FALSE, options = list(dom = 't'),
+            caption = "Table 4: Pure Premium Sensitivity to UKCP18 Climate Scenarios (Structure A)")
+```
+
+::: {.callout-important appearance="simple"}
+Under RCP8.5 2050, the pure premium increases by approximately **`r round((sensitivity_table$pure_premium_gbp[3] / sensitivity_table$pure_premium_gbp[1] - 1) * 100, 0)`%** compared to current climate. For an asset owner purchasing a 10-year parametric contract today, a climate-indexed premium review clause should be considered at the 5-year mark to reflect evolving exceedance probabilities.
+:::
+
+## 6. Worked Example
+
+::: {.section-lede}
+This section presents a worked financial example for `r asset_name`, a `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")` Thames Estuary infrastructure asset classified as 'Frontier' (uninsurable under traditional terms) in Project 1 of this portfolio. The parametric product below illustrates what a first-generation commercial flood parametric contract would look like for this asset.
+:::
+
+::: {.callout-note appearance="simple"}
+**ASSET_001 Tilbury Container Port Terminal A**
+
+Asset value: `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")`. Sector: Infrastructure/Port. Flood Zone: EA Flood Zone 3 (High probability). Insurability status: Frontier — traditional flood insurance unavailable at commercially viable terms. Maximum covered loss: `r paste0("\u00a3", format(round(worked_example$max_loss_gbp / 1e6, 1), nsmall = 1), "m")` (40% of asset value — infrastructure damage ratio at extreme return periods).
+:::
+
+```{r worked-example-table}
+we <- worked_example
+
+summary_tbl <- tibble(
+  `Parameter` = c(
+    "Index Variable",
+    "Measurement Station",
+    "Trigger Threshold (10-yr return level)",
+    "Trigger 95% CI",
+    "\u2014 Structure A: Binary Payout",
+    "Payout if triggered (Structure A)",
+    "Annual pure premium (Structure A)",
+    "Type II miss rate (Structure A)",
+    "Avg unprotected loss per miss (Structure A)",
+    "\u2014 Structure B: Tiered Payout",
+    "Payout at Tier 1 (10-yr flow)",
+    "Payout at Tier 2 (15-yr flow)",
+    "Annual pure premium (Structure B)",
+    "Type II miss rate (Structure B)",
+    "Avg unprotected loss per miss (Structure B)"
+  ),
+  `Value` = c(
+    "Annual maximum river flow (m\u00b3/s)",
+    "NRFA Station 39001, Thames at Kingston",
+    paste0(round(we$trigger_flow, 0), " m\u00b3/s"),
+    paste0(round(we$trigger_ci_low, 0), " \u2013 ", round(we$trigger_ci_high, 0), " m\u00b3/s"),
+    "\u2014",
+    paste0("\u00a3", format(round(we$payout_A_full / 1e6, 1), nsmall = 1), "m (40% of asset value)"),
+    paste0("\u00a3", format(round(we$pp_A / 1e3, 0), big.mark = ","), "k per year"),
+    paste0(round(we$gap_A_pct, 1), "% of loss-years receive no payout"),
+    paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m unprotected exposure"),
+    "\u2014",
+    paste0("\u00a3", format(round(we$payout_B_tier1 / 1e6, 1), nsmall = 1), "m (50% of maximum)"),
+    paste0("\u00a3", format(round(we$payout_B_tier2 / 1e6, 1), nsmall = 1), "m (100% of maximum)"),
+    paste0("\u00a3", format(round(we$pp_B / 1e3, 0), big.mark = ","), "k per year"),
+    paste0(round(we$gap_B_pct, 1), "% of loss-years receive no payout"),
+    paste0("\u00a3", format(round(we$gap_B_gbp / 1e6, 1), nsmall = 1), "m unprotected exposure")
+  )
+)
+
+datatable(summary_tbl, rownames = FALSE,
+          options = list(dom = 't', pageLength = 20),
+          caption = paste0("Table 5: Worked Financial Example \u2014 ", we$asset_name))
+```
+
+::: {.callout-warning appearance="simple"}
+**Basis risk gap:** The basis risk gap represents the difference between what the insured needs (indemnity coverage) and what the parametric product provides (index-triggered payment). Under Structure A, `r round(we$gap_A_pct, 1)`% of loss-years receive no payout — equivalent to `r paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` of unprotected exposure per event. Structure B reduces the pure premium but does not materially reduce Type II error — see Section 4 for full comparison. The recommendation for managing this residual gap is in Section 7.
+:::
+
