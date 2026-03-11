@@ -252,3 +252,195 @@ ggplotly(p_amax, tooltip = c("x", "y")) %>%
   )
 ```
 
+## 3. Trigger Calibration
+
+::: {.section-lede}
+The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to `r record_length` years of NRFA AMAX data. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the historical record of threshold exceedances.
+:::
+
+### 3.1 Distribution Selection — GEV Block Maxima
+
+Annual maximum river flow is a canonical block maxima problem — one extreme observation per year. The Generalised Extreme Value (GEV) distribution is the theoretical asymptotic limit for block maxima under mild regularity conditions (Fisher-Tippett theorem), making it the natural choice for NRFA AMAX data.
+
+**GEV parameters (MLE via evd::fgev):**
+
+| Parameter | Symbol | Estimate |
+|-----------|--------|----------|
+| Location  | &mu;   | `r round(fitted(fit_gev)["loc"], 2)` m&sup3;/s |
+| Scale     | &sigma; | `r round(fitted(fit_gev)["scale"], 2)` m&sup3;/s |
+| Shape     | &xi;   | `r round(fitted(fit_gev)["shape"], 4)` |
+
+The shape parameter &xi; = `r round(fitted(fit_gev)["shape"], 4)` is `r ifelse(fitted(fit_gev)["shape"] > 0.01, "positive (Fréchet family) — indicating a heavy-tailed distribution with an unbounded upper tail. This is consistent with UK river flood behaviour, where large events can exceed what a lighter-tailed model would predict.", ifelse(fitted(fit_gev)["shape"] < -0.01, "negative (Weibull family) — indicating a bounded upper tail. The distribution has a finite maximum possible value.", "near zero (Gumbel family) — indicating an exponential tail decay, intermediate between bounded and unbounded extremes."))` A positive shape produces larger return levels at long return periods compared to the Gumbel (zero shape) benchmark, which is important for pricing events at the tail.
+
+**Model cross-validation:** The primary GEV fit uses evd::fgev (AIC: `r round(AIC(fit_gev), 1)`). Cross-validation with extRemes::fevd using a separate MLE implementation confirms near-identical parameter estimates — divergence between implementations would indicate numerical instability in the optimisation.
+
+### 3.2 Goodness-of-Fit Diagnostics
+
+```{r gev-diagnostics}
+#| fig-width: 8
+#| fig-height: 6
+#| fig-cap: "Figure 2: GEV diagnostic plots — PP (probability-probability), QQ (quantile-quantile), return level, and density. Close alignment of empirical and theoretical quantiles indicates acceptable GEV fit."
+
+par(mfrow = c(2, 2), mar = c(4, 4, 3, 1), family = "sans")
+plot(fit_gev)
+```
+
+::: {.callout-note appearance="simple"}
+**Reading the GEV diagnostics:** A well-fitting GEV model shows (1) points lying along the diagonal in the PP and QQ plots — deviations indicate systematic over- or under-prediction of probabilities; (2) empirical return levels tracking the theoretical curve within confidence intervals — points outside the shaded band suggest the model underestimates extreme events; (3) density overlay matching the histogram — large gaps indicate distributional misfit. Minor deviation at the extreme upper tail is expected with limited data.
+:::
+
+### 3.3 Return Level Table and Trigger Threshold
+
+The return level at return period *T* is the flow value expected to be exceeded, on average, once every *T* years. Equivalently, it has an annual exceedance probability of 1/T.
+
+```{r return-level-table}
+return_periods <- c(2, 5, 10, 20, 50, 100, 200)
+return_levels <- tibble(
+  `Return Period (years)`          = return_periods,
+  `Annual Exceedance Probability`  = paste0(round(1 / return_periods * 100, 1), "%"),
+  `Flow (m\u00b3/s)`              = round(
+    qgev(
+      1 - 1 / return_periods,
+      loc   = fitted(fit_gev)["loc"],
+      scale = fitted(fit_gev)["scale"],
+      shape = fitted(fit_gev)["shape"]
+    ), 1
+  )
+)
+
+datatable(
+  return_levels,
+  rownames = FALSE,
+  caption  = "Table 2: GEV Return Level Table — Thames at Kingston (NRFA 39001). Trigger threshold highlighted at 10-year return period.",
+  options  = list(pageLength = 10, dom = 't')
+)
+```
+
+::: {.callout-important appearance="simple"}
+**Trigger Threshold: `r round(trigger_10yr, 0)` m&sup3;/s (1-in-10 year return level)**
+
+Rationale: A 10% annual exceedance probability (10-year return period) is commercially viable — frequent enough that payouts are expected within a 10-year contract horizon, yet elevated enough to screen out routine minor flooding. The 10-year level is consistent with standard UK commercial flood parametric products (Descartes Underwriting, 2024). 95% profile likelihood confidence interval: `r round(trigger_ci[1], 0)` – `r round(trigger_ci[3], 0)` m&sup3;/s.
+:::
+
+### 3.4 Historical Trigger Breaches
+
+The 10-year trigger has been breached `r nrow(trigger_breaches)` times in the `r record_length`-year record — consistent with the expected frequency under the GEV model (expected: approximately `r round(record_length / 10, 0)` events in `r record_length` years at a 10% annual exceedance probability).
+
+```{r trigger-breaches-table}
+trigger_breaches %>%
+  mutate(Flow = round(Flow, 1)) %>%
+  datatable(
+    caption  = "Table 3: Historical years in which annual maximum flow at Thames (Kingston) exceeded the 10-year trigger threshold.",
+    rownames = FALSE,
+    options  = list(pageLength = 10, dom = 'tp')
+  )
+```
+
+## 4. Basis Risk Analysis
+
+::: {.section-lede}
+Basis risk is the risk that the parametric index fails to align with the insured party's actual loss experience — either paying out when no loss occurred (Type I error) or failing to pay when a loss did occur (Type II error). This section quantifies both error types via Monte Carlo simulation and compares two trigger structures designed to optimise the tradeoff.
+:::
+
+::: {.callout-note}
+**Monte Carlo Simulation: How This Works**
+
+10,000 flood years were simulated by drawing random samples from the fitted GEV distribution (station 39001 parameters). For each simulated year:
+
+1. An annual maximum flow value is drawn from GEV(&mu;, &sigma;, &xi;)
+2. Whether the index triggers a payout is determined by comparing flow to the trigger threshold
+3. Whether an actual loss occurred at Tilbury is determined by a correlated loss model — loss probability rises with flow, with added Gaussian noise (&sigma; = 10% of asset value) representing spatial basis risk (gauge is ~30 km upstream of the insured asset)
+4. Years are classified into four outcomes: (paid, loss), (paid, no loss), (not paid, loss), (not paid, no loss)
+
+**Type I error** = paid when no loss occurred (overpayment — counterparty windfall)
+
+**Type II error** = not paid when loss occurred (underpayment — the critical risk for the insured)
+:::
+
+### 4.1 Payout Structure Comparison
+
+Two trigger structures are compared to assess the basis risk tradeoff:
+
+| Structure | Trigger | Payout at Tier 1 | Payout at Tier 2 | Maximum Payout |
+|-----------|---------|-----------------|-----------------|----------------|
+| A — Binary | &geq; 10-yr return level | &pound;132.4m (full) | — | &pound;132.4m |
+| B — Tiered | &geq; 10-yr level: Tier 1; &geq; 15-yr level: Tier 2 | &pound;66.2m (50%) | &pound;132.4m (100%) | &pound;132.4m |
+
+Structure B reduces Type I overpayment risk by paying only 50% for moderate flood events (between the 10- and 15-year levels), reserving full payout for severe events at or above the 15-year level. The tradeoff is assessed via Monte Carlo simulation below.
+
+### 4.2 Basis Risk Results — Error Rate Table
+
+```{r basis-risk-table}
+br_display <- basis_risk_table %>%
+  mutate(
+    `Type I Error (%)`  = round(Type_I_pct, 1),
+    `Type II Error (%)` = round(Type_II_pct, 1),
+    `Pure Premium`      = paste0("\u00a3", format(round(Pure_Premium_gbp / 1e6, 2), nsmall = 2), "m"),
+    `95% CI`            = paste0(
+      "\u00a3", format(round(PP_CI_lower / 1e6, 2), nsmall = 2), "m \u2013 \u00a3",
+      format(round(PP_CI_upper / 1e6, 2), nsmall = 2), "m"
+    )
+  ) %>%
+  select(Structure, `Type I Error (%)`, `Type II Error (%)`, `Pure Premium`, `95% CI`)
+
+datatable(
+  br_display,
+  rownames = FALSE,
+  caption  = "Table 4: Basis Risk Summary \u2014 Structure A (Binary) vs Structure B (Tiered)",
+  options  = list(dom = 't')
+)
+```
+
+::: {.callout-warning appearance="simple"}
+**Type II error is the critical metric for the insured party** — years in which a flood loss occurs but no payout is made. Under Structure A, `r round(basis_risk_table$Type_II_pct[1], 1)`% of loss years receive no payout, leaving `r paste0("\u00a3", format(round(worked_example$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` of average annual unprotected loss per missed event. This residual gap reflects the spatial mismatch between the Kingston gauge and the Tilbury site — the irreducible component of basis risk in a flow-indexed product.
+:::
+
+### 4.3 Payout vs Loss Distribution
+
+```{r basis-risk-scatter}
+#| fig-cap: "Figure 3: Each point is one simulated flood year. Red points (Type II) represent years when the insured suffers a loss but receives no payout — the primary basis risk concern. Orange points (Type I) represent overpayment years."
+
+sim_df <- tibble(
+  loss   = parametric_results$sim_losses_gbp / 1e6,
+  payout = parametric_results$payout_A / 1e6
+) %>%
+  mutate(outcome = dplyr::case_when(
+    payout > 0 & loss == 0  ~ "Type I (Paid, No Loss)",
+    payout == 0 & loss > 0  ~ "Type II (Not Paid, Loss)",
+    payout > 0 & loss > 0   ~ "Correct (Paid, Loss)",
+    TRUE                     ~ "Correct (Not Paid, No Loss)"
+  ))
+
+# Sample 2000 points for rendering performance
+set.seed(1)
+sim_plot <- sim_df %>% sample_n(min(2000, nrow(sim_df)))
+
+p_scatter <- plot_ly(
+  sim_plot,
+  x      = ~loss,
+  y      = ~payout,
+  color  = ~outcome,
+  colors = c(
+    "Type I (Paid, No Loss)"          = "#f59e0b",
+    "Type II (Not Paid, Loss)"        = "#dc2626",
+    "Correct (Paid, Loss)"            = "#16a34a",
+    "Correct (Not Paid, No Loss)"     = "#94a3b8"
+  ),
+  type   = "scatter",
+  mode   = "markers",
+  marker = list(size = 4, opacity = 0.5)
+) %>%
+  layout(
+    xaxis  = list(title = "Simulated Loss (\u00a3m)"),
+    yaxis  = list(title = "Index Payout \u2014 Structure A (\u00a3m)"),
+    title  = list(
+      text = "Figure 3: 2,000 Simulated Flood Years \u2014 Payout vs Loss Outcome",
+      font = list(size = 14)
+    ),
+    legend = list(orientation = "h", y = -0.2),
+    font   = list(family = "IBM Plex Sans, sans-serif")
+  )
+
+p_scatter
+```
+
