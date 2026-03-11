@@ -1,0 +1,203 @@
+/* Climate Risk Consulting Portfolio — Custom Styles */
+/* Overrides Quarto cosmo theme for consulting-standard appearance */
+
+/* ---- Callout box overrides: branded left borders ---- */
+div.callout-note.callout-style-simple {
+  border-left: 4px solid #1B4F72 !important;
+  background-color: #EBF5FB;
+}
+
+div.callout-warning.callout-style-simple {
+  border-left: 4px solid #C0392B !important;
+  background-color: #FDEDEC;
+}
+
+div.callout-important.callout-style-simple {
+  border-left: 4px solid #E8A838 !important;
+  background-color: #FEF9E7;
+}
+
+/* ---- Headline number display (executive summary pull-quotes) ---- */
+.headline-stat {
+  font-size: 2.2em;
+  font-weight: 700;
+  color: #1B4F72;
+  line-height: 1.1;
+  margin: 0.5em 0;
+}
+
+/* ---- Report header / TCFD label ---- */
+.tcfd-badge {
+  font-size: 0.75em;
+  font-weight: 600;
+  color: #2E86AB;
+  border: 1px solid #2E86AB;
+  padding: 2px 8px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 1em;
+}
+
+/* ---- Data sources and limitations tables ---- */
+table.data-sources th,
+table.limitations th {
+  background-color: #1B4F72;
+  color: white;
+  font-weight: 600;
+}
+
+/* ---- Section lede (opening sentence) ---- */
+.section-lede {
+  font-size: 1.05em;
+  color: #2E86AB;
+  font-style: italic;
+  margin-bottom: 1.2em;
+  border-left: 3px solid #2E86AB;
+  padding-left: 0.8em;
+}
+
+/* ---- Footer ---- */
+.report-footer {
+  margin-top: 3em;
+  padding-top: 1em;
+  border-top: 1px solid #E0E0E0;
+  font-size: 0.8em;
+  color: #888888;
+}
+
+/* ===========================================================
+   PROFESSIONAL NAVIGATION TAB SYSTEM
+   Climate Risk Consulting Portfolio
+   =========================================================== */
+
+/* ── Wrapper: clips the arrow buttons flush with the strip ── */
+.tab-nav-wrapper {
+  position: relative;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+/* ── Tab strip ───────────────────────────────────────────── */
+.panel-tabset > .nav-tabs,
+.tab-nav-wrapper > .nav-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-bottom: none !important;
+  background: linear-gradient(160deg, #1B4F72 0%, #154360 100%);
+  border-radius: 0; /* wrapper handles the radius */
+  padding: 0 2.6em; /* room for both arrows at all times */
+  margin-bottom: 0;
+  gap: 0;
+  /* hide native scrollbar — JS arrows take over */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.panel-tabset > .nav-tabs::-webkit-scrollbar,
+.tab-nav-wrapper > .nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Apply border-radius to the wrapper itself, not nav-tabs */
+.panel-tabset > .nav-tabs:not(.tab-nav-wrapper .nav-tabs) {
+  border-radius: 8px 8px 0 0;
+}
+
+/* ── Tab items ─────────────────────────────────────────────── */
+.panel-tabset .nav-item {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* ── Tab links ─────────────────────────────────────────────── */
+.panel-tabset .nav-tabs .nav-link {
+  border: none !important;
+  border-radius: 0 !important;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.76em;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.95em 1.25em 0.85em;
+  white-space: nowrap;
+  transition: color 0.18s ease, background 0.18s ease, border-bottom-color 0.18s ease;
+  background: transparent;
+  border-bottom: 3px solid transparent !important;
+  margin-bottom: 0;
+}
+
+.panel-tabset .nav-tabs .nav-link:hover {
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.07);
+  border-bottom-color: #2E86AB !important;
+}
+
+.panel-tabset .nav-tabs .nav-link.active {
+  color: #ffffff !important;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.10);
+  border-bottom: 3px solid #E8A838 !important;
+}
+
+/* ── Tab content area ─────────────────────────────────────── */
+.panel-tabset > .tab-content {
+  border: 1px solid #CDD8E3 !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px;
+  padding: 2.6em 3.2em 1.5em;
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(27, 79, 114, 0.07);
+}
+
+/* ── Section end: diamond marker ──────────────────────────── */
+.tab-pane::after {
+  content: '\25C6';
+  display: block;
+  text-align: center;
+  color: #2E86AB;
+  opacity: 0.22;
+  font-size: 0.7em;
+  margin-top: 3em;
+  margin-bottom: 0.5em;
+  letter-spacing: 0.2em;
+}
+
+/* ── Arrow navigation buttons ─────────────────────────────── */
+.tab-nav-btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.6em;
+  border: none;
+  cursor: pointer;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35em;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.80);
+  transition: opacity 0.2s ease, color 0.15s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.tab-nav-left {
+  left: 0;
+  background: linear-gradient(to right, #154360 45%, rgba(21, 67, 96, 0) 100%);
+}
+
+.tab-nav-right {
+  right: 0;
+  background: linear-gradient(to left, #154360 45%, rgba(21, 67, 96, 0) 100%);
+}
+
+.tab-nav-btn:hover {
+  color: #E8A838;
+}
+
+.tab-nav-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
