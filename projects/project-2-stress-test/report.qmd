@@ -788,3 +788,60 @@ Synthetic results were validated against BoE CBES 2022 published aggregates:
 ::: {.report-footer}
 UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto, and open institutional data sources | <span class="tcfd-badge">TCFD-Aligned Framework</span>
 :::
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.panel-tabset').forEach(function (tabset) {
+    var navTabs = tabset.querySelector('.nav-tabs');
+    if (!navTabs) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'tab-nav-wrapper';
+    navTabs.parentNode.insertBefore(wrapper, navTabs);
+    wrapper.appendChild(navTabs);
+
+    var leftBtn = document.createElement('button');
+    leftBtn.className = 'tab-nav-btn tab-nav-left tab-nav-hidden';
+    leftBtn.setAttribute('aria-label', 'Scroll tabs left');
+    leftBtn.innerHTML = '&#8249;';
+
+    var rightBtn = document.createElement('button');
+    rightBtn.className = 'tab-nav-btn tab-nav-right tab-nav-hidden';
+    rightBtn.setAttribute('aria-label', 'Scroll tabs right');
+    rightBtn.innerHTML = '&#8250;';
+
+    wrapper.appendChild(leftBtn);
+    wrapper.appendChild(rightBtn);
+
+    var SCROLL_AMT = 180;
+
+    leftBtn.addEventListener('click', function () {
+      navTabs.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
+    });
+
+    rightBtn.addEventListener('click', function () {
+      navTabs.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
+    });
+
+    navTabs.querySelectorAll('.nav-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        setTimeout(function () {
+          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }, 60);
+      });
+    });
+
+    function sync() {
+      var overflows = navTabs.scrollWidth > navTabs.clientWidth + 2;
+      var atStart   = navTabs.scrollLeft <= 2;
+      var atEnd     = navTabs.scrollLeft >= navTabs.scrollWidth - navTabs.clientWidth - 2;
+      leftBtn.classList.toggle('tab-nav-hidden',  !overflows || atStart);
+      rightBtn.classList.toggle('tab-nav-hidden', !overflows || atEnd);
+    }
+
+    navTabs.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  });
+});
+</script>
