@@ -8,23 +8,10 @@ date-format: "D MMMM YYYY"
 format:
   html:
     embed-resources: true
-    toc: true
-    toc-location: left
-    toc-title: "Contents"
-    toc-depth: 3
-    toc-expand: 2
+    toc: false
     smooth-scroll: true
     theme: cosmo
     css: styles.css
-    include-in-header:
-      text: |
-        <link rel="stylesheet" href="aos.css">
-        <script src="aos.js"></script>
-        <script>
-          document.addEventListener('DOMContentLoaded', function() {
-            AOS.init({ duration: 600, easing: 'ease-in-out', once: true, offset: 80 });
-          });
-        </script>
     page-layout: article
 
 execute:
@@ -70,7 +57,8 @@ top_exposed_names   <- portfolio_scored %>%
 
 <div class="tcfd-badge">TCFD-Aligned Framework</div>
 
-::: {data-aos="fade-up"}
+:::{.panel-tabset}
+
 ## Executive Summary
 
 ::: {.section-lede}
@@ -107,9 +95,7 @@ cat(paste0(
 :::
 
 *Full analysis and detailed recommendations follow. A technical methodology appendix is available at the end of this report.*
-:::
 
-::: {data-aos="fade-up"}
 ## 1. Portfolio Exposure Overview
 
 ::: {.section-lede}
@@ -190,9 +176,7 @@ The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured
 ::: {.callout-note title="TCFD & Regulatory Context" appearance="minimal"}
 **Physical Risk Framing:** This assessment follows TCFD recommendations for physical risk disclosure — specifically the requirement to assess climate-related risks over multiple time horizons (2030, 2050) under representative climate scenarios. The PRA's Supervisory Statement SS3/19 (*Enhancing banks' and insurers' approaches to managing the financial risks from climate change*, updated November 2024) sets out supervisory expectations for regulated entities to quantify physical risk exposures in a manner consistent with this analysis. Assets in EA Flood Zone 3 are specifically flagged as requiring enhanced due diligence under PRA guidance.
 :::
-:::
 
-::: {data-aos="fade-up"}
 ## 2. Hazard Assessment
 
 ::: {.section-lede}
@@ -287,9 +271,6 @@ ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
   theme_climate_risk()
 ```
 
-:::
-
-::: {data-aos="fade-up"}
 ## 3. Spatial Exposure Analysis
 
 ::: {.section-lede}
@@ -314,8 +295,8 @@ risk_radius <- c("Low" = 6, "Medium" = 8, "High" = 11, "Frontier" = 15)
 # Build popup HTML
 portfolio_scored_map <- portfolio_scored %>%
   mutate(
-    marker_colour = sector_colours[sector],
-    marker_radius = risk_radius[risk_category],
+    marker_colour = unname(sector_colours[sector]),
+    marker_radius = unname(risk_radius[risk_category]),
     popup_html = paste0(
       "<strong>", asset_name, "</strong><br>",
       "<span style='color:#555'>", sector, " | ", region, "</span><br>",
@@ -400,9 +381,7 @@ m
 ::: {.callout-note title="Map Notes" appearance="minimal"}
 Marker colour = sector. Marker size = risk category (larger = higher risk). EA Flood Zone polygons are shown as semi-transparent overlays — use the layer control (top-right) to toggle between Zone 2 and Zone 3 boundaries, or to filter asset display by sector. Flood zone data: Environment Agency Flood Map for Planning (WFS endpoint, accessed 2026). If WFS data was unavailable at pipeline run time, flood zone overlays will not display; asset markers will still show scored risk categories.
 :::
-:::
 
-::: {data-aos="fade-up" data-aos-duration="800"}
 ## 4. Risk Scoring
 
 ::: {.section-lede}
@@ -449,9 +428,7 @@ ggplot(top10, aes(x = reorder(asset_name, composite_score), y = composite_score,
        caption = "Hazard score excludes forward scenario uplift — see Section 5 for scenario projections") +
   theme_climate_risk()
 ```
-:::
 
-::: {data-aos="fade-up" data-aos-duration="800"}
 ## 5. Insurability Frontier
 
 ::: {.section-lede}
@@ -569,9 +546,7 @@ fig
 ::: {.callout-note title="Reading the Chart" appearance="minimal"}
 Solid line (2024): current baseline frontier asset count. Dotted lines: forward projections under RCP4.5 (moderate emissions reduction) and RCP8.5 (high emissions, business as usual). The gap between RCP4.5 and RCP8.5 by 2050 represents the value of emissions mitigation in preserving portfolio insurability. Use toggle buttons to isolate scenarios.
 :::
-:::
 
-::: {data-aos="fade-up" data-aos-duration="800"}
 ## 6. Portfolio Concentration Risk
 
 ::: {.section-lede}
@@ -659,9 +634,7 @@ ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
        caption = "Source: Composite of EA flood zones, UKCP18 regional proxies, and sector damage ratios") +
   theme_climate_risk()
 ```
-:::
 
-::: {data-aos="fade-up" data-aos-duration="800"}
 ## 7. Protection Gap Analysis
 
 ::: {.section-lede}
@@ -848,9 +821,7 @@ fig_gap
 ::: {.callout-note title="Projection Methodology" appearance="minimal"}
 Forward protection gap estimates apply UKCP18 flood intensity multipliers (RCP4.5: 1.10\u00d7 at 2030, 1.20\u00d7 at 2050; RCP8.5: 1.15\u00d7 at 2030, 1.40\u00d7 at 2050) to the composite hazard scores, causing assets to migrate across risk bands. Higher risk bands carry higher uninsured rates — so the projected gap is driven both by increased loss severity (damage ratios) and by market withdrawal from elevated-risk assets. This produces a conservative estimate: it does not account for insurance market repricing, which could widen the gap faster than physical risk alone. All projected values are rounded to the nearest \u00a30.1M. Source: UKCP18 Temperature Factsheet (Met Office 2018); NaFRA2 flood intensity-temperature relationships (EA 2023).
 :::
-:::
 
-::: {data-aos="fade-up" data-aos-duration="800"}
 ## 8. Recommendations
 
 ::: {.section-lede}
@@ -905,12 +876,8 @@ The five assets with the highest composite hazard scores (`r paste(top_exposed_n
 
 Under RCP8.5 at 2050, `r sum(portfolio_scenarios$year == 2050 & portfolio_scenarios$scenario == "RCP8.5" & portfolio_scenarios$insurability_projected == "Frontier")` portfolio assets are projected to reach Frontier status — compared to `r n_frontier` currently. This represents a material shift in the portfolio's risk profile that should inform long-term allocation strategy and new commitment decisions. **Action:** Adopt a 30-year investment horizon physical risk screen that flags any new asset commitment where composite score exceeds 3.5 under RCP8.5 at 2050. Include frontier migration sensitivity in annual Investment Committee climate reporting.
 :::
-:::
 
-<details>
-<summary style="font-weight:600; cursor:pointer; color:#1B4F72; margin: 1.5rem 0 0.5rem 0;">
-&#9656; Technical Methodology Appendix (click to expand)
-</summary>
+## Appendix
 
 ### A1. Hazard Scoring Methodology
 
@@ -972,9 +939,6 @@ knitr::kable(ukcp18, col.names = c("Scenario", "Year", "Temp Uplift (°C)",
 | High | 3.0–4.0 | 58% | Swiss Re sigma 2024 global average (~57%) |
 | Frontier | ≥ 4.0 | 72% | Above global average; reflects commercial market retreat in Zone 3 |
 
-</details>
-
-::: {data-aos="fade-up"}
 ## 9. Limitations
 
 ::: {.section-lede}
@@ -991,9 +955,6 @@ All material analytical constraints are disclosed below, consistent with PRA SS3
 | **Flood Re scope** | Flood Re covers residential properties only — commercial assets in this portfolio are not eligible | Explicitly noted in Section 7; commercial protection gap is likely understated if any assets have residential components |
 | **Coastal inundation scoring** | Coastal scores use regional proximity proxy, not EA coastal flood boundary polygons | EA coastal flood zone GeoJSON could replace the proxy; documented as a methodological enhancement in future versions |
 
-:::
-
-::: {data-aos="fade-up"}
 ## 10. Data Sources
 
 ::: {.section-lede}
