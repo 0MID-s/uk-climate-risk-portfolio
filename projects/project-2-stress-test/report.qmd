@@ -1,14 +1,16 @@
 ---
 title: "Climate Stress Testing a Synthetic UK Loan Book"
 subtitle: "NGFS Scenario Analysis and CBES-Aligned Capital Impact Assessment"
-author: "[Author Name]"
 date: today
 date-format: "D MMMM YYYY"
 
 format:
   html:
     embed-resources: true
-    toc: false
+    toc: true
+    toc-location: left
+    toc-depth: 3
+    toc-title: "Contents"
     smooth-scroll: true
     theme: cosmo
     css: styles.css
@@ -72,7 +74,48 @@ pct_ltv_breach     <- round(n_ltv_breach / n_loans * 100, 0)
 
 <div class="tcfd-badge">TCFD-Aligned Framework</div>
 
-:::{.panel-tabset}
+## Impact Summary
+
+<div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
+
+::: {.callout-note appearance="simple"}
+### CET1 Drawdown — Worst Case
+**`r round(cet1_hh_2050_draw, 1)`pp (Hot House 2050)**
+
+CET1 ratio falls from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`%. Within BoE CBES 2022 published range of 3–5pp — calibration validated.
+:::
+
+::: {.callout-note appearance="simple"}
+### Additional ECL — Worst Case
+**£`r round(ecl_hh_2050_gbpm, 0)`m (Hot House 2050)**
+
+Expected credit loss increase over baseline. Orderly Transition: £`r round(ecl_ord_2050_gbpm, 0)`m — illustrating the range across NGFS pathways.
+:::
+
+::: {.callout-note appearance="simple"}
+### LTV Covenant Stress
+**`r n_ltv_breach` loans breach 80% LTV**
+
+`r pct_ltv_breach`% of the portfolio under Hot House World 2050. Concentrated in Thames Estuary and Humber CRE and Infrastructure.
+:::
+
+</div>
+
+::: {.section-lede}
+This report stress tests a £`r round(portfolio_gbp/1e9, 1)`bn synthetic commercial loan book under three NGFS climate pathways (Orderly, Disorderly, Hot House World), replicating the Bank of England's 2022 Climate Biennial Exploratory Scenario (CBES) five-channel transmission methodology. Results are structured as a TCFD four-pillar disclosure — Governance, Strategy, Risk Management, and Metrics & Targets — and validated against BoE CBES 2022 published aggregate findings. The analysis provides an end-to-end demonstration of how physical and transition risk channels transmit through a UK commercial lending book to erode CET1 capital ratios.
+:::
+
+::: {.callout-important appearance="simple"}
+**Key Findings**
+
+- Under Hot House World 2050, CET1 deteriorates by `r round(cet1_hh_2050_draw, 1)`pp — generating £`r round(ecl_hh_2050_gbpm, 0)`m additional expected credit loss. Results validated against BoE CBES 2022 aggregate range (3–5pp drawdown)
+- `r pct_high_risk`% of the portfolio (`r n_high_risk` of `r n_loans` loans) is in Energy and Industrial sectors — the sectors with highest transition-risk PD uplift under Disorderly Transition
+- `r n_ltv_breach` loans breach LTV covenants under physical risk stress, identifying concrete underwriting improvements required under PRA SS3/19 §3.3
+:::
+
+::: {.callout-note appearance="simple"}
+**Skills demonstrated:** Climate scenario modelling (NGFS Phase IV, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, CP18/21, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting
+:::
 
 ## Executive Summary
 
@@ -238,23 +281,23 @@ fig_waterfall <- plot_ly() %>%
   layout(
     title = list(
       text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-      font = list(color = "#e0e0e0", size = 14)
+      font = list(color = "#555555", size = 14)
     ),
     yaxis = list(
       title     = "CET1 Ratio (%)",
       range     = c(7, 16),
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     xaxis = list(
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     ),
     showlegend    = FALSE,
     annotations   = list(list(
@@ -262,7 +305,7 @@ fig_waterfall <- plot_ly() %>%
       y         = 8.4,
       text      = "PRA effective minimum ~8%",
       showarrow = FALSE,
-      font      = list(color = "#e0e0e0", size = 10),
+      font      = list(color = "#555555", size = 10),
       xanchor   = "center"
     )),
     updatemenus = list(list(
@@ -278,7 +321,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(FALSE, FALSE, TRUE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#e0e0e0", size = 14)))
+                               font = list(color = "#555555", size = 14)))
           ),
           label  = "Hot House World"
         ),
@@ -287,7 +330,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(FALSE, TRUE, FALSE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#e0e0e0", size = 14)))
+                               font = list(color = "#555555", size = 14)))
           ),
           label  = "Disorderly Transition"
         ),
@@ -296,7 +339,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(TRUE, FALSE, FALSE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#e0e0e0", size = 14)))
+                               font = list(color = "#555555", size = 14)))
           ),
           label  = "Orderly Transition"
         )
@@ -359,40 +402,40 @@ fig_cet1 <- plot_ly() %>%
   layout(
     title  = list(
       text = "Meridian Bank plc \u2014 CET1 Ratio Trajectory Under NGFS Scenarios",
-      font = list(color = "#e0e0e0", size = 14)
+      font = list(color = "#555555", size = 14)
     ),
     xaxis  = list(
       title     = "Year",
       tickvals  = c(2024, 2030, 2040, 2050),
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     yaxis  = list(
       title     = "CET1 Ratio (%)",
       range     = c(7.5, 15.5),
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     shapes = list(list(
       type = "line",
       x0   = 2024, x1 = 2050,
       y0   = 8.0,  y1 = 8.0,
-      line = list(color = "#e0e0e0", width = 1.5, dash = "dash")
+      line = list(color = "#555555", width = 1.5, dash = "dash")
     )),
     annotations = list(list(
       x        = 2049,
       y        = 8.3,
       text     = "PRA effective minimum ~8%",
       showarrow = FALSE,
-      font     = list(color = "#e0e0e0", size = 10),
+      font     = list(color = "#555555", size = 10),
       xanchor  = "right"
     )),
     legend = list(orientation = "h", y = -0.15),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 
@@ -425,26 +468,26 @@ fig_ecl <- plot_ly(
     barmode = "stack",
     title   = list(
       text = "Incremental ECL by Loan Type and Scenario (2050 Horizon, \u00a3m)",
-      font = list(color = "#e0e0e0", size = 14)
+      font = list(color = "#555555", size = 14)
     ),
     xaxis   = list(
       title         = "NGFS Scenario",
       categoryorder = "array",
       categoryarray = c("Orderly", "Disorderly", "Hot House"),
-      color         = "#e0e0e0",
-      gridcolor     = "#2e3450"
+      color         = "#555555",
+      gridcolor     = "#E0E0E0"
     ),
     yaxis   = list(
       title     = "ECL Increase (\u00a3m)",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     legend  = list(title = list(text = "Loan Type")),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 
@@ -489,18 +532,18 @@ fig_heatmap <- plot_ly(
   text       = matrix(sprintf("+%.1fpp", z_matrix * 100), nrow = nrow(z_matrix)),
   hovertemplate = "%{y} | %{x}<br>PD Uplift: %{text}<extra></extra>",
   showscale  = TRUE,
-  colorbar   = list(title = "PD Uplift (pp)", tickfont = list(color = "#e0e0e0"), titlefont = list(color = "#e0e0e0"))
+  colorbar   = list(title = "PD Uplift (pp)", tickfont = list(color = "#555555"), titlefont = list(color = "#555555"))
 ) %>%
   layout(
     title  = list(text = "Sector PD Uplift vs Baseline \u2014 NGFS Scenarios at 2050 (pp)",
-                  font = list(color = "#e0e0e0", size = 14)),
-    xaxis  = list(title = "NGFS Scenario", color = "#e0e0e0", gridcolor = "#2e3450"),
-    yaxis  = list(title = "Sector", color = "#e0e0e0", gridcolor = "#2e3450"),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
+                  font = list(color = "#555555", size = 14)),
+    xaxis  = list(title = "NGFS Scenario", color = "#555555", gridcolor = "#E0E0E0"),
+    yaxis  = list(title = "Sector", color = "#555555", gridcolor = "#E0E0E0"),
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 
@@ -632,23 +675,23 @@ fig_tornado <- plot_ly() %>%
   layout(
     barmode = "overlay",
     title   = list(text = "Sensitivity of CET1 Drawdown to Key Assumptions (Hot House 2050, pp)",
-                   font = list(color = "#e0e0e0", size = 14)),
+                   font = list(color = "#555555", size = 14)),
     xaxis   = list(
       title     = "CET1 Drawdown (percentage points)",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     yaxis   = list(
       title     = "",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     legend  = list(orientation = "h", y = -0.15),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 
@@ -846,65 +889,6 @@ Synthetic results were validated against BoE CBES 2022 published aggregates:
 - Orderly Transition 2050 CET1 drawdown: `r round(cet1_ord_2050_draw, 1)`pp (BoE target range: 1–2.5pp) — **PASS**
 - No Inf/NaN values in LTV calculations — **PASS**
 
-:::
-
 ::: {.report-footer}
 UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto, and open institutional data sources | <span class="tcfd-badge">TCFD-Aligned Framework</span>
 :::
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.panel-tabset').forEach(function (tabset) {
-    var navTabs = tabset.querySelector('.nav-tabs');
-    if (!navTabs) return;
-
-    var wrapper = document.createElement('div');
-    wrapper.className = 'tab-nav-wrapper';
-    navTabs.parentNode.insertBefore(wrapper, navTabs);
-    wrapper.appendChild(navTabs);
-
-    var leftBtn = document.createElement('button');
-    leftBtn.className = 'tab-nav-btn tab-nav-left tab-nav-hidden';
-    leftBtn.setAttribute('aria-label', 'Scroll tabs left');
-    leftBtn.innerHTML = '&#8249;';
-
-    var rightBtn = document.createElement('button');
-    rightBtn.className = 'tab-nav-btn tab-nav-right tab-nav-hidden';
-    rightBtn.setAttribute('aria-label', 'Scroll tabs right');
-    rightBtn.innerHTML = '&#8250;';
-
-    wrapper.appendChild(leftBtn);
-    wrapper.appendChild(rightBtn);
-
-    var SCROLL_AMT = 180;
-
-    leftBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    rightBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    navTabs.querySelectorAll('.nav-link').forEach(function (link) {
-      link.addEventListener('click', function () {
-        setTimeout(function () {
-          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-        }, 60);
-      });
-    });
-
-    function sync() {
-      var overflows = navTabs.scrollWidth > navTabs.clientWidth + 2;
-      var atStart   = navTabs.scrollLeft <= 2;
-      var atEnd     = navTabs.scrollLeft >= navTabs.scrollWidth - navTabs.clientWidth - 2;
-      leftBtn.classList.toggle('tab-nav-hidden',  !overflows || atStart);
-      rightBtn.classList.toggle('tab-nav-hidden', !overflows || atEnd);
-    }
-
-    navTabs.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    sync();
-  });
-});
-</script>
