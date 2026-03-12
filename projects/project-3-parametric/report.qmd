@@ -1,14 +1,16 @@
 ---
 title: "Parametric Solutions for Uninsurable UK Assets"
 subtitle: "Index Design, Trigger Calibration, and Basis Risk Quantification for UK Commercial Flood Exposure"
-author: "Climate Risk Analytics"
 date: today
 date-format: "D MMMM YYYY"
 
 format:
   html:
     embed-resources: true
-    toc: false
+    toc: true
+    toc-location: left
+    toc-depth: 3
+    toc-title: "Contents"
     smooth-scroll: true
     theme: cosmo
     css: styles.css
@@ -63,7 +65,48 @@ fit_gev           <- parametric_results$fit_gev
 <div class="report-meta">Project 3 of 3 &nbsp;|&nbsp; UK Climate Risk Analytics Portfolio</div>
 </div>
 
-:::{ .panel-tabset}
+## Impact Summary
+
+<div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
+
+::: {.callout-note appearance="simple"}
+### Trigger Threshold Calibrated
+**`r round(trigger_10yr, 0)` m&#179;/s**
+
+10-year return level, GEV fit to `r record_length` years of NRFA AMAX data. Historical breach frequency: `r nrow(trigger_breaches)` events in record — consistent with 10% AEP model expectation.
+:::
+
+::: {.callout-note appearance="simple"}
+### Basis Risk Quantified
+**`r round(basis_risk_table$Type_II_pct[1], 1)`% Type II error**
+
+Proportion of loss-years receiving no payout under Structure A — 10,000-run Monte Carlo. Residual unprotected exposure: £`r format(round(worked_example$gap_A_gbp/1e6, 1), nsmall=1)`m per missed event.
+:::
+
+::: {.callout-note appearance="simple"}
+### Climate Premium Uplift
+**+`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`% by 2050**
+
+Pure premium increase under UKCP18 RCP8.5 2050 vs current climate. Annual pure premium rises from £`r format(round(worked_example$pp_A/1e3, 0), big.mark=",")`k to approximately £`r format(round(sensitivity_table$pure_premium_gbp[3]/1e3, 0), big.mark=",")`k.
+:::
+
+</div>
+
+::: {.section-lede}
+This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using `r record_length` years of NRFA AMAX data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.
+:::
+
+::: {.callout-important appearance="simple"}
+**Key Findings**
+
+- Fitted GEV distribution to `r record_length` years of NRFA AMAX data; set trigger at `r round(trigger_10yr, 0)` m³/s (1-in-10 year return level, 95% CI: `r round(trigger_ci[1],0)`–`r round(trigger_ci[3],0)` m³/s)
+- Quantified basis risk via Monte Carlo: `r round(basis_risk_table$Type_II_pct[1],1)`% Type II error (loss-years unpaid) under Structure A; Structure B recommended — reduces premium by ~`r round((1-worked_example$pp_B/worked_example$pp_A)*100,0)`% with comparable miss-rate
+- Under RCP8.5 2050, trigger exceedance frequency rises ~`r round((sensitivity_table$exceedance_prob[3]/sensitivity_table$exceedance_prob[1]-1)*100,0)`%, increasing pure premium by ~`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100,0)`% — requiring a climate-indexed review clause in multi-year contracts
+:::
+
+::: {.callout-note appearance="simple"}
+**Skills demonstrated:** Extreme value theory (GEV, evd::fgev, Fisher-Tippett) · Monte Carlo simulation · Basis risk quantification (Type I/II error) · Parametric insurance design · UKCP18 climate sensitivity analysis · R (evd, extRemes, Plotly, DT) · TCFD physical risk disclosure
+:::
 
 ## Executive Summary
 
@@ -255,24 +298,24 @@ p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
     x = "Water Year",
     y = "Annual Maximum Flow (m\u00b3/s)"
   ) +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 
 ggplotly(p_amax, tooltip = c("x", "y")) %>%
   layout(
-    paper_bgcolor = "#1e2130",
-    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#ffffff",
+    plot_bgcolor  = "#F8F9FA",
     font = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     ),
     margin = list(t = 20),
     xaxis = list(
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     yaxis = list(
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     )
   )
 ```
@@ -310,11 +353,11 @@ par(
   mfrow    = c(2, 2),
   mar      = c(4, 4, 3, 1),
   family   = "sans",
-  bg       = "#1e2130",
-  fg       = "#e0e0e0",
-  col.axis = "#e0e0e0",
-  col.lab  = "#e0e0e0",
-  col.main = "#2E86AB"
+  bg       = "white",
+  fg       = "black",
+  col.axis = "#555555",
+  col.lab  = "#555555",
+  col.main = "#1B4F72"
 )
 plot(fit_gev)
 # Reset to prevent dark settings bleeding into subsequent chunks:
@@ -503,17 +546,17 @@ p_scatter <- plot_ly(
   marker = list(size = 4, opacity = 0.5)
 ) %>%
   layout(
-    paper_bgcolor = "#1e2130",
-    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#ffffff",
+    plot_bgcolor  = "#F8F9FA",
     xaxis  = list(
       title     = "Simulated Loss (\u00a3m)",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     yaxis  = list(
       title     = "Index Payout \u2014 Structure A (\u00a3m)",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     title  = list(
       text = "Figure 3: 2,000 Simulated Flood Years \u2014 Payout vs Loss Outcome",
@@ -522,7 +565,7 @@ p_scatter <- plot_ly(
     legend = list(orientation = "h", y = -0.2),
     font   = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 
@@ -562,30 +605,30 @@ p_sens <- plot_ly(sens_plot,
                                  array      = ~(upper_m - pp_m),
                                  arrayminus = ~(pp_m - lower_m),
                                  color = "#94a3b8"),
-                  marker = list(color = c("#1e3a5f", "#f59e0b", "#dc2626"),
+                  marker = list(color = c("#1B4F72", "#f59e0b", "#dc2626"),
                                 line  = list(color = "#ffffff", width = 1)),
                   text  = ~label, textposition = "outside") %>%
   layout(
-    paper_bgcolor = "#1e2130",
-    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#ffffff",
+    plot_bgcolor  = "#F8F9FA",
     title  = list(text = "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A \u2014 Binary Trigger)",
                   font = list(size = 14)),
     xaxis  = list(
       title     = "Climate Scenario",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     yaxis  = list(
       title     = "Pure Premium (\u00a3m per year)",
       rangemode = "tozero",
-      color     = "#e0e0e0",
-      gridcolor = "#2e3450"
+      color     = "#555555",
+      gridcolor = "#E0E0E0"
     ),
     bargap = 0.4,
     showlegend = FALSE,
     font   = list(
       family = "IBM Plex Sans, sans-serif",
-      color  = "#e0e0e0"
+      color  = "#555555"
     )
   )
 p_sens
@@ -763,66 +806,6 @@ All analytical limitations are disclosed below for methodological transparency.
 | Descartes Underwriting | UK parametric commercial flood product (market context) | 2024 | https://descartesunderwriting.com/insights/uk-parametric-flood-insurance |
 | PwC | Basis risk in parametric insurance: challenges and mitigation strategies | 2024 | https://www.pwc.ch/en/publications/2024/Basis_risk_in_parametric_insurance_challenges_and_mitigation_strategies.pdf |
 
-:::
-
 <div class="report-footer">
 <p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: NRFA Peak Flow Dataset v13 (CEH, 2024); UKCP18 (Met Office, 2018)</p>
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.panel-tabset').forEach(function (tabset) {
-    var navTabs = tabset.querySelector('.nav-tabs');
-    if (!navTabs) return;
-
-    var wrapper = document.createElement('div');
-    wrapper.className = 'tab-nav-wrapper';
-    navTabs.parentNode.insertBefore(wrapper, navTabs);
-    wrapper.appendChild(navTabs);
-
-    var leftBtn = document.createElement('button');
-    leftBtn.className = 'tab-nav-btn tab-nav-left tab-nav-hidden';
-    leftBtn.setAttribute('aria-label', 'Scroll tabs left');
-    leftBtn.innerHTML = '&#8249;';
-
-    var rightBtn = document.createElement('button');
-    rightBtn.className = 'tab-nav-btn tab-nav-right tab-nav-hidden';
-    rightBtn.setAttribute('aria-label', 'Scroll tabs right');
-    rightBtn.innerHTML = '&#8250;';
-
-    wrapper.appendChild(leftBtn);
-    wrapper.appendChild(rightBtn);
-
-    var SCROLL_AMT = 180;
-
-    leftBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    rightBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    navTabs.querySelectorAll('.nav-link').forEach(function (link) {
-      link.addEventListener('click', function () {
-        setTimeout(function () {
-          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-        }, 60);
-      });
-    });
-
-    function sync() {
-      var overflows = navTabs.scrollWidth > navTabs.clientWidth + 2;
-      var atStart   = navTabs.scrollLeft <= 2;
-      var atEnd     = navTabs.scrollLeft >= navTabs.scrollWidth - navTabs.clientWidth - 2;
-      leftBtn.classList.toggle('tab-nav-hidden',  !overflows || atStart);
-      rightBtn.classList.toggle('tab-nav-hidden', !overflows || atEnd);
-    }
-
-    navTabs.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    sync();
-  });
-});
-</script>
-
