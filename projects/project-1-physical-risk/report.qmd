@@ -907,7 +907,9 @@ fig_gap <- plot_ly() %>%
     )),
     plot_bgcolor  = "#F8F9FA",
     paper_bgcolor = "#ffffff",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555"),
+    autosize = TRUE,
+    height = 400
   )
 
 fig_gap
