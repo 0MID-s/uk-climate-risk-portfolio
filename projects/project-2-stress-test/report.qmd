@@ -198,7 +198,7 @@ fig_waterfall <- plot_ly() %>%
     increasing   = list(marker = list(color = "#2E86AB")),
     decreasing   = list(marker = list(color = "#C0392B")),
     totals       = list(marker = list(color = "#1B4F72")),
-    connector    = list(line = list(color = "#555555", width = 1, dash = "dot")),
+    connector    = list(line = list(color = "#6e7a9e", width = 1, dash = "dot")),
     name        = "Orderly",
     visible     = FALSE
   ) %>%
@@ -214,7 +214,7 @@ fig_waterfall <- plot_ly() %>%
     increasing   = list(marker = list(color = "#E8A838")),
     decreasing   = list(marker = list(color = "#C0392B")),
     totals       = list(marker = list(color = "#1B4F72")),
-    connector    = list(line = list(color = "#555555", width = 1, dash = "dot")),
+    connector    = list(line = list(color = "#6e7a9e", width = 1, dash = "dot")),
     name        = "Disorderly",
     visible     = FALSE
   ) %>%
@@ -230,7 +230,7 @@ fig_waterfall <- plot_ly() %>%
     increasing   = list(marker = list(color = "#C0392B")),
     decreasing   = list(marker = list(color = "#C0392B")),
     totals       = list(marker = list(color = "#1B4F72")),
-    connector    = list(line = list(color = "#555555", width = 1, dash = "dot")),
+    connector    = list(line = list(color = "#6e7a9e", width = 1, dash = "dot")),
     name        = "Hot House",
     visible     = TRUE
   ) %>%
@@ -238,21 +238,31 @@ fig_waterfall <- plot_ly() %>%
   layout(
     title = list(
       text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-      font = list(color = "#1B4F72", size = 14)
+      font = list(color = "#e0e0e0", size = 14)
     ),
     yaxis = list(
-      title = "CET1 Ratio (%)",
-      range = c(7, 16)
+      title     = "CET1 Ratio (%)",
+      range     = c(7, 16),
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
     ),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA",
+    xaxis = list(
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    ),
     showlegend    = FALSE,
     annotations   = list(list(
       x         = 5,
       y         = 8.4,
       text      = "PRA effective minimum ~8%",
       showarrow = FALSE,
-      font      = list(color = "#7B241C", size = 10),
+      font      = list(color = "#e0e0e0", size = 10),
       xanchor   = "center"
     )),
     updatemenus = list(list(
@@ -268,7 +278,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(FALSE, FALSE, TRUE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#1B4F72", size = 14)))
+                               font = list(color = "#e0e0e0", size = 14)))
           ),
           label  = "Hot House World"
         ),
@@ -277,7 +287,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(FALSE, TRUE, FALSE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#1B4F72", size = 14)))
+                               font = list(color = "#e0e0e0", size = 14)))
           ),
           label  = "Disorderly Transition"
         ),
@@ -286,7 +296,7 @@ fig_waterfall <- plot_ly() %>%
           args   = list(
             list(visible = c(TRUE, FALSE, FALSE)),
             list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#1B4F72", size = 14)))
+                               font = list(color = "#e0e0e0", size = 14)))
           ),
           label  = "Orderly Transition"
         )
@@ -349,27 +359,41 @@ fig_cet1 <- plot_ly() %>%
   layout(
     title  = list(
       text = "Meridian Bank plc \u2014 CET1 Ratio Trajectory Under NGFS Scenarios",
-      font = list(color = "#1B4F72", size = 14)
+      font = list(color = "#e0e0e0", size = 14)
     ),
-    xaxis  = list(title = "Year", tickvals = c(2024, 2030, 2040, 2050)),
-    yaxis  = list(title = "CET1 Ratio (%)", range = c(7.5, 15.5)),
+    xaxis  = list(
+      title     = "Year",
+      tickvals  = c(2024, 2030, 2040, 2050),
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    yaxis  = list(
+      title     = "CET1 Ratio (%)",
+      range     = c(7.5, 15.5),
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
     shapes = list(list(
       type = "line",
       x0   = 2024, x1 = 2050,
       y0   = 8.0,  y1 = 8.0,
-      line = list(color = "#7B241C", width = 1.5, dash = "dash")
+      line = list(color = "#e0e0e0", width = 1.5, dash = "dash")
     )),
     annotations = list(list(
       x        = 2049,
       y        = 8.3,
       text     = "PRA effective minimum ~8%",
       showarrow = FALSE,
-      font     = list(color = "#7B241C", size = 10),
+      font     = list(color = "#e0e0e0", size = 10),
       xanchor  = "right"
     )),
     legend = list(orientation = "h", y = -0.15),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA"
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 
 fig_cet1
@@ -401,17 +425,27 @@ fig_ecl <- plot_ly(
     barmode = "stack",
     title   = list(
       text = "Incremental ECL by Loan Type and Scenario (2050 Horizon, \u00a3m)",
-      font = list(color = "#1B4F72", size = 14)
+      font = list(color = "#e0e0e0", size = 14)
     ),
     xaxis   = list(
       title         = "NGFS Scenario",
       categoryorder = "array",
-      categoryarray = c("Orderly", "Disorderly", "Hot House")
+      categoryarray = c("Orderly", "Disorderly", "Hot House"),
+      color         = "#e0e0e0",
+      gridcolor     = "#2e3450"
     ),
-    yaxis   = list(title = "ECL Increase (\u00a3m)"),
+    yaxis   = list(
+      title     = "ECL Increase (\u00a3m)",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
     legend  = list(title = list(text = "Loan Type")),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA"
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 
 fig_ecl
@@ -455,15 +489,19 @@ fig_heatmap <- plot_ly(
   text       = matrix(sprintf("+%.1fpp", z_matrix * 100), nrow = nrow(z_matrix)),
   hovertemplate = "%{y} | %{x}<br>PD Uplift: %{text}<extra></extra>",
   showscale  = TRUE,
-  colorbar   = list(title = "PD Uplift (pp)")
+  colorbar   = list(title = "PD Uplift (pp)", tickfont = list(color = "#e0e0e0"), titlefont = list(color = "#e0e0e0"))
 ) %>%
   layout(
     title  = list(text = "Sector PD Uplift vs Baseline \u2014 NGFS Scenarios at 2050 (pp)",
-                  font = list(color = "#1B4F72", size = 14)),
-    xaxis  = list(title = "NGFS Scenario"),
-    yaxis  = list(title = "Sector"),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA"
+                  font = list(color = "#e0e0e0", size = 14)),
+    xaxis  = list(title = "NGFS Scenario", color = "#e0e0e0", gridcolor = "#2e3450"),
+    yaxis  = list(title = "Sector", color = "#e0e0e0", gridcolor = "#2e3450"),
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 
 fig_heatmap
@@ -502,9 +540,22 @@ DT::datatable(
   colnames = c("Loan ID", "Borrower", "Type", "Sector", "Region",
                "Exposure (\u00a3m)", "Current LTV", "Stressed PD (HH2050)",
                "ECL Increase (\u00a3m)", "LTV Breach"),
-  options  = list(pageLength = 15, scrollX = TRUE, dom = "frtip"),
+  options  = list(
+    pageLength   = 15,
+    scrollX      = TRUE,
+    dom          = "frtip",
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  ),
   rownames = FALSE,
-  class    = "display compact"
+  class    = "compact hover"
 ) %>%
   DT::formatStyle("ltv_breach_hh",
                   color      = DT::styleEqual("YES", "#C0392B"),
@@ -581,12 +632,24 @@ fig_tornado <- plot_ly() %>%
   layout(
     barmode = "overlay",
     title   = list(text = "Sensitivity of CET1 Drawdown to Key Assumptions (Hot House 2050, pp)",
-                   font = list(color = "#1B4F72", size = 14)),
-    xaxis   = list(title = "CET1 Drawdown (percentage points)"),
-    yaxis   = list(title = ""),
+                   font = list(color = "#e0e0e0", size = 14)),
+    xaxis   = list(
+      title     = "CET1 Drawdown (percentage points)",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    yaxis   = list(
+      title     = "",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
     legend  = list(orientation = "h", y = -0.15),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#F8F9FA"
+    plot_bgcolor  = "#1e2130",
+    paper_bgcolor = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 
 fig_tornado
