@@ -1,14 +1,16 @@
 ---
 title: "Physical Risk & the Insurability Frontier"
 subtitle: "Climate Exposure Assessment of a Synthetic UK Institutional Portfolio"
-author: "[Author Name]"
 date: today
 date-format: "D MMMM YYYY"
 
 format:
   html:
     embed-resources: true
-    toc: false
+    toc: true
+    toc-location: left
+    toc-depth: 3
+    toc-title: "Contents"
     smooth-scroll: true
     theme: cosmo
     css: styles.css
@@ -57,7 +59,75 @@ top_exposed_names   <- portfolio_scored %>%
 
 <div class="tcfd-badge">TCFD-Aligned Framework</div>
 
-:::{.panel-tabset}
+```{r summary-stats-p1}
+#| include: false
+# Pre-compute protection gap totals for Impact Summary section
+# damage_ratio_map and uninsured_rate_map match the values used in Section 7 gap-headline chunk
+damage_ratio_map <- c(
+  "Infrastructure" = 0.25, "Commercial RE" = 0.35,
+  "Energy" = 0.20, "Industrial" = 0.28, "Financial" = 0.18
+)
+uninsured_rate_map <- c(
+  "Low" = 0.30, "Medium" = 0.45, "High" = 0.58, "Frontier" = 0.72
+)
+protection_gap_summary <- portfolio_scored %>%
+  mutate(
+    damage_ratio          = unname(damage_ratio_map[sector]),
+    uninsured_pct         = unname(uninsured_rate_map[risk_category]),
+    economic_exposure_gbp = asset_value_gbp * damage_ratio,
+    uninsured_gbp         = economic_exposure_gbp * uninsured_pct
+  )
+total_uninsured      <- sum(protection_gap_summary$uninsured_gbp)
+pct_uninsured_total  <- round(total_uninsured / sum(protection_gap_summary$economic_exposure_gbp) * 100, 1)
+n_frontier_2050_rcp85 <- sum(
+  portfolio_scenarios$year == 2050 &
+  portfolio_scenarios$scenario == "RCP8.5" &
+  portfolio_scenarios$insurability_projected == "Frontier"
+)
+```
+
+## Impact Summary
+
+<div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
+
+::: {.callout-note appearance="simple"}
+### Assets at Insurability Frontier
+**`r n_frontier` assets — £`r round(gbp_frontier/1e6, 0)`m AUM**
+
+EA Flood Zone 3, excluded from Flood Re. At risk of insurance withdrawal by 2030 under RCP8.5.
+:::
+
+::: {.callout-note appearance="simple"}
+### Protection Gap Quantified
+**£`r round(total_uninsured/1e6, 1)`m uninsured exposure**
+
+`r pct_uninsured_total`% of total at-risk economic exposure — above Swiss Re sigma 2024 global average of 57%.
+:::
+
+::: {.callout-note appearance="simple"}
+### Forward Risk Acceleration
+**`r n_frontier_2050_rcp85` frontier assets by 2050**
+
+Under UKCP18 RCP8.5 — up from `r n_frontier` currently. Protection gap grows materially as physical risk escalates.
+:::
+
+</div>
+
+::: {.section-lede}
+This report quantifies climate-driven physical risk across a £5bn synthetic UK institutional portfolio, identifying where the commercial insurance market is structurally retreating and how that protection gap compounds under UKCP18 warming scenarios. Using Environment Agency Flood Zone data, UKCP18 RCP4.5 and RCP8.5 projections, and Swiss Re sigma 2024 penetration benchmarks, the analysis produces asset-level risk scores, an interactive spatial exposure map, and a protection gap projection to 2050 — structured as a TCFD-aligned consulting deliverable.
+:::
+
+::: {.callout-important appearance="simple"}
+**Key Findings**
+
+- £`r round(gbp_frontier/1e6, 0)`m of AUM is at the insurability frontier — assets in EA Flood Zone 3 where Flood Re explicitly does not apply and commercial market pricing is economically prohibitive
+- The portfolio's expected annual loss (EAL) is £`r round(gbp_expected_loss/1e6, 1)`m — a quantitative TCFD Metrics & Targets indicator; `r pct_high_risk`% of assets (`r n_high_risk` of `r n_assets_total`) rated High Risk or Frontier
+- Under RCP8.5 at 2050, `r n_frontier_2050_rcp85` assets cross the insurability threshold — more than double the current count — requiring proactive portfolio reweighting now
+:::
+
+::: {.callout-note appearance="simple"}
+**Skills demonstrated:** GIS/spatial analysis (sf, leaflet, EA WFS API) · Physical risk scoring (TCFD-aligned, NaFRA2 methodology) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
+:::
 
 ## Executive Summary
 
@@ -130,7 +200,7 @@ ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value
        subtitle = "By asset value — \u00a35bn AUM total",
        x = NULL, y = "Asset Value (\u00a3bn)",
        caption = "Source: Synthetic portfolio (plan 01-01)") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ```{r exposure-region}
@@ -154,7 +224,7 @@ ggplot(region_summary, aes(x = reorder(region, total_value_gbp), y = total_value
        subtitle = "Asset count labels show number of assets per region",
        x = NULL, y = "Asset Value (\u00a3bn)",
        caption = "Source: Synthetic portfolio (plan 01-01)") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ### 1.1 Historical Event Context
@@ -277,7 +347,7 @@ ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
        subtitle = "Mean composite score | bars = min-max range | labels = frontier asset count",
        x = NULL, y = "Composite Hazard Score (0-5)",
        caption = "Source: EA Flood Zones + UKCP18 regional proxies + author scoring") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ## 3. Spatial Exposure Analysis
@@ -412,7 +482,7 @@ ggplot(portfolio_scored, aes(x = composite_score, fill = risk_category)) +
                          " of 50 assets rated High or Frontier"),
        x = "Composite Hazard Score (0-5)", y = "Number of Assets",
        caption = "Source: EA Flood Zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ```{r top10-risk}
@@ -435,7 +505,7 @@ ggplot(top10, aes(x = reorder(asset_name, composite_score), y = composite_score,
   labs(title = "Top 10 Assets by Composite Hazard Score",
        x = NULL, y = "Composite Score (0-5)",
        caption = "Hazard score excludes forward scenario uplift — see Section 5 for scenario projections") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ## 5. Insurability Frontier
@@ -538,9 +608,9 @@ fig <- plot_ly() %>%
   layout(
     title = list(text = "Insurability Frontier Migration by Scenario", x = 0),
     xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
-                 color = "#e0e0e0", gridcolor = "#2e3450"),
+                 color = "#555555", gridcolor = "#E0E0E0"),
     yaxis = list(title = "Number of Assets at Frontier", range = c(0, 50),
-                 color = "#e0e0e0", gridcolor = "#2e3450"),
+                 color = "#555555", gridcolor = "#E0E0E0"),
     legend = list(orientation = "h", x = 0, y = -0.2),
     updatemenus = list(list(
       type = "buttons",
@@ -558,9 +628,9 @@ fig <- plot_ly() %>%
              label = "RCP8.5 Only")
       )
     )),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#e0e0e0")
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
   )
 
 fig
@@ -600,7 +670,7 @@ ggplot(top10_loss, aes(x = reorder(asset_name, expected_loss_m), y = expected_lo
        subtitle = "Expected loss = asset value \u00d7 damage ratio \u00d7 AEP (1-in-100yr event probability)",
        x = NULL, y = "Expected Annual Loss (\u00a3M)",
        caption = "Source: EA flood zone AEP definitions; sector damage ratios from UK Multi-Coloured Manual") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ```{r sector-concentration}
@@ -630,7 +700,7 @@ ggplot(sector_conc, aes(x = reorder(sector, total_expected_loss_m),
        subtitle = "Labels show frontier and high-risk asset counts per sector",
        x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
        caption = "Sector damage ratios vary by flood zone — Infrastructure and Commercial RE carry highest absolute exposure") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ```{r regional-concentration}
@@ -655,7 +725,7 @@ ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
        subtitle = "Labels show frontier asset count per region",
        x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
        caption = "Source: Composite of EA flood zones, UKCP18 regional proxies, and sector damage ratios") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ## 7. Protection Gap Analysis
@@ -756,7 +826,7 @@ ggplot(sector_gap_long, aes(x = reorder(sector, exposure_m), y = exposure_m, fil
        subtitle = "Stacked: insured (blue) + uninsured/gap (red) = total at-risk economic exposure",
        x = NULL, y = "Economic Exposure at Risk (\u00a3M)",
        caption = "At-risk exposure = asset value \u00d7 sector damage ratio at 1-in-100yr event") +
-  theme_climate_risk_dark()
+  theme_climate_risk()
 ```
 
 ### 7.1 Forward Projection of the Protection Gap
@@ -816,9 +886,9 @@ fig_gap <- plot_ly() %>%
   layout(
     title = list(text = "Protection Gap Forward Projection (\u00a3M)", x = 0),
     xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
-                 color = "#e0e0e0", gridcolor = "#2e3450"),
+                 color = "#555555", gridcolor = "#E0E0E0"),
     yaxis = list(title = "Uninsured Economic Exposure (\u00a3M)",
-                 color = "#e0e0e0", gridcolor = "#2e3450"),
+                 color = "#555555", gridcolor = "#E0E0E0"),
     legend = list(orientation = "h", x = 0, y = -0.2),
     updatemenus = list(list(
       type = "buttons", direction = "right",
@@ -835,9 +905,9 @@ fig_gap <- plot_ly() %>%
              label = "RCP8.5 Only")
       )
     )),
-    plot_bgcolor  = "#1e2130",
-    paper_bgcolor = "#1e2130",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#e0e0e0")
+    plot_bgcolor  = "#F8F9FA",
+    paper_bgcolor = "#ffffff",
+    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
   )
 
 fig_gap
@@ -996,68 +1066,6 @@ All data is sourced exclusively from official UK and international institutions.
 | Environment Agency | National Flood Risk Assessment 2 (NaFRA2) | 2023 | gov.uk/government/publications | Published report + GIS outputs (open access) |
 | Penning-Rowsell et al. | The Benefits of Flood and Coastal Risk Management (UK Multi-Coloured Manual) | 2023 | mdxpressupdates.co.uk | Published manual (institutional access) |
 
-:::
-
 ::: {.report-footer}
 UK Climate Risk Consulting Portfolio Suite | Physical Risk & the Insurability Frontier | Prepared using R, Quarto, and official UK open data | <span class="tcfd-badge">TCFD-Aligned Framework</span>
 :::
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.panel-tabset').forEach(function (tabset) {
-    var navTabs = tabset.querySelector('.nav-tabs');
-    if (!navTabs) return;
-
-    // Wrap nav-tabs in a positioning container
-    var wrapper = document.createElement('div');
-    wrapper.className = 'tab-nav-wrapper';
-    navTabs.parentNode.insertBefore(wrapper, navTabs);
-    wrapper.appendChild(navTabs);
-
-    // Build arrow buttons
-    var leftBtn = document.createElement('button');
-    leftBtn.className = 'tab-nav-btn tab-nav-left tab-nav-hidden';
-    leftBtn.setAttribute('aria-label', 'Scroll tabs left');
-    leftBtn.innerHTML = '&#8249;';
-
-    var rightBtn = document.createElement('button');
-    rightBtn.className = 'tab-nav-btn tab-nav-right tab-nav-hidden';
-    rightBtn.setAttribute('aria-label', 'Scroll tabs right');
-    rightBtn.innerHTML = '&#8250;';
-
-    wrapper.appendChild(leftBtn);
-    wrapper.appendChild(rightBtn);
-
-    var SCROLL_AMT = 180;
-
-    leftBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    rightBtn.addEventListener('click', function () {
-      navTabs.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
-    });
-
-    // Scroll active tab into view when tab is clicked
-    navTabs.querySelectorAll('.nav-link').forEach(function (link) {
-      link.addEventListener('click', function () {
-        setTimeout(function () {
-          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-        }, 60);
-      });
-    });
-
-    function sync() {
-      var overflows = navTabs.scrollWidth > navTabs.clientWidth + 2;
-      var atStart   = navTabs.scrollLeft <= 2;
-      var atEnd     = navTabs.scrollLeft >= navTabs.scrollWidth - navTabs.clientWidth - 2;
-      leftBtn.classList.toggle('tab-nav-hidden',  !overflows || atStart);
-      rightBtn.classList.toggle('tab-nav-hidden', !overflows || atEnd);
-    }
-
-    navTabs.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    sync();
-  });
-});
-</script>
