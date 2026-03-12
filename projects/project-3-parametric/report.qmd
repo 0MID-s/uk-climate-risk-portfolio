@@ -35,7 +35,7 @@ library(showtext)
 library(tidyr)
 
 # Load shared theme (registers IBM Plex Sans + dark theme function)
-source("../../utils/theme_climate_risk.R")
+source("../utils/theme_climate_risk.R")
 
 # Load font (matches project-1 and project-2 pattern)
 font_add_google("IBM Plex Sans", "ibm")
