@@ -34,6 +34,9 @@ library(purrr)
 library(showtext)
 library(tidyr)
 
+# Load shared theme (registers IBM Plex Sans + dark theme function)
+source("../../utils/theme_climate_risk.R")
+
 # Load font (matches project-1 and project-2 pattern)
 font_add_google("IBM Plex Sans", "ibm")
 showtext_auto()
@@ -193,15 +196,30 @@ amax_summary <- amax_data %>%
     `Years of Record`  = n(),
     `First Year`       = min(WaterYear),
     `Last Year`        = max(WaterYear),
-    `Min Flow (m\u00b3/s)`  = round(min(Flow), 1),
-    `Mean Flow (m\u00b3/s)` = round(mean(Flow), 1),
-    `Max Flow (m\u00b3/s)`  = round(max(Flow), 1),
-    `90th Percentile (m\u00b3/s)` = round(quantile(Flow, 0.90), 1)
-  )
+    `Min Flow (m3/s)`  = round(min(Flow), 1),
+    `Mean Flow (m3/s)` = round(mean(Flow), 1),
+    `Max Flow (m3/s)`  = round(max(Flow), 1),
+    `90th Percentile (m3/s)` = round(quantile(Flow, 0.90), 1)
+  ) %>%
+  setNames(c("Years of Record", "First Year", "Last Year",
+             "Min Flow (m\u00b3/s)", "Mean Flow (m\u00b3/s)",
+             "Max Flow (m\u00b3/s)", "90th Percentile (m\u00b3/s)"))
 
 datatable(
   amax_summary,
-  options  = list(dom = "t", scrollX = TRUE),
+  options  = list(
+    dom     = "t",
+    scrollX = TRUE,
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  ),
   rownames = FALSE,
   caption  = "Table 1: NRFA Station 39001 \u2014 Thames at Kingston AMAX Summary Statistics"
 )
@@ -211,7 +229,7 @@ datatable(
 #| fig-cap: "Figure 1: Annual Maximum Flow series, Thames at Kingston (NRFA 39001). Red dashed line = 10-year return level trigger threshold."
 
 p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
-  geom_col(fill = "#1a3a5c", alpha = 0.75, width = 0.8) +
+  geom_col(fill = climate_colours$accent, alpha = 0.75, width = 0.8) +
   geom_hline(
     yintercept = trigger_10yr,
     linetype   = "dashed",
@@ -237,18 +255,25 @@ p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
     x = "Water Year",
     y = "Annual Maximum Flow (m\u00b3/s)"
   ) +
-  theme_minimal(base_family = "ibm") +
-  theme(
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank(),
-    axis.text  = element_text(size = 10),
-    axis.title = element_text(size = 11)
-  )
+  theme_climate_risk_dark()
 
 ggplotly(p_amax, tooltip = c("x", "y")) %>%
   layout(
-    font = list(family = "IBM Plex Sans, sans-serif"),
-    margin = list(t = 20)
+    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#1e2130",
+    font = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    ),
+    margin = list(t = 20),
+    xaxis = list(
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    yaxis = list(
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    )
   )
 ```
 
@@ -281,8 +306,19 @@ The shape parameter &xi; = `r round(fitted(fit_gev)["shape"], 4)` is `r ifelse(f
 #| fig-height: 6
 #| fig-cap: "Figure 2: GEV diagnostic plots — PP (probability-probability), QQ (quantile-quantile), return level, and density. Close alignment of empirical and theoretical quantiles indicates acceptable GEV fit."
 
-par(mfrow = c(2, 2), mar = c(4, 4, 3, 1), family = "sans")
+par(
+  mfrow    = c(2, 2),
+  mar      = c(4, 4, 3, 1),
+  family   = "sans",
+  bg       = "#1e2130",
+  fg       = "#e0e0e0",
+  col.axis = "#e0e0e0",
+  col.lab  = "#e0e0e0",
+  col.main = "#2E86AB"
+)
 plot(fit_gev)
+# Reset to prevent dark settings bleeding into subsequent chunks:
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
 ```
 
 ::: {.callout-note appearance="simple"}
@@ -298,7 +334,7 @@ return_periods <- c(2, 5, 10, 20, 50, 100, 200)
 return_levels <- tibble(
   `Return Period (years)`          = return_periods,
   `Annual Exceedance Probability`  = paste0(round(1 / return_periods * 100, 1), "%"),
-  `Flow (m\u00b3/s)`              = round(
+  `Flow (m3/s)`                    = round(
     qgev(
       1 - 1 / return_periods,
       loc   = fitted(fit_gev)["loc"],
@@ -306,13 +342,26 @@ return_levels <- tibble(
       shape = fitted(fit_gev)["shape"]
     ), 1
   )
-)
+) %>%
+  setNames(c("Return Period (years)", "Annual Exceedance Probability", "Flow (m\u00b3/s)"))
 
 datatable(
   return_levels,
   rownames = FALSE,
   caption  = "Table 2: GEV Return Level Table — Thames at Kingston (NRFA 39001). Trigger threshold highlighted at 10-year return period.",
-  options  = list(pageLength = 10, dom = 't')
+  options  = list(
+    pageLength   = 10,
+    dom          = 't',
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  )
 )
 ```
 
@@ -332,7 +381,19 @@ trigger_breaches %>%
   datatable(
     caption  = "Table 3: Historical years in which annual maximum flow at Thames (Kingston) exceeded the 10-year trigger threshold.",
     rownames = FALSE,
-    options  = list(pageLength = 10, dom = 'tp')
+    options  = list(
+      pageLength   = 10,
+      dom          = 'tp',
+      initComplete = JS(
+        "function(settings, json) {",
+        "  $(this.api().table().header()).css({",
+        "    'background-color': '#1B4F72',",
+        "    'color': '#ffffff',",
+        "    'font-weight': '600'",
+        "  });",
+        "}"
+      )
+    )
   )
 ```
 
@@ -387,7 +448,18 @@ datatable(
   br_display,
   rownames = FALSE,
   caption  = "Table 4: Basis Risk Summary \u2014 Structure A (Binary) vs Structure B (Tiered)",
-  options  = list(dom = 't')
+  options  = list(
+    dom          = 't',
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  )
 )
 ```
 
@@ -431,14 +503,27 @@ p_scatter <- plot_ly(
   marker = list(size = 4, opacity = 0.5)
 ) %>%
   layout(
-    xaxis  = list(title = "Simulated Loss (\u00a3m)"),
-    yaxis  = list(title = "Index Payout \u2014 Structure A (\u00a3m)"),
+    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#1e2130",
+    xaxis  = list(
+      title     = "Simulated Loss (\u00a3m)",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    yaxis  = list(
+      title     = "Index Payout \u2014 Structure A (\u00a3m)",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
     title  = list(
       text = "Figure 3: 2,000 Simulated Flood Years \u2014 Payout vs Loss Outcome",
       font = list(size = 14)
     ),
     legend = list(orientation = "h", y = -0.2),
-    font   = list(family = "IBM Plex Sans, sans-serif")
+    font   = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 
 p_scatter
@@ -476,18 +561,32 @@ p_sens <- plot_ly(sens_plot,
                                  symmetric = FALSE,
                                  array      = ~(upper_m - pp_m),
                                  arrayminus = ~(pp_m - lower_m),
-                                 color = "#334155"),
+                                 color = "#94a3b8"),
                   marker = list(color = c("#1e3a5f", "#f59e0b", "#dc2626"),
                                 line  = list(color = "#ffffff", width = 1)),
                   text  = ~label, textposition = "outside") %>%
   layout(
+    paper_bgcolor = "#1e2130",
+    plot_bgcolor  = "#1e2130",
     title  = list(text = "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A \u2014 Binary Trigger)",
                   font = list(size = 14)),
-    xaxis  = list(title = "Climate Scenario"),
-    yaxis  = list(title = "Pure Premium (\u00a3m per year)", rangemode = "tozero"),
+    xaxis  = list(
+      title     = "Climate Scenario",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
+    yaxis  = list(
+      title     = "Pure Premium (\u00a3m per year)",
+      rangemode = "tozero",
+      color     = "#e0e0e0",
+      gridcolor = "#2e3450"
+    ),
     bargap = 0.4,
     showlegend = FALSE,
-    font   = list(family = "IBM Plex Sans, sans-serif")
+    font   = list(
+      family = "IBM Plex Sans, sans-serif",
+      color  = "#e0e0e0"
+    )
   )
 p_sens
 ```
@@ -504,8 +603,22 @@ sensitivity_table %>%
   ) %>%
   select(Scenario, `Annual Exceedance Probability`, `Expected Annual Payout`,
          `95% Confidence Interval`, `Premium Uplift vs Current`) %>%
-  datatable(rownames = FALSE, options = list(dom = 't'),
-            caption = "Table 4: Pure Premium Sensitivity to UKCP18 Climate Scenarios (Structure A)")
+  datatable(
+    rownames = FALSE,
+    options  = list(
+      dom          = 't',
+      initComplete = JS(
+        "function(settings, json) {",
+        "  $(this.api().table().header()).css({",
+        "    'background-color': '#1B4F72',",
+        "    'color': '#ffffff',",
+        "    'font-weight': '600'",
+        "  });",
+        "}"
+      )
+    ),
+    caption = "Table 4: Pure Premium Sensitivity to UKCP18 Climate Scenarios (Structure A)"
+  )
 ```
 
 ::: {.callout-important appearance="simple"}
@@ -564,12 +677,152 @@ summary_tbl <- tibble(
   )
 )
 
-datatable(summary_tbl, rownames = FALSE,
-          options = list(dom = 't', pageLength = 20),
-          caption = paste0("Table 5: Worked Financial Example \u2014 ", we$asset_name))
+datatable(
+  summary_tbl,
+  rownames = FALSE,
+  options  = list(
+    dom          = 't',
+    pageLength   = 20,
+    initComplete = JS(
+      "function(settings, json) {",
+      "  $(this.api().table().header()).css({",
+      "    'background-color': '#1B4F72',",
+      "    'color': '#ffffff',",
+      "    'font-weight': '600'",
+      "  });",
+      "}"
+    )
+  ),
+  caption = paste0("Table 5: Worked Financial Example \u2014 ", we$asset_name)
+)
 ```
 
 ::: {.callout-warning appearance="simple"}
 **Basis risk gap:** The basis risk gap represents the difference between what the insured needs (indemnity coverage) and what the parametric product provides (index-triggered payment). Under Structure A, `r round(we$gap_A_pct, 1)`% of loss-years receive no payout — equivalent to `r paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` of unprotected exposure per event. Structure B reduces the pure premium but does not materially reduce Type II error — see Section 4 for full comparison. The recommendation for managing this residual gap is in Section 7.
 :::
+
+## 7. Recommendations
+
+::: {.section-lede}
+Based on the trigger calibration, Monte Carlo basis risk analysis, and UKCP18 premium sensitivity, Structure B (Tiered Payout) is the recommended structure for a first-generation parametric flood product covering `r asset_name` and comparable UK commercial infrastructure assets. The recommendation is conditional on the following implementation requirements.
+:::
+
+::: {.callout-important appearance="simple"}
+**Recommendation 1 — Adopt Structure B (Tiered Trigger)**
+
+Structure B reduces the pure premium by approximately `r round((1 - worked_example$pp_B/worked_example$pp_A)*100, 0)`% relative to Structure A while maintaining comparable Type II error performance (see Table 3). The graduated payout at the 10-year level provides partial coverage for moderate flood events, reducing overpayment risk (Type I error) without materially increasing miss risk.
+
+**Condition:** Structure B should only be adopted where the asset owner has liquidity to absorb the residual unprotected loss (`r paste0('\u00a3', format(round(worked_example$gap_B_gbp/1e6, 1), nsmall=1), 'm')` average per miss event).
+:::
+
+::: {.callout-important appearance="simple"}
+**Recommendation 2 — Minimum data requirements for index expansion**
+
+The current index relies on NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks. For any asset not within the Thames catchment, a gauge with &geq; 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.
+:::
+
+::: {.callout-warning appearance="simple"}
+**Recommendation 3 — Climate-indexed premium review clause**
+
+The pure premium was calibrated to current climate. Under RCP8.5 2050, trigger exceedance probability increases by approximately `r round((sensitivity_table$exceedance_prob[3]/sensitivity_table$exceedance_prob[1] - 1)*100, 0)`% (see Section 5), increasing expected annual payouts. Multi-year contracts should include a climate review clause at the 5-year mark, with premium recalibration using updated UKCP18 projections. Cite: UKCP18 Marine Projections (Met Office, 2019) as the authoritative projection source.
+:::
+
+::: {.callout-warning appearance="simple"}
+**Recommendation 4 — Basis risk disclosure to insured**
+
+Regulators (PRA, FCA) increasingly require explicit basis risk disclosure in parametric products. The worked example (Section 6) should form the basis of a contractual basis risk summary provided to the insured at inception, documenting the `r round(worked_example$gap_A_pct, 1)`% annual probability of a loss event receiving no payout and the associated `r paste0('\u00a3', format(round(worked_example$gap_A_gbp/1e6, 1), nsmall=1), 'm')` average unprotected exposure. This disclosure should be updated at each premium review.
+:::
+
+Together, these recommendations provide a path to a viable commercial parametric flood product for the UK institutional market — one that is analytically rigorous, regulatory-aware, and transparent about residual basis risk. Parametric products cannot eliminate the protection gap; they can narrow it, price it, and make it legible.
+
+## Limitations
+
+::: {.section-lede}
+All analytical limitations are disclosed below for methodological transparency.
+:::
+
+| Limitation | Implication | How Addressed |
+|------------|-------------|---------------|
+| Spatial basis risk: index gauge (Thames at Kingston, ~30km upstream) is not co-located with insured asset (Tilbury Docks) | Flow at gauge does not perfectly represent flood conditions at the asset; spatial mismatch is the primary source of Type II error | Gaussian noise term (&sigma; = 10% asset value) added to loss model; basis risk documented in Section 4; Type II rates reported explicitly |
+| UKCP18 RCP4.5 2050 uplift values are indicative proxies, not directly sourced from high-resolution projections | RCP4.5 premium sensitivity has higher uncertainty than RCP8.5 | Labelled "indicative proxy" throughout; UKCP18 probabilistic factsheet cited as source for range; error bars included in premium sensitivity chart |
+| GEV fitted to historical stationary climate (no non-stationarity) | Warming trend may mean historical AMAX series understates future extremes even with UKCP18 uplift applied separately | Non-stationarity discussed in Section 3; UKCP18 sensitivity analysis in Section 5 is the forward-looking adjustment |
+| Correlation coefficient (r &approx; 0.7) between gauge flow and site-level flood loss is assumed, not empirically derived | Basis risk quantification is sensitive to this assumption; actual correlation unknown without site-level loss data | Correlation assumption documented; sensitivity to r noted |
+| Single asset worked example | Product design generalisation to a portfolio of assets would require multi-site correlation analysis | Beyond scope of this analysis; single-asset design provides the proof-of-concept |
+| winfapReader NRFA API dependent on CEDA infrastructure availability | Engine may fail if NRFA API is unavailable at run time | Offline fallback documented in parametric_engine.R; synthetic series labelled clearly if used |
+
+## Data Sources
+
+| Source | Dataset | Vintage | Access |
+|--------|---------|---------|--------|
+| NRFA / CEH | Peak Flow Dataset v13 — AMAX series, Station 39001 (Thames at Kingston) | 2024 (data to 2023 water year) | https://nrfa.ceh.ac.uk |
+| winfapReader R package | NRFA API wrapper — get_amax() function | v1.1.1 (CRAN) | https://ilapros.github.io/winfapReader |
+| evd R package | Extreme value distribution fitting — fgev(), qgev(), rgev() | v2.3-6.1 (pinned) | https://cran.r-project.org/package=evd |
+| extRemes R package | EVT cross-validation — fevd() | v2.1-3 (pinned) | https://cran.r-project.org/package=extRemes |
+| Met Office / UKCP18 | UK Climate Projections 2018 — probabilistic factsheet for precipitation | 2018 | https://www.metoffice.gov.uk/research/approach/collaboration/ukcp |
+| Flood Re | Flood Re scheme rules — commercial property exclusion | 2024 | https://www.floodre.co.uk/faq/which-properties-are-excluded-from-the-flood-re-scheme |
+| Descartes Underwriting | UK parametric commercial flood product (market context) | 2024 | https://descartesunderwriting.com/insights/uk-parametric-flood-insurance |
+| PwC | Basis risk in parametric insurance: challenges and mitigation strategies | 2024 | https://www.pwc.ch/en/publications/2024/Basis_risk_in_parametric_insurance_challenges_and_mitigation_strategies.pdf |
+
+:::
+
+<div class="report-footer">
+<p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: NRFA Peak Flow Dataset v13 (CEH, 2024); UKCP18 (Met Office, 2018)</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.panel-tabset').forEach(function (tabset) {
+    var navTabs = tabset.querySelector('.nav-tabs');
+    if (!navTabs) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'tab-nav-wrapper';
+    navTabs.parentNode.insertBefore(wrapper, navTabs);
+    wrapper.appendChild(navTabs);
+
+    var leftBtn = document.createElement('button');
+    leftBtn.className = 'tab-nav-btn tab-nav-left tab-nav-hidden';
+    leftBtn.setAttribute('aria-label', 'Scroll tabs left');
+    leftBtn.innerHTML = '&#8249;';
+
+    var rightBtn = document.createElement('button');
+    rightBtn.className = 'tab-nav-btn tab-nav-right tab-nav-hidden';
+    rightBtn.setAttribute('aria-label', 'Scroll tabs right');
+    rightBtn.innerHTML = '&#8250;';
+
+    wrapper.appendChild(leftBtn);
+    wrapper.appendChild(rightBtn);
+
+    var SCROLL_AMT = 180;
+
+    leftBtn.addEventListener('click', function () {
+      navTabs.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
+    });
+
+    rightBtn.addEventListener('click', function () {
+      navTabs.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
+    });
+
+    navTabs.querySelectorAll('.nav-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        setTimeout(function () {
+          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }, 60);
+      });
+    });
+
+    function sync() {
+      var overflows = navTabs.scrollWidth > navTabs.clientWidth + 2;
+      var atStart   = navTabs.scrollLeft <= 2;
+      var atEnd     = navTabs.scrollLeft >= navTabs.scrollWidth - navTabs.clientWidth - 2;
+      leftBtn.classList.toggle('tab-nav-hidden',  !overflows || atStart);
+      rightBtn.classList.toggle('tab-nav-hidden', !overflows || atEnd);
+    }
+
+    navTabs.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    sync();
+  });
+});
+</script>
 
