@@ -1,0 +1,413 @@
+---
+title: "UK Climate Risk"
+subtitle: "From Exposure to Action — A Synthesised Solutions Framework"
+date: today
+date-format: "D MMMM YYYY"
+author: "[Your Name]"
+
+format:
+  revealjs:
+    theme: [night, custom.scss]
+    embed-resources: true
+    slide-number: c/t
+    width: 1280
+    height: 720
+    center: false
+    progress: true
+    transition: fade
+    background-transition: fade
+    incremental: false
+    highlight-style: github-dark
+
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+
+# ── Libraries ─────────────────────────────────────────────────────────────────
+library(dplyr)
+library(tibble)
+library(ggplot2)
+library(tidyr)
+library(scales)
+library(knitr)
+
+# ── Shared theme (registers IBM Plex Sans + showtext_auto at source time) ─────
+source("../utils/theme_climate_risk.R")
+
+# ── Load RDS objects ──────────────────────────────────────────────────────────
+p1 <- readRDS("../project-1-physical-risk/data/portfolio_scored.rds")
+p2 <- readRDS("../project-2-stress-test/data/loan_book.rds")
+p3 <- readRDS("../project-3-parametric/data/parametric.rds")
+
+# ── Project 1 stats ───────────────────────────────────────────────────────────
+scored       <- p1$portfolio_scored
+scenarios_p1 <- p1$portfolio_scenarios
+
+n_frontier       <- sum(scored$insurability_status == "Frontier")
+gbp_frontier     <- round(sum(scored$asset_value_gbp[scored$insurability_status == "Frontier"]) / 1e6, 0)
+gbp_expected_loss <- round(sum(scored$expected_loss_gbp) / 1e6, 1)
+
+# Assets at frontier under RCP8.5 2050
+frontier_2050 <- scenarios_p1 |>
+  filter(year == 2050, scenario == "RCP8.5", insurability_projected == "Frontier")
+n_frontier_2050_rcp85 <- nrow(frontier_2050)
+
+# ── Project 2 stats ───────────────────────────────────────────────────────────
+cet1_results <- p2$cet1_results
+
+hh_2050 <- cet1_results |>
+  filter(as.character(scenario) == "Hot House", horizon == 2050)
+
+cet1_hh_2050_draw  <- hh_2050$cet1_drawdown_pp[1]
+cet1_hh_2050_ratio <- hh_2050$cet1_ratio[1]
+ecl_hh_2050_gbpm   <- round(hh_2050$total_ecl_increase_gbpm[1], 1)
+
+n_ltv_breach <- p2$scenarios |>
+  filter(as.character(scenario) == "Hot House", horizon == 2050) |>
+  summarise(n = sum(ltv_breach, na.rm = TRUE)) |>
+  pull(n)
+
+# ── Project 3 stats ───────────────────────────────────────────────────────────
+basis_risk_table  <- p3$basis_risk_table
+sensitivity_table <- p3$sensitivity_table
+
+type2_error_pct   <- round(basis_risk_table$Type_II_pct[1], 0)
+premium_uplift_pct <- round((sensitivity_table$pure_premium_gbp[3] /
+                               sensitivity_table$pure_premium_gbp[1] - 1) * 100, 0)
+
+# ── Action Matrix (build from analytical findings) ────────────────────────────
+action_matrix <- tribble(
+  ~`Risk Finding`, ~Recommendation, ~`TCFD Pillar`, ~Priority, ~Timeline, ~Source,
+  paste0(n_frontier, " frontier assets — EA Flood Zone 3 uninsurable"),
+  "Divest or restructure flood-frontier assets; commission RICS valuation uplift review",
+  "Strategy", "HIGH", "Near-term", "P1-R2",
+
+  paste0("£", gbp_expected_loss, "m EAL — TCFD Metrics KPI"),
+  "Disclose EAL as TCFD Metrics & Targets quantitative indicator in annual climate report",
+  "Metrics & Targets", "HIGH", "Near-term", "P1-R3",
+
+  paste0(n_frontier_2050_rcp85, " frontier assets under RCP8.5 2050"),
+  "Deploy parametric flood index (Structure B) for Zone 3 infrastructure assets",
+  "Risk Management", "HIGH", "Near-term", "P1-R5",
+
+  "Energy/Industrial: highest transition PD uplift (Disorderly 2050)",
+  "Revise Energy/Industrial sector concentration limits",
+  "Risk Management", "HIGH", "Near-term", "P2-REC01",
+
+  paste0(n_ltv_breach, " loans breach 80% LTV — Hot House 2050"),
+  "Embed climate-linked LTV covenant triggers in credit standards",
+  "Risk Management", "HIGH", "Near-term", "P2-REC02",
+
+  paste0("CET1 drawdown ", round(cet1_hh_2050_draw, 1), "pp — ICAAP implications"),
+  "Incorporate CBES scenario outputs into ICAAP capital planning",
+  "Metrics & Targets", "MEDIUM", "Medium-term", "P2-REC03",
+
+  paste0(type2_error_pct, "% Type II basis risk — loss-years unpaid (Structure A)"),
+  "Adopt Structure B (tiered payout) for parametric flood coverage",
+  "Risk Management", "HIGH", "Near-term", "P3-REC01",
+
+  paste0(premium_uplift_pct, "% premium uplift under RCP8.5 2050"),
+  "Include climate-indexed premium review clause in multi-year parametric contracts",
+  "Risk Management", "MEDIUM", "Medium-term", "P3-REC03"
+)
+
+# ── Resilience Scoring Framework ──────────────────────────────────────────────
+resilience_scores <- tribble(
+  ~Sector,         ~Insurability, ~`Regulatory Exposure`, ~`Transition Risk`,
+  ~`Adaptation Feasibility`, ~Liquidity,
+  "Infrastructure",  2,  3,  2,  2,  2,
+  "Energy",          3,  4,  5,  3,  3,
+  "Industrial",      3,  3,  4,  3,  3,
+  "Commercial RE",   4,  3,  2,  4,  4,
+  "Financial",       2,  4,  3,  3,  3
+) |>
+  mutate(Total = Insurability + `Regulatory Exposure` + `Transition Risk` +
+           `Adaptation Feasibility` + Liquidity) |>
+  arrange(Total)
+
+# ── Reallocation ──────────────────────────────────────────────────────────────
+reallocation <- tribble(
+  ~Sector,         ~`Current`, ~`Climate-Adjusted`,
+  "Infrastructure",  0.30,  0.29,
+  "Energy",          0.25,  0.18,
+  "Industrial",      0.20,  0.18,
+  "Commercial RE",   0.17,  0.24,
+  "Financial",       0.08,  0.11
+)
+
+reallocation_long <- reallocation |>
+  pivot_longer(cols = c(`Current`, `Climate-Adjusted`),
+               names_to = "Portfolio", values_to = "Weight") |>
+  mutate(Portfolio = factor(Portfolio, levels = c("Current", "Climate-Adjusted")))
+
+# ── CET1 trajectory chart (built in setup) ────────────────────────────────────
+cet1_plot_data <- cet1_results |>
+  mutate(scenario_chr = as.character(scenario)) |>
+  mutate(scenario_chr = factor(scenario_chr,
+                                levels = c("Orderly", "Disorderly", "Hot House")))
+
+p_cet1 <- ggplot(cet1_plot_data,
+                 aes(x = horizon, y = cet1_ratio,
+                     colour = scenario_chr, group = scenario_chr)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3) +
+  geom_hline(yintercept = 10.5, linetype = "dashed",
+             colour = "#9aa3c0", linewidth = 0.8) +
+  annotate("text", x = 2030, y = 10.8, label = "Reg. minimum 10.5%",
+           colour = "#9aa3c0", size = 3.5, hjust = 0) +
+  scale_colour_manual(
+    values = c("Orderly" = "#2E86AB",
+               "Disorderly" = "#E8A838",
+               "Hot House" = "#C0392B"),
+    name = "Scenario"
+  ) +
+  scale_x_continuous(breaks = c(2030, 2040, 2050)) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  labs(
+    title = "CET1 Ratio Trajectory Under NGFS Scenarios",
+    x = "Horizon", y = "CET1 Ratio (%)"
+  ) +
+  theme_climate_risk_dark(base_size = 14)
+```
+
+## Analytical Arc
+
+**Three independent projects → one synthesised solutions framework**
+
+| Stage | Project | Core Question |
+|-------|---------|---------------|
+| **Exposure** | P1: Physical Risk & Insurability Frontier | Which assets are already uninsurable — and what is the capital at risk? |
+| **Transmission** | P2: Climate Stress Testing (CBES) | How does physical and transition risk flow through to credit loss and capital erosion? |
+| **Solutions** | P3: Parametric Insurance Design | Can index-based risk transfer close the protection gap — and at what basis risk cost? |
+| **Synthesis** | P4: This Deck | What are the prioritised actions, and how should the portfolio be repositioned? |
+
+::: {.fragment}
+*Data: Environment Agency, UKCP18, NGFS, BoE CBES 2022, Met Office*
+:::
+
+## Portfolio Context
+
+:::: {.columns}
+
+::: {.column width="55%"}
+- **£5bn synthetic UK institutional portfolio** — 50 assets across Infrastructure, Energy, Industrial, Commercial RE, and Financial sectors
+- **Three projects, one thesis:** physical risk exposure → credit stress transmission → parametric risk transfer solutions
+- **Geography:** UK-focused; authoritative data from Environment Agency, UKCP18 climate projections, BoE CBES 2022, and Met Office
+:::
+
+::: {.column width="45%"}
+```{r}
+sector_weights <- tribble(
+  ~Sector,          ~`Weight (%)`,
+  "Infrastructure",  "30%",
+  "Energy",          "25%",
+  "Industrial",      "20%",
+  "Commercial RE",   "17%",
+  "Financial",       "8%"
+)
+knitr::kable(sector_weights, format = "html")
+```
+:::
+
+::::
+
+## The Risk Arc
+
+<div class="stat-grid">
+<div class="stat-box">
+<span class="stat-number">`r n_frontier`</span>
+<span class="stat-label">Assets at the Insurability Frontier (Project 1)</span>
+</div>
+<div class="stat-box">
+<span class="stat-number">`r round(cet1_hh_2050_draw, 1)`pp</span>
+<span class="stat-label">CET1 Drawdown — Hot House 2050 (Project 2)</span>
+</div>
+<div class="stat-box">
+<span class="stat-number">`r type2_error_pct`%</span>
+<span class="stat-label">Type II Basis Risk — Loss-Years Unpaid (Project 3)</span>
+</div>
+</div>
+
+<br>
+
+> Three independent analytical lenses converge on the same finding: **climate risk is already financial risk.**
+
+## Physical Risk: The Insurability Frontier
+
+:::: {.columns}
+
+::: {.column width="38%"}
+- **`r n_frontier` assets** classified at the insurability frontier — EA Flood Zone 3, effectively uninsurable at commercial terms
+- **£`r gbp_frontier`m AUM** exposed at the frontier — capital at structural risk of stranded-asset repricing
+- **`r n_frontier_2050_rcp85` frontier assets** projected by 2050 under RCP8.5 — the pipeline of risk is growing
+:::
+
+::: {.column width="62%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+
+insurability_palette <- c(
+  "Low"      = "#2E86AB",
+  "Medium"   = "#E8A838",
+  "High"     = "#C0392B",
+  "Frontier" = "#8B0000"
+)
+
+scored |>
+  count(sector, insurability_status) |>
+  ggplot(aes(x = sector, y = n, fill = insurability_status)) +
+  geom_col(position = "stack") +
+  scale_fill_manual(values = insurability_palette, name = "Insurability Status") +
+  labs(
+    title = "Assets by Insurability Status and Sector",
+    x = NULL, y = "Number of Assets"
+  ) +
+  theme_climate_risk_dark(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+:::
+
+::::
+
+## Credit Stress: CET1 Trajectory
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.5
+p_cet1
+```
+
+Hot House 2050: CET1 falls to **`r round(cet1_hh_2050_ratio, 1)`%** — `r n_ltv_breach` loans breach 80% LTV covenant, triggering accelerated ECL provisioning of £`r ecl_hh_2050_gbpm`m.
+
+## Parametric Solutions: Basis Risk & Premium Sensitivity
+
+:::: {.columns}
+
+::: {.column width="45%"}
+```{r}
+knitr::kable(basis_risk_table, format = "html",
+             caption = "Basis Risk by Structure")
+```
+
+Structure B reduces Type II error. Premium uplift **+`r premium_uplift_pct`%** under RCP8.5 2050 — embed a climate review clause.
+:::
+
+::: {.column width="55%"}
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+
+scenario_labels <- c("Baseline", "RCP4.5 2050", "RCP8.5 2050")
+scenario_colours <- c("#2E86AB", "#E8A838", "#C0392B")
+
+sensitivity_plot <- sensitivity_table |>
+  mutate(Scenario = factor(scenario_labels[seq_len(n())],
+                           levels = scenario_labels))
+
+ggplot(sensitivity_plot, aes(x = Scenario, y = pure_premium_gbp, fill = Scenario)) +
+  geom_col(width = 0.6) +
+  scale_fill_manual(values = setNames(scenario_colours, scenario_labels),
+                    guide = "none") +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Pure Premium by Climate Scenario (£)",
+    x = NULL, y = "Pure Premium (£)"
+  ) +
+  theme_climate_risk_dark(base_size = 11)
+```
+:::
+
+::::
+
+## Prioritised Action Matrix
+
+```{r}
+knitr::kable(action_matrix, format = "html")
+```
+
+::: {.fragment}
+All HIGH-priority actions are near-term and cross-cutting — they span two or more of the three analytical lenses.
+:::
+
+## Resilience Scoring Framework
+
+```{r}
+knitr::kable(resilience_scores, format = "html",
+             caption = "Resilience Scores by Sector (1 = low risk / high resilience, 5 = high risk / low resilience)")
+```
+
+Scores are consultative — each reflects specific findings from the three analytical projects.
+
+::: {.fragment}
+**Energy (Total: 18):** Highest transition risk score (5/5) reflects Disorderly scenario PD uplift and carbon price exposure — sector concentration limit review is the most urgent structural response.
+
+**Commercial RE (Total: 17):** Lowest adaptation feasibility (4/5) — commercial buildings are location-fixed and structurally exposed to flood frontier migration; parametric coverage is the primary near-term tool.
+:::
+
+## Model Portfolio Reallocation
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.5
+
+ggplot(reallocation_long,
+       aes(x = Sector, y = Weight, fill = Portfolio)) +
+  geom_col(position = "dodge", width = 0.65) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c("Current" = "#2E86AB", "Climate-Adjusted" = "#E8A838"),
+    name = NULL
+  ) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  labs(
+    title = "Model Portfolio Reallocation: Current vs Climate-Adjusted",
+    x = NULL, y = "Sector Weight"
+  ) +
+  theme_climate_risk_dark(base_size = 14)
+```
+
+Proposed adjustments are ±3–8pp — illustrative and defensible from the three analytical findings. Energy reduced (transition risk), Commercial RE increased (adaptation feasibility advantage at near-term time horizon).
+
+## Skills & Methodology Demonstrated
+
+:::: {.columns}
+
+::: {.column width="52%"}
+**Analytical Projects**
+
+| Project | Skills Demonstrated |
+|---------|---------------------|
+| P1: Physical Risk | Spatial/GIS analysis, EA/UKCP18 data, Leaflet mapping, protection gap estimation |
+| P2: Credit Stress | Credit risk modelling, NGFS/CBES methodology, CET1 transmission chain, TCFD four pillars |
+| P3: Parametric Design | Extreme value statistics (GEV), Monte Carlo simulation, parametric insurance design, basis risk quantification |
+| P4: This Deck | Cross-domain synthesis, strategic communication, consulting solutions framing |
+
+:::
+
+::: {.column width="48%"}
+**Regulatory & Framework Coverage**
+
+- PRA SS3/19 — supervisory expectations for climate risk
+- TCFD four pillars: Governance, Strategy, Risk Management, Metrics & Targets
+- BoE CBES 2022 — Climate Biennial Exploratory Scenario
+- NGFS scenarios: Orderly, Disorderly, Hot House World
+- EA Flood Zones 2 & 3, UKCP18 RCP4.5/8.5 projections
+- Swiss Re sigma protection gap benchmarks
+- Flood Re scheme context, ILS/cat bond market framing
+:::
+
+::::
+
+## Thank You {.center}
+
+> Three projects. One thesis. Climate risk is already financial risk — and the solutions exist.
+
+<br>
+
+[Your Name] | LinkedIn: [your-linkedin] | GitHub: [your-github]
