@@ -1,0 +1,65 @@
+/*-- scss:defaults --*/
+$body-bg: #1e2130;
+$body-color: #e0e0e0;
+$link-color: #2E86AB;
+$presentation-heading-color: #E8A838;
+$presentation-heading-font: "IBM Plex Sans", sans-serif;
+$font-family-sans-serif: "IBM Plex Sans", sans-serif;
+
+/*-- scss:rules --*/
+.reveal .slide-number {
+  color: #9aa3c0;
+  font-size: 0.7em;
+}
+.reveal h1, .reveal h2 {
+  color: #E8A838;
+  font-weight: 700;
+}
+.reveal .orange { color: #E8A838; }
+.reveal .accent  { color: #2E86AB; }
+.reveal .danger  { color: #C0392B; }
+.reveal table {
+  font-size: 0.75em;
+  background: transparent;
+  color: #e0e0e0;
+  border-color: #2e3450;
+}
+.reveal table thead th {
+  background: #1B4F72;
+  color: #e0e0e0;
+  border-color: #2e3450;
+}
+.reveal table tbody tr:nth-child(even) {
+  background: rgba(46, 134, 171, 0.08);
+}
+.reveal blockquote {
+  border-left: 4px solid #E8A838;
+  background: rgba(232, 168, 56, 0.08);
+  padding: 0.5em 1em;
+}
+.reveal .callout {
+  font-size: 0.85em;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5em;
+  margin-top: 1em;
+}
+.stat-box {
+  background: rgba(46, 134, 171, 0.15);
+  border: 1px solid #2E86AB;
+  border-radius: 8px;
+  padding: 1em;
+  text-align: center;
+}
+.stat-number {
+  font-size: 2em;
+  font-weight: 700;
+  color: #E8A838;
+  display: block;
+}
+.stat-label {
+  font-size: 0.8em;
+  color: #9aa3c0;
+}
