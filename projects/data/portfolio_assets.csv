@@ -1,0 +1,51 @@
+asset_id,asset_name,sector,subsector,region,local_authority,lat,lon,asset_value_gbp,portfolio_weight,aum_total_gbp
+ASSET_001,Tilbury Container Port Terminal A,Infrastructure,Port,Thames Estuary,Thurrock,51.4638,0.3624,331000000,0.0662,5000000000
+ASSET_002,Tilbury Logistics Terminal B,Infrastructure,Port,Thames Estuary,Thurrock,51.4612,0.3581,300000000,0.0600,5000000000
+ASSET_003,Purfleet Rail Freight Hub,Infrastructure,Rail Station,Thames Estuary,Thurrock,51.4789,0.2347,114000000,0.0228,5000000000
+ASSET_004,Dartford Electricity Substation East,Infrastructure,Electricity Substation,Thames Estuary,Dartford,51.4521,0.2189,69000000,0.0138,5000000000
+ASSET_005,Gravesend Water Treatment Works,Infrastructure,Water Treatment Works,Thames Estuary,Gravesham,51.4412,0.3712,49000000,0.0098,5000000000
+ASSET_006,Medway Business Park North,Commercial RE,Office Park,Thames Estuary,Medway,51.3889,0.5124,75000000,0.0150,5000000000
+ASSET_007,Medway Waterfront Office Centre,Commercial RE,Office Park,Thames Estuary,Medway,51.3821,0.5347,62000000,0.0124,5000000000
+ASSET_008,Basildon Retail Park East,Commercial RE,Retail Park,Thames Estuary,Basildon,51.5712,0.4823,43000000,0.0086,5000000000
+ASSET_009,Thames Gateway Data Centre,Financial,Data Centre,Thames Estuary,Thurrock,51.4723,0.3012,166000000,0.0332,5000000000
+ASSET_010,Greenwich Riverside Logistics Hub,Commercial RE,Logistics Hub,Thames Estuary,Greenwich,51.4872,0.0124,53000000,0.0106,5000000000
+ASSET_011,Tilbury Road Bridge Infrastructure,Infrastructure,Road Bridge,Thames Estuary,Thurrock,51.4589,0.3489,107000000,0.0214,5000000000
+ASSET_012,Basildon Flood Defence Array,Infrastructure,Flood Defence,Thames Estuary,Basildon,51.5634,0.4612,38000000,0.0076,5000000000
+ASSET_013,Canvey Island Gas Terminal,Energy,Gas Storage,Thames Estuary,Castle Point,51.5178,0.5912,138000000,0.0276,5000000000
+ASSET_014,Thames Estuary Solar Park Alpha,Energy,Solar Park,Thames Estuary,Medway,51.4012,0.6234,34000000,0.0068,5000000000
+ASSET_015,Immingham Port Terminal North,Infrastructure,Port,Humber,North East Lincolnshire,53.6289,0.1824,387000000,0.0774,5000000000
+ASSET_016,Immingham Rail Freight Hub,Infrastructure,Rail Station,Humber,North East Lincolnshire,53.6312,0.1756,133000000,0.0266,5000000000
+ASSET_017,Kingston upon Hull Road Bridge,Infrastructure,Road Bridge,Humber,Kingston upon Hull,53.7412,-0.3389,174000000,0.0348,5000000000
+ASSET_018,Hull Waterfront Office Centre,Commercial RE,Office Park,Humber,Kingston upon Hull,53.7523,-0.3247,65000000,0.0130,5000000000
+ASSET_019,Grimsby Fish Dock Electricity Substation,Infrastructure,Electricity Substation,Humber,North East Lincolnshire,53.5689,-0.0712,58000000,0.0116,5000000000
+ASSET_020,Humber Offshore Wind Service Base,Energy,Offshore Wind Terminal,Humber,East Riding of Yorkshire,53.6834,-0.2134,209000000,0.0418,5000000000
+ASSET_021,Scunthorpe Manufacturing Plant A,Industrial,Manufacturing Plant,Humber,North Lincolnshire,53.5912,-0.6512,88000000,0.0176,5000000000
+ASSET_022,Goole Inland Port Logistics Hub,Infrastructure,Port,Humber,East Riding of Yorkshire,53.7012,-0.8723,113000000,0.0226,5000000000
+ASSET_023,Grimsby Retail Park Central,Commercial RE,Retail Park,Humber,North East Lincolnshire,53.5634,-0.0589,36000000,0.0072,5000000000
+ASSET_024,Hull East Flood Defence Works,Infrastructure,Flood Defence,Humber,Kingston upon Hull,53.7589,-0.2956,46000000,0.0092,5000000000
+ASSET_025,Humber Biomass Energy Plant,Energy,Biomass Plant,Humber,East Riding of Yorkshire,53.7234,-0.2478,77000000,0.0154,5000000000
+ASSET_026,Immingham Water Treatment Works,Infrastructure,Water Treatment Works,Humber,North East Lincolnshire,53.6123,0.1534,36000000,0.0072,5000000000
+ASSET_027,Bridgwater Flood Barrier Substation,Infrastructure,Electricity Substation,Somerset Levels,Sedgemoor,51.1289,-3.0124,54000000,0.0108,5000000000
+ASSET_028,Burnham-on-Sea Coastal Flood Defence,Infrastructure,Flood Defence,Somerset Levels,Sedgemoor,51.2378,-3.0089,41000000,0.0082,5000000000
+ASSET_029,Taunton Road Bridge South,Infrastructure,Road Bridge,Somerset Levels,"Somerset West and Taunton",51.0123,-3.1012,60000000,0.0120,5000000000
+ASSET_030,Glastonbury Solar Park Beta,Energy,Solar Park,Somerset Levels,Mendip,51.1456,-2.7234,30000000,0.0060,5000000000
+ASSET_031,Bridgwater Retail Park North,Commercial RE,Retail Park,Somerset Levels,Sedgemoor,51.1312,-2.9978,33000000,0.0066,5000000000
+ASSET_032,Taunton Office Park West,Commercial RE,Office Park,Somerset Levels,"Somerset West and Taunton",51.0089,-3.1378,48000000,0.0096,5000000000
+ASSET_033,Langport Water Treatment Works,Infrastructure,Water Treatment Works,Somerset Levels,Sedgemoor,51.0456,-2.8534,29000000,0.0058,5000000000
+ASSET_034,Cheddar Somerset Levels Agricultural Warehouse,Industrial,Warehouse,Somerset Levels,Sedgemoor,51.2712,-2.7812,22000000,0.0044,5000000000
+ASSET_035,Bridgwater Gas Storage Facility,Energy,Gas Storage,Somerset Levels,Sedgemoor,51.1178,-2.9756,93000000,0.0186,5000000000
+ASSET_036,Westonzoyland Logistics Hub,Commercial RE,Logistics Hub,Somerset Levels,Sedgemoor,51.0789,-2.9234,35000000,0.0070,5000000000
+ASSET_037,Grangemouth Gas Storage Facility,Energy,Gas Storage,Coastal Scotland,Falkirk,56.0124,-3.7234,252000000,0.0504,5000000000
+ASSET_038,Dundee Port Manufacturing Complex,Industrial,Manufacturing Plant,Coastal Scotland,Dundee City,56.4612,-2.9712,123000000,0.0246,5000000000
+ASSET_039,Montrose Offshore Wind Terminal,Energy,Offshore Wind Terminal,Coastal Scotland,Angus,56.7089,-2.4523,148000000,0.0296,5000000000
+ASSET_040,Aberdeen Harbour Data Centre,Financial,Data Centre,Coastal Scotland,Aberdeen City,57.1423,-2.0834,185000000,0.0370,5000000000
+ASSET_041,Dundee Waterfront Office Park,Commercial RE,Office Park,Coastal Scotland,Dundee City,56.4712,-2.9612,58000000,0.0116,5000000000
+ASSET_042,Grangemouth Rail Freight Terminal,Infrastructure,Rail Station,Coastal Scotland,Falkirk,56.0234,-3.7012,98000000,0.0196,5000000000
+ASSET_043,Montrose Flood Defence Scheme,Infrastructure,Flood Defence,Coastal Scotland,Angus,56.7123,-2.4712,43000000,0.0086,5000000000
+ASSET_044,Aberdeen Industrial Warehouse Complex,Industrial,Warehouse,Coastal Scotland,Aberdeen City,57.1512,-2.1023,69000000,0.0138,5000000000
+ASSET_045,Manchester Piccadilly Office Tower,Commercial RE,Office Park,Other England,Manchester,53.4789,-2.2312,130000000,0.0260,5000000000
+ASSET_046,Leeds City Centre Logistics Hub,Commercial RE,Logistics Hub,Other England,Leeds,53.7978,-1.5489,73000000,0.0146,5000000000
+ASSET_047,Bristol Temple Meads Rail Station,Infrastructure,Rail Station,Other England,Bristol,51.4489,-2.5812,114000000,0.0228,5000000000
+ASSET_048,Nottingham East Midlands Data Centre,Financial,Data Centre,Other England,Nottingham,52.9534,-1.1789,140000000,0.0280,5000000000
+ASSET_049,Leeds Bradford Water Treatment Works,Infrastructure,Water Treatment Works,Other England,Bradford,53.8312,-1.7534,44000000,0.0088,5000000000
+ASSET_050,Bristol Avonmouth Manufacturing Plant,Industrial,Manufacturing Plant,Other England,Bristol,51.5012,-2.6923,77000000,0.0154,5000000000
