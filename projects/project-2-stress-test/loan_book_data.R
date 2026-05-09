@@ -14,7 +14,7 @@ if (interactive()) {
     error = function(e) message("rstudioapi unavailable — using current wd")
   )
 } else {
-  script_dir <- "C:/Users/Admin/Desktop/Claude Codes/projects/project-2-stress-test"
+  script_dir <- dirname(normalizePath(sys.frames()[[1]]$ofile, mustWork = FALSE))
   if (dir.exists(script_dir)) setwd(script_dir)
 }
 
