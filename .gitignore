@@ -30,3 +30,6 @@ projects/*/outputs/*.pdf
 # OS
 .DS_Store
 Thumbs.db
+
+# Internal planning notes (local only)
+.planning/
