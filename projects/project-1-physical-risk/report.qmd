@@ -126,7 +126,7 @@ This report quantifies climate-driven physical risk across a £5bn synthetic UK 
 :::
 
 ::: {.callout-note appearance="simple"}
-**Skills demonstrated:** GIS/spatial analysis (sf, leaflet, EA WFS API) · Physical risk scoring (TCFD-aligned, NaFRA2 methodology) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
+**Methods & tools:** GIS/spatial analysis (sf, leaflet, EA WFS API) · Physical risk scoring (TCFD-aligned, NaFRA2 methodology) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
 :::
 
 ## Executive Summary

@@ -105,7 +105,7 @@ This report designs, calibrates, and stress-tests a parametric flood index produ
 :::
 
 ::: {.callout-note appearance="simple"}
-**Skills demonstrated:** Extreme value theory (GEV, evd::fgev, Fisher-Tippett) · Monte Carlo simulation · Basis risk quantification (Type I/II error) · Parametric insurance design · UKCP18 climate sensitivity analysis · R (evd, extRemes, Plotly, DT) · TCFD physical risk disclosure
+**Methods & tools:** Extreme value theory (GEV, evd::fgev, Fisher-Tippett) · Monte Carlo simulation · Basis risk quantification (Type I/II error) · Parametric insurance design · UKCP18 climate sensitivity analysis · R (evd, extRemes, Plotly, DT) · TCFD physical risk disclosure
 :::
 
 ## Executive Summary

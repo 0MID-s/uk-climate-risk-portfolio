@@ -1,10 +1,10 @@
 # UK Climate Risk Consulting Portfolio
 
-Three applied climate risk projects demonstrating technical depth across physical risk
+Three applied climate risk projects covering physical risk
 modelling, regulatory stress testing, and parametric insurance design. Built in R with
 Quarto for reproducible, publication-quality outputs.
 
-Targeted at roles in second-line climate risk analysis and climate risk consulting at
+The analysis is framed for second-line climate risk and consulting use cases at
 Lloyd's/specialty insurers, reinsurers, and asset managers with climate mandates.
 
 ---
@@ -68,4 +68,4 @@ quarto::quarto_render("report.qmd")
 
 ---
 
-*Built as a technical portfolio for climate risk analyst roles. All data sources are open and publicly available.*
+*All data sources are open and publicly available.*

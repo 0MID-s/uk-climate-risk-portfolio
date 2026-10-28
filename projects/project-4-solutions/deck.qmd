@@ -381,7 +381,7 @@ Proposed adjustments are ±3–8pp — illustrative and defensible from the thre
 ::: {.column width="52%"}
 **Analytical Projects**
 
-| Project | Skills Demonstrated |
+| Project | Methods |
 |---------|---------------------|
 | P1: Physical Risk | Spatial/GIS analysis, EA/UKCP18 data, Leaflet mapping, protection gap estimation |
 | P2: Credit Stress | Credit risk modelling, NGFS/CBES methodology, CET1 transmission chain, TCFD four pillars |

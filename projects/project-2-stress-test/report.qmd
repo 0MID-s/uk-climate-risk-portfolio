@@ -114,7 +114,7 @@ This report stress tests a £`r round(portfolio_gbp/1e9, 1)`bn synthetic commerc
 :::
 
 ::: {.callout-note appearance="simple"}
-**Skills demonstrated:** Climate scenario modelling (NGFS Phase IV, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, CP18/21, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting
+**Methods & tools:** Climate scenario modelling (NGFS Phase IV, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, CP18/21, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting
 :::
 
 ## Executive Summary
