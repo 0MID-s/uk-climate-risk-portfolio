@@ -41,15 +41,15 @@ portfolio_sf <- st_as_sf(portfolio, coords = c("lon", "lat"), crs = 4326, remove
 
 
 # =============================================================================
-# Section 2 — EA Flood Zone data (WFS with tryCatch + local cache fallback)
+# Section 2 — Illustrative flood zones (read from a stored file)
 # =============================================================================
 
 # =============================================================================
-# Flood zone assignment — pre-computed from EA WFS layer
-# "Flood_Zones_2_3_Rivers_and_Sea" (GetCapabilities confirmed 2026-03-10).
-# Live WFS queries per-asset are slow (~10s each); assignments are stable for
-# the synthetic portfolio and stored in flood_zones_ea.csv for reproducibility.
-# Source: Environment Agency Flood Map for Planning — environment.data.gov.uk
+# The zones in flood_zones_ea.csv are illustrative, not Environment Agency data.
+# Checked against the EA layer Flood_Zones_2_3_Rivers_and_Sea on 2026-12-28:
+# 18 of the 42 assets in England had the same zone at their coordinates, 24 did
+# not, and the layer does not cover the 8 assets in Scotland.
+# Replace them with a real lookup (SEPA for Scotland) before relying on results.
 # =============================================================================
 
 FLOOD_ZONE_CSV <- "../data/flood_zones_ea.csv"
@@ -158,8 +158,8 @@ portfolio_sf <- portfolio_sf %>%
 # Section 9 — Damage ratios (sector-specific vulnerability curves)
 # =============================================================================
 # Damage ratio = fraction of asset value at risk at the 1-in-100yr event.
-# Sources: DEFRA/EA Flood and Coastal Risk Management; JBA Consulting sector
-# depth-damage curves; UK Multi-Coloured Manual (Penning-Rowsell et al.).
+# Illustrative values set by hand; not traced to a published table. The standard
+# UK reference is the Multi-Coloured Manual (Middlesex University).
 # Applied at 1-in-100yr event depth as the AEP-weighted expected loss at the
 # zone boundary.
 

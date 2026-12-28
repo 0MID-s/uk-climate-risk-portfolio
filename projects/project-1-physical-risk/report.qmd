@@ -88,20 +88,24 @@ n_frontier_2050_rcp85 <- sum(
 
 ## Impact Summary
 
+::: {.callout-warning appearance="simple"}
+**Data note: the portfolio and its flood zones are illustrative.** The 50 assets are made up, and their flood zones should not be read as Environment Agency data. On 28 December 2026 the zones were compared with the agency's Flood Map for Planning: 18 of the 42 assets in England had the same zone at their coordinates and 24 did not. The map does not cover the 8 assets in Scotland. The damage ratios were also set by hand. The results show the method and are not findings about real places.
+:::
+
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 
 ::: {.callout-note appearance="simple"}
 ### Assets at Insurability Frontier
 **`r n_frontier` assets — £`r round(gbp_frontier/1e6, 0)`m AUM**
 
-EA Flood Zone 3, excluded from Flood Re. At risk of insurance withdrawal by 2030 under RCP8.5.
+Flood Zone 3 (illustrative), excluded from Flood Re. At risk of insurance withdrawal by 2030 under RCP8.5.
 :::
 
 ::: {.callout-note appearance="simple"}
 ### Protection Gap Quantified
 **£`r round(total_uninsured/1e6, 1)`m uninsured exposure**
 
-`r pct_uninsured_total`% of total at-risk economic exposure — above Swiss Re sigma 2024 global average of 57%.
+`r pct_uninsured_total`% of total at-risk economic exposure — against 57% of global disaster losses in 2024 (Swiss Re sigma 1/2025).
 :::
 
 ::: {.callout-note appearance="simple"}
@@ -114,19 +118,19 @@ Under UKCP18 RCP8.5 — up from `r n_frontier` currently. Protection gap grows m
 </div>
 
 ::: {.section-lede}
-This report quantifies climate-driven physical risk across a £5bn synthetic UK institutional portfolio, identifying where the commercial insurance market is structurally retreating and how that protection gap compounds under UKCP18 warming scenarios. Using Environment Agency Flood Zone data, UKCP18 RCP4.5 and RCP8.5 projections, and Swiss Re sigma 2024 penetration benchmarks, the analysis produces asset-level risk scores, an interactive spatial exposure map, and a protection gap projection to 2050 — structured as a TCFD-aligned consulting deliverable.
+This report quantifies climate-driven physical risk across a £5bn synthetic UK institutional portfolio, identifying where the commercial insurance market is structurally retreating and how that protection gap compounds under UKCP18 warming scenarios. Using illustrative flood zones that follow Environment Agency definitions, UKCP18 RCP4.5 and RCP8.5 projections, and Swiss Re sigma penetration benchmarks, the analysis produces asset-level risk scores, an interactive spatial exposure map, and a protection gap projection to 2050 — structured as a TCFD-aligned consulting deliverable.
 :::
 
 ::: {.callout-important appearance="simple"}
 **Key Findings**
 
-- £`r round(gbp_frontier/1e6, 0)`m of AUM is at the insurability frontier — assets in EA Flood Zone 3 where Flood Re explicitly does not apply and commercial market pricing is economically prohibitive
+- £`r round(gbp_frontier/1e6, 0)`m of AUM is at the insurability frontier — assets in Flood Zone 3 (illustrative) where Flood Re explicitly does not apply and commercial market pricing is economically prohibitive
 - The portfolio's expected annual loss (EAL) is £`r round(gbp_expected_loss/1e6, 1)`m — a quantitative TCFD Metrics & Targets indicator; `r pct_high_risk`% of assets (`r n_high_risk` of `r n_assets_total`) rated High Risk or Frontier
 - Under RCP8.5 at 2050, `r n_frontier_2050_rcp85` assets cross the insurability threshold — more than double the current count — requiring proactive portfolio reweighting now
 :::
 
 ::: {.callout-note appearance="simple"}
-**Methods & tools:** GIS/spatial analysis (sf, leaflet, EA WFS API) · Physical risk scoring (TCFD-aligned, NaFRA2 methodology) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
+**Methods & tools:** Spatial mapping (sf, leaflet) · Physical risk scoring (TCFD-aligned, weights chosen for this project) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
 :::
 
 ## Executive Summary
@@ -158,7 +162,7 @@ cat(paste0(
 :::
 
 ::: {.callout-warning title="Key Recommendations" appearance="simple"}
-1. **[Strategy]** Conduct asset-level insurance renewal review for all EA Flood Zone 3 assets before next policy cycle — insurance withdrawal risk is material under RCP8.5 by 2030.
+1. **[Strategy]** Conduct asset-level insurance renewal review for all Flood Zone 3 assets before next policy cycle — insurance withdrawal risk is material under RCP8.5 by 2030.
 2. **[Risk Management]** Impose a sector weight cap of 20% on Infrastructure in flood-exposed regions (Thames Estuary, Humber); current concentration amplifies systemic loss scenarios.
 3. **[Metrics & Targets]** Disclose expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) as a TCFD Metrics & Targets quantitative indicator in the next annual climate risk report.
 4. **[Strategy]** Engage Flood Re transition pathway for any residential-adjacent mixed-use assets in Zone 3 — commercial flood cover is not eligible for Flood Re; portfolio may be carrying unpriced residual risk.
@@ -241,22 +245,22 @@ Three recent UK flood events demonstrate the loss magnitudes that assets in this
 
 *Sources: Swiss Re sigma 2024 (economic losses); ABI press releases (insured losses). 2007 figures adjusted to 2023 prices using ONS CPI index.*
 
-The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured/economic) — unusually high for flood events globally, where Swiss Re sigma 2024 places the global average around 43%. This high penetration rate reflects the maturity of UK household flood cover; commercial property penetration is structurally lower, with ABI estimating approximately 40-50% of UK commercial flood losses uninsured — a gap this analysis quantifies for the portfolio.
+The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured/economic) — unusually high by global standards: about 43% of all disaster losses in 2024 were insured (Swiss Re sigma 1/2025). This high penetration rate reflects the maturity of UK household flood cover; commercial property penetration is structurally lower, with ABI estimating approximately 40-50% of UK commercial flood losses uninsured — a gap this analysis quantifies for the portfolio.
 
 ::: {.callout-note title="TCFD & Regulatory Context" appearance="minimal"}
-**Physical Risk Framing:** This assessment follows TCFD recommendations for physical risk disclosure — specifically the requirement to assess climate-related risks over multiple time horizons (2030, 2050) under representative climate scenarios. The PRA's Supervisory Statement SS3/19 (*Enhancing banks' and insurers' approaches to managing the financial risks from climate change*, updated November 2024) sets out supervisory expectations for regulated entities to quantify physical risk exposures in a manner consistent with this analysis. Assets in EA Flood Zone 3 are specifically flagged as requiring enhanced due diligence under PRA guidance.
+**Physical Risk Framing:** This assessment follows TCFD recommendations for physical risk disclosure — specifically the requirement to assess climate-related risks over multiple time horizons (2030, 2050) under representative climate scenarios. The PRA's Supervisory Statement SS3/19 (*Enhancing banks' and insurers' approaches to managing the financial risks from climate change*, updated November 2024) sets out supervisory expectations for regulated entities to quantify physical risk exposures in a manner consistent with this analysis. SS3/19 does not name flood zones; using Zone 3 as a threshold is this report's own choice. SS5/25 replaced SS3/19 on 3 December 2025.
 :::
 
 ## 2. Hazard Assessment
 
 ::: {.section-lede}
-Each of the 50 portfolio assets is scored on three physical hazard dimensions: fluvial/surface flood risk (drawn from EA Flood Zone membership), chronic heat stress (drawn from UKCP18 regional temperature projections), and coastal inundation exposure (drawn from EA coastal flood boundaries and regional proximity). These are combined into a single weighted composite score on a 0-5 scale.
+Each of the 50 portfolio assets is scored on three physical hazard dimensions: fluvial/surface flood risk (from illustrative flood zones that follow EA definitions), chronic heat stress (drawn from UKCP18 regional temperature projections), and coastal inundation exposure (scored by region). These are combined into a single weighted composite score on a 0-5 scale.
 :::
 
 ::: {.callout-note title="Weighting Rationale" appearance="minimal"}
 **Flood: 50% | Heat: 30% | Coastal: 20%**
 
-Weights reflect the UK loss dominance hierarchy established in Swiss Re sigma reports and ABI industry data. Flood is the primary UK physical risk driver — UK flood events have accounted for an average of 63% of total insured weather losses over the past 20 years (Swiss Re sigma 2024). Heat stress has materially higher loss costs in southern UK and is increasing faster under both RCP pathways. Coastal inundation affects fewer inland assets but carries the highest tail severity due to sea level rise non-linearity under RCP8.5. The 50/30/20 split is consistent with NaFRA2 (National Flood Risk Assessment 2) sectoral priority ordering.
+Weights reflect the UK loss dominance hierarchy established in Swiss Re sigma reports and ABI industry data. Flood is the primary UK physical risk driver — UK flood events have accounted for an average of 63% of total insured weather losses over the past 20 years (Swiss Re sigma 2024). Heat stress has materially higher loss costs in southern UK and is increasing faster under both RCP pathways. Coastal inundation affects fewer inland assets but carries the highest tail severity due to sea level rise non-linearity under RCP8.5. The 50/30/20 split was chosen for this project.
 :::
 
 ### 2.1 Hazard Sub-Scores by Asset
@@ -269,7 +273,7 @@ hazard_display <- portfolio_scored %>%
     `Asset`         = asset_name,
     `Sector`        = sector,
     `Region`        = region,
-    `EA Flood Zone` = flood_zone,
+    `Flood Zone (illustrative)` = flood_zone,
     `Flood (50%)`   = flood_score,
     `Heat (30%)`    = heat_score,
     `Coastal (20%)` = coastal_score,
@@ -346,14 +350,14 @@ ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
   labs(title = "Sector Hazard Profile",
        subtitle = "Mean composite score | bars = min-max range | labels = frontier asset count",
        x = NULL, y = "Composite Hazard Score (0-5)",
-       caption = "Source: EA Flood Zones + UKCP18 regional proxies + author scoring") +
+       caption = "Source: illustrative flood zones + UKCP18 regional proxies + author scoring") +
   theme_climate_risk()
 ```
 
 ## 3. Spatial Exposure Analysis
 
 ::: {.section-lede}
-The map below shows all 50 portfolio assets overlaid on Environment Agency Flood Zone 2 (1-in-200yr or worse) and Flood Zone 3 (1-in-100yr or worse) boundaries. Asset markers are coloured by sector; marker size encodes risk category. Use layer controls to filter by flood zone or sector group.
+The map below shows all 50 portfolio assets. Asset markers are coloured by sector; marker size encodes risk category. Flood zone boundaries are not drawn, and the zone listed for each asset is illustrative.
 :::
 
 ```{r leaflet-map}
@@ -380,7 +384,7 @@ portfolio_scored_map <- portfolio_scored %>%
       "<strong>", asset_name, "</strong><br>",
       "<span style='color:#555'>", sector, " | ", region, "</span><br>",
       "Composite Score: <strong>", round(composite_score, 1), "/5.0</strong><br>",
-      "EA Flood Zone: <strong>", flood_zone, "</strong><br>",
+      "Flood Zone (illustrative): <strong>", flood_zone, "</strong><br>",
       "Insurability: <strong style='color:",
         ifelse(insurability_status %in% c("Frontier", "High Risk"), "#C0392B", "#2E86AB"),
         "'>", insurability_status, "</strong>"
@@ -458,7 +462,7 @@ m
 ```
 
 ::: {.callout-note title="Map Notes" appearance="minimal"}
-Marker colour = sector. Marker size = risk category (larger = higher risk). EA Flood Zone polygons are shown as semi-transparent overlays — use the layer control (top-right) to toggle between Zone 2 and Zone 3 boundaries, or to filter asset display by sector. Flood zone data: Environment Agency Flood Map for Planning (WFS endpoint, accessed 2026). If WFS data was unavailable at pipeline run time, flood zone overlays will not display; asset markers will still show scored risk categories.
+Marker colour = sector. Marker size = risk category (larger = higher risk). Flood zone boundaries are not drawn on this map, and the zone listed for each asset is illustrative (see data note).
 :::
 
 ## 4. Risk Scoring
@@ -481,7 +485,7 @@ ggplot(portfolio_scored, aes(x = composite_score, fill = risk_category)) +
        subtitle = paste0(sum(portfolio_scored$risk_category %in% c("High","Frontier")),
                          " of 50 assets rated High or Frontier"),
        x = "Composite Hazard Score (0-5)", y = "Number of Assets",
-       caption = "Source: EA Flood Zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
+       caption = "Source: illustrative flood zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
   theme_climate_risk()
 ```
 
@@ -515,7 +519,7 @@ An asset is classified as 'Frontier' when it meets both the regulatory anchor (E
 :::
 
 ::: {.callout-warning title="Dual-Anchor Threshold Explained" appearance="minimal"}
-**Regulatory anchor:** EA Flood Zone 3 membership signals that a 1-in-100yr flood event is the local design standard — meaning the asset has at least 1% annual probability of being inundated. This is the threshold at which the PRA expects insurers and lenders to apply heightened scrutiny.
+**Regulatory anchor:** EA Flood Zone 3 membership signals that a 1-in-100yr flood event is the local design standard — meaning the asset has at least 1% annual probability of being inundated. This report uses it as the threshold for closer review; it is not a PRA threshold.
 
 **Economic anchor:** When estimated annual flood insurance premiums exceed ~1% of asset value, commercial insurers typically begin withdrawing standard cover or applying sub-limits. This threshold aligns with observed commercial market behaviour reported in ABI market bulletins and Lloyd's of London underwriting guidance. Flood Re covers residential properties only; commercial assets at this cost level have no backstop.
 
@@ -526,7 +530,7 @@ An asset is classified as 'Frontier' when it meets both the regulatory anchor (E
 frontier_assets <- portfolio_scored %>%
   filter(insurability_status == "Frontier") %>%
   select(`Asset` = asset_name, `Sector` = sector, `Region` = region,
-         `EA Zone` = flood_zone, `Composite` = composite_score,
+         `Flood Zone (illustrative)` = flood_zone, `Composite` = composite_score,
          `Est. Premium (% value)` = est_annual_premium_pct,
          `Est. Annual Premium (£M)` = est_annual_premium_gbp) %>%
   mutate(
@@ -669,7 +673,7 @@ ggplot(top10_loss, aes(x = reorder(asset_name, expected_loss_m), y = expected_lo
   labs(title = "Top 10 Assets by Risk-Adjusted Expected Annual Loss",
        subtitle = "Expected loss = asset value \u00d7 damage ratio \u00d7 AEP (1-in-100yr event probability)",
        x = NULL, y = "Expected Annual Loss (\u00a3M)",
-       caption = "Source: EA flood zone AEP definitions; sector damage ratios from UK Multi-Coloured Manual") +
+       caption = "Source: EA flood zone AEP definitions; illustrative flood zones and sector damage ratios") +
   theme_climate_risk()
 ```
 
@@ -724,7 +728,7 @@ ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
   labs(title = "Total Expected Annual Loss by Region",
        subtitle = "Labels show frontier asset count per region",
        x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
-       caption = "Source: Composite of EA flood zones, UKCP18 regional proxies, and sector damage ratios") +
+       caption = "Source: illustrative flood zones, UKCP18 regional proxies and illustrative sector damage ratios") +
   theme_climate_risk()
 ```
 
@@ -737,17 +741,17 @@ The protection gap measures the difference between total economic exposure to fl
 ::: {.callout-note title="Protection Gap Methodology" appearance="minimal"}
 **Insurance penetration rates are segmented by composite hazard score band**, not applied as a flat portfolio average. This prevents the overall average from obscuring where the gap concentrates. Rates are calibrated to:
 
-- **Swiss Re sigma 2024**: Global average of ~57% of economic flood losses uninsured; UK above-average penetration due to household market maturity
+- **Swiss Re sigma 1/2025**: 57% of global disaster losses in 2024 were uninsured (all perils, not flood alone); UK above-average penetration due to household market maturity
 - **ABI / Flood Re market data**: UK commercial flood insurance penetration estimated at 40-50% for standard risk; materially lower for Zone 3 assets where premiums exceed commercial viability thresholds
 
 | Risk Band | Composite Score | Uninsured Rate | Rationale |
 |---|---|---|---|
 | Low | < 2.0 | 30% | Below Zone 2 threshold; standard commercial cover available |
 | Medium | 2.0 – 3.0 | 45% | Zone 2 or equivalent; standard cover but sub-limits emerging |
-| High | 3.0 – 4.0 | 58% | Swiss Re sigma global average; commercial sub-limits common |
+| High | 3.0 – 4.0 | 58% | Near the 57% in Swiss Re sigma 1/2025; commercial sub-limits common |
 | Frontier | \u2265 4.0 | 72% | Zone 3 + premium > 1% trigger; market withdrawal documented |
 
-*Sources: Swiss Re sigma 2024 (global uninsured benchmarks); ABI Motor, Home and Commercial Property Statistics 2023; Flood Re Annual Report 2025.*
+*Sources: Swiss Re sigma 1/2025 (global uninsured share); ABI Motor, Home and Commercial Property Statistics 2023; Flood Re Annual Report 2025.*
 :::
 
 ```{r protection-gap-calc}
@@ -800,7 +804,7 @@ cat(paste0(
   "<div style='color:", climate_colours$text_dark, "; margin-bottom:0.5rem;'>",
   round(pct_uninsured_total, 1), "% of total at-risk economic exposure (",
   "\u00a3", round(total_economic_exposure/1e6, 1), "M) is uninsured ",
-  "— compared to Swiss Re sigma 2024 global average of 57%.</div>"
+  "— compared with 57% of global disaster losses in 2024 (Swiss Re sigma 1/2025).</div>"
 ))
 ```
 
@@ -916,7 +920,7 @@ fig_gap
 ```
 
 ::: {.callout-note title="Projection Methodology" appearance="minimal"}
-Forward protection gap estimates apply UKCP18 flood intensity multipliers (RCP4.5: 1.10\u00d7 at 2030, 1.20\u00d7 at 2050; RCP8.5: 1.15\u00d7 at 2030, 1.40\u00d7 at 2050) to the composite hazard scores, causing assets to migrate across risk bands. Higher risk bands carry higher uninsured rates — so the projected gap is driven both by increased loss severity (damage ratios) and by market withdrawal from elevated-risk assets. This produces a conservative estimate: it does not account for insurance market repricing, which could widen the gap faster than physical risk alone. All projected values are rounded to the nearest \u00a30.1M. Source: UKCP18 Temperature Factsheet (Met Office 2018); NaFRA2 flood intensity-temperature relationships (EA 2023).
+Forward protection gap estimates apply UKCP18 flood intensity multipliers (RCP4.5: 1.10\u00d7 at 2030, 1.20\u00d7 at 2050; RCP8.5: 1.15\u00d7 at 2030, 1.40\u00d7 at 2050) to the composite hazard scores, causing assets to migrate across risk bands. Higher risk bands carry higher uninsured rates — so the projected gap is driven both by increased loss severity (damage ratios) and by market withdrawal from elevated-risk assets. This produces a conservative estimate: it does not account for insurance market repricing, which could widen the gap faster than physical risk alone. All projected values are rounded to the nearest \u00a30.1M. The multipliers are illustrative; UKCP18 (Met Office 2018) gives the temperature context.
 :::
 
 ## 8. Recommendations
@@ -929,7 +933,7 @@ Six recommendations are presented in order of risk-adjusted urgency. Each is tag
 
 | # | Recommendation | TCFD Pillar | Priority | Timeline |
 |---|---|---|---|---|
-| 1 | Conduct insurance renewal review for all EA Zone 3 assets | Risk Management | High | Near-term |
+| 1 | Conduct insurance renewal review for all Flood Zone 3 assets | Risk Management | High | Near-term |
 | 2 | Impose sector weight cap on flood-exposed Infrastructure | Strategy | High | Near-term |
 | 3 | Disclose expected annual loss as TCFD Metrics & Targets KPI | Metrics & Targets | High | Near-term |
 | 4 | Engage Flood Re transition pathway for Zone 3 mixed-use assets | Risk Management | Medium | Medium-term |
@@ -939,9 +943,9 @@ Six recommendations are presented in order of risk-adjusted urgency. Each is tag
 ---
 
 ::: {.callout-important title="R1 [Risk Management] | Priority: HIGH | Near-term" appearance="simple"}
-**Conduct asset-level insurance renewal review for all assets in EA Flood Zone 3.**
+**Conduct asset-level insurance renewal review for all assets in Flood Zone 3 (illustrative).**
 
-Several portfolio assets are classified as Frontier — meeting both the EA Zone 3 regulatory threshold and the economic anchor of estimated annual premiums exceeding 1% of asset value. Commercial flood cover for these assets is not backed by Flood Re and is exposed to full market pricing. Insurance renewal risk is material under RCP8.5 as early as 2030. **Action:** Commission a line-by-line insurance review for all Zone 3 assets before the next annual policy renewal cycle. Engage brokers on parametric alternatives where standard cover sub-limits are applied.
+Several portfolio assets are classified as Frontier — meeting both the Flood Zone 3 threshold and the economic anchor of estimated annual premiums exceeding 1% of asset value. Commercial flood cover for these assets is not backed by Flood Re and is exposed to full market pricing. Insurance renewal risk is material under RCP8.5 as early as 2030. **Action:** Commission a line-by-line insurance review for all Zone 3 assets before the next annual policy renewal cycle. Engage brokers on parametric alternatives where standard cover sub-limits are applied.
 :::
 
 ::: {.callout-important title="R2 [Strategy] | Priority: HIGH | Near-term" appearance="simple"}
@@ -953,7 +957,7 @@ Infrastructure is the largest sector by value (44% of AUM) and carries the highe
 ::: {.callout-important title="R3 [Metrics & Targets] | Priority: HIGH | Near-term" appearance="simple"}
 **Disclose expected annual loss (EAL) as a quantitative TCFD Metrics & Targets indicator.**
 
-The portfolio's risk-adjusted expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) is a decision-useful metric suitable for TCFD disclosure under Metrics & Targets pillar recommendations. PRA SS3/19 (updated November 2024) expects regulated firms to disclose quantitative physical risk metrics. **Action:** Include EAL, % high-risk assets, and protection gap £M in the next annual TCFD climate disclosure report. Set a target trajectory to reduce EAL by 15% by 2030 through portfolio reweighting and asset-level risk reduction.
+The portfolio's risk-adjusted expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) is a decision-useful metric suitable for TCFD disclosure under Metrics & Targets pillar recommendations. PRA SS3/19 §3.19 asked firms to consider disclosing how climate-related financial risks are built into their governance and risk management. **Action:** Include EAL, % high-risk assets, and protection gap £M in the next annual TCFD climate disclosure report. Set a target trajectory to reduce EAL by 15% by 2030 through portfolio reweighting and asset-level risk reduction.
 :::
 
 ::: {.callout-warning title="R4 [Risk Management] | Priority: MEDIUM | Medium-term" appearance="simple"}
@@ -978,11 +982,11 @@ Under RCP8.5 at 2050, `r sum(portfolio_scenarios$year == 2050 & portfolio_scenar
 
 ### A1. Hazard Scoring Methodology
 
-**Flood score (50% weight):** Based on EA Flood Zone membership. Zone 3 (≥1% AEP) scores 5/5; Zone 2 (0.1–1% AEP) scores 3/5; Zone 1 (<0.1% AEP) scores 1/5. Source: EA Flood Map for Planning technical definitions (WPS-001).
+**Flood score (50% weight):** Based on each asset's illustrative flood zone, using EA zone definitions. Zone 3 (≥1% AEP) scores 5/5; Zone 2 (0.1–1% AEP) scores 3/5; Zone 1 (<0.1% AEP) scores 1/5. Source: EA Flood Map for Planning technical definitions (WPS-001).
 
 **Heat score (30% weight):** Assigned by region using UKCP18 Temperature Factsheet relative sensitivity. South-east and South-west (Thames Estuary, Somerset Levels) score 3/5; North-east (Humber) and Midlands/Central (Other England) score 2/5; Scotland scores 1/5. Full spatial precision would require per-asset interpolation of the UKCP18 25km grid — documented as a v2 enhancement.
 
-**Coastal score (20% weight):** Assigned by region using EA Coastal Flood Boundary proximity proxy. Estuarine regions (Thames, Humber) score 4/5; low-lying coastal hinterland (Somerset) scores 3/5; exposed coastline (Scotland) scores 5/5; inland regions score 1/5.
+**Coastal score (20% weight):** Assigned by region as a simple proxy for coastal exposure; not taken from EA data. Estuarine regions (Thames, Humber) score 4/5; low-lying coastal hinterland (Somerset) scores 3/5; exposed coastline (Scotland) scores 5/5; inland regions score 1/5.
 
 **Composite formula:** `composite = (flood × 0.5) + (heat × 0.3) + (coastal × 0.2)`. Range: 0-5 (continuous). Risk categories: Low (<2.0), Medium (2.0–3.0), High (3.0–4.0), Frontier (≥4.0).
 
@@ -998,7 +1002,7 @@ For this analysis, Zone 3 assets are assigned 1% AEP (1-in-100yr) as the conserv
 
 ### A3. Damage Ratios
 
-Sector-specific damage ratios express the fraction of asset value at risk at the 1-in-100yr flood event. Derived from UK Multi-Coloured Manual (Penning-Rowsell et al. 2023) and JBA Consulting sector depth-damage curve summaries:
+Sector-specific damage ratios express the fraction of asset value at risk at the 1-in-100yr flood event. These are illustrative values set by hand. They have not been traced to a published table; the standard UK reference is the Multi-Coloured Manual (Flood Hazard Research Centre, Middlesex University):
 
 | Sector | Zone 1 | Zone 2 | Zone 3 |
 |--------|--------|--------|--------|
@@ -1014,7 +1018,7 @@ Expected annual loss = asset value × damage ratio × AEP. This is the risk-adju
 
 The dual-anchor approach follows industry precedent:
 
-1. **Regulatory anchor:** EA Flood Zone 3 membership (≥1% AEP) — PRA SS3/19 threshold for heightened physical risk scrutiny
+1. **Regulatory anchor:** Flood Zone 3 membership (≥1% AEP) — this report's own threshold for closer review
 2. **Economic anchor:** Estimated annual premium exceeding ~1% of asset value — proxy for commercial market retreat, consistent with Lloyd's underwriting guidance on commercial flood limits
 
 Assets meeting both anchors are classified 'Frontier'. Assets meeting only one anchor are 'High Risk'. Neither anchor breached = 'Standard' or 'Standard — Elevated' based on composite score.
@@ -1024,7 +1028,7 @@ Assets meeting both anchors are classified 'Frontier'. Assets meeting only one a
 ```{r appendix-ukcp18-table}
 knitr::kable(ukcp18, col.names = c("Scenario", "Year", "Temp Uplift (°C)",
              "Flood Intensity Multiplier", "Source Note"),
-             caption = "UKCP18 proxy table used for scenario projections")
+             caption = "UKCP18 proxy table used for scenario projections. The source note refers to temperature; the flood multipliers are illustrative.")
 ```
 
 ### A6. Protection Gap Penetration Rates
@@ -1033,7 +1037,7 @@ knitr::kable(ukcp18, col.names = c("Scenario", "Year", "Temp Uplift (°C)",
 |-----------|-------------|----------------|-------------|
 | Low | < 2.0 | 30% | Below Swiss Re sigma global average; standard UK commercial flood cover available |
 | Medium | 2.0–3.0 | 45% | Swiss Re global average minus UK household market uplift |
-| High | 3.0–4.0 | 58% | Swiss Re sigma 2024 global average (~57%) |
+| High | 3.0–4.0 | 58% | Near the global uninsured share of 57% (Swiss Re sigma 1/2025) |
 | Frontier | ≥ 4.0 | 72% | Above global average; reflects commercial market retreat in Zone 3 |
 
 ## 9. Limitations
@@ -1044,10 +1048,10 @@ All material analytical constraints are disclosed below, consistent with PRA SS3
 
 | Limitation | Implication | How Addressed |
 |---|---|---|
-| **Synthetic portfolio** | Asset coordinates are modelled, not real assets; sector allocation is illustrative | All coordinates validated against EA flood zone spatial boundaries; findings are directionally correct for the asset type/region combinations represented |
+| **Synthetic portfolio** | Asset coordinates are modelled, not real assets; sector allocation is illustrative | Findings show the method and are not about real places |
 | **UKCP18 proxy values** | Temperature uplift values taken from factsheet central estimates (50th percentile), not the full probabilistic netCDF ensemble | Conservative proxy — full probabilistic range would show wider uncertainty bounds; limitations note present in each projection section |
-| **EA WFS availability** | WFS endpoint may be temporarily unavailable; fallback assigns Zone 1 (lowest risk) | tryCatch fallback in data_prep.R prevents pipeline failure; if fallback triggered, flood zone assignments are conservative underestimates — results should be rerun with live data |
-| **Sector damage ratios** | Damage ratios derived from UK Multi-Coloured Manual sector-level averages, not asset-specific depth-damage curves | Asset-specific curves would require site surveys and LiDAR data; sector averages introduce ±30% uncertainty in expected loss estimates |
+| **Illustrative flood zones** | On 28 December 2026, 18 of the 42 assets in England had the same zone in the EA map at their coordinates and 24 did not; the map does not cover the 8 in Scotland. Scores, frontier status and losses would change with real zones | Zones come from a stored file, flood_zones_ea.csv. Replace them with a lookup in the EA map, and in SEPA's map for Scotland, before relying on any asset result |
+| **Sector damage ratios** | Damage ratios are illustrative values set by hand, not taken from published depth-damage curves | Asset-specific curves would require site surveys and LiDAR data; the uncertainty in the loss estimates has not been measured |
 | **Protection gap penetration rates** | Uninsured rates are benchmarked to Swiss Re sigma global averages and ABI UK market data — not policy-by-policy coverage data | Rates segmented by risk band to partially address heterogeneity; actual gap will vary by asset type, policy terms, and market conditions |
 | **Flood Re scope** | Flood Re covers residential properties only — commercial assets in this portfolio are not eligible | Explicitly noted in Section 7; commercial protection gap is likely understated if any assets have residential components |
 | **Coastal inundation scoring** | Coastal scores use regional proximity proxy, not EA coastal flood boundary polygons | EA coastal flood zone GeoJSON could replace the proxy; documented as a methodological enhancement in future versions |
@@ -1055,19 +1059,21 @@ All material analytical constraints are disclosed below, consistent with PRA SS3
 ## 10. Data Sources
 
 ::: {.section-lede}
-All data is sourced exclusively from official UK and international institutions. No proprietary data sources are used.
+The portfolio, its flood zones and the damage ratios are illustrative and were set by hand. The sources below gave definitions, benchmarks and context. Some are open government publications; others can be read freely but are not openly licensed.
 :::
 
 | Source | Dataset | Vintage | Access URL | Access Method |
 |---|---|---|---|---|
-| Environment Agency | Flood Map for Planning — Flood Zones 2 & 3 | 2023 | environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/wfs | WFS API via sf::read_sf() with bbox filter |
+| Environment Agency | Flood Map for Planning — definitions of Flood Zones 2 & 3 | 2025 | environment.data.gov.uk/dataset/04532375-a198-476e-985e-0579a0a11b47 | Definitions, and the check of 28 December 2026 |
 | Met Office / UKCP18 | UK Climate Projections 2018 — Temperature Factsheet | 2018 | ukclimateprojections.metoffice.gov.uk | Published PDF (central estimates manually entered as proxy table) |
-| Swiss Re Institute | sigma 2024: Natural Catastrophes in 2023 | 2024 | sigma-explorer.com | Published report (open access) |
+| Swiss Re Institute | sigma 1/2024 (natural catastrophes in 2023) and sigma 1/2025 (losses in 2024) | 2024, 2025 | sigma-explorer.com | Published report (open access) |
 | Association of British Insurers | UK Insurance Market Statistics 2023 | 2023 | abi.org.uk/data-and-resources | Published report (open access) |
 | Flood Re | Annual Report 2024-25 | 2025 | floodre.co.uk | Published PDF (open access) |
-| Environment Agency | National Flood Risk Assessment 2 (NaFRA2) | 2023 | gov.uk/government/publications | Published report + GIS outputs (open access) |
-| Penning-Rowsell et al. | The Benefits of Flood and Coastal Risk Management (UK Multi-Coloured Manual) | 2023 | mdxpressupdates.co.uk | Published manual (institutional access) |
+| Environment Agency | New National Flood Risk Assessment (NaFRA) | 2024 | gov.uk/government/publications | Context only; not used in the scores |
+| Flood Hazard Research Centre, Middlesex University | Multi-Coloured Manual | — | mcm-online.co.uk | Named as the standard reference; the damage ratios here are not traced to it |
+
+**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Flood Map for Planning: © Environment Agency copyright and/or database right 2025. All rights reserved. UKCP18: Met Office, Crown copyright. This repository's MIT licence covers its code, not data or publications by others.
 
 ::: {.report-footer}
-UK Climate Risk Consulting Portfolio Suite | Physical Risk & the Insurability Frontier | Prepared using R, Quarto, and official UK open data | <span class="tcfd-badge">TCFD-Aligned Framework</span>
+UK Climate Risk Consulting Portfolio Suite | Physical Risk & the Insurability Frontier | Prepared using R, Quarto and an illustrative portfolio | <span class="tcfd-badge">TCFD-Aligned Framework</span>
 :::
