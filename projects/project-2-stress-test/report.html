@@ -5648,7 +5648,7 @@ color: #333;
   <li><a href="#a.1-ngfs-scenario-parameter-table" id="toc-a.1-ngfs-scenario-parameter-table" class="nav-link" data-scroll-target="#a.1-ngfs-scenario-parameter-table">A.1 NGFS Scenario Parameter Table</a></li>
   <li><a href="#a.2-sector-parameter-table" id="toc-a.2-sector-parameter-table" class="nav-link" data-scroll-target="#a.2-sector-parameter-table">A.2 Sector Parameter Table</a></li>
   <li><a href="#a.3-transmission-chain-formula-reference" id="toc-a.3-transmission-chain-formula-reference" class="nav-link" data-scroll-target="#a.3-transmission-chain-formula-reference">A.3 Transmission Chain Formula Reference</a></li>
-  <li><a href="#a.4-calibration-validation" id="toc-a.4-calibration-validation" class="nav-link" data-scroll-target="#a.4-calibration-validation">A.4 Calibration Validation</a></li>
+  <li><a href="#a.4-calibration-check" id="toc-a.4-calibration-check" class="nav-link" data-scroll-target="#a.4-calibration-check">A.4 Calibration Check</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -5688,6 +5688,16 @@ TCFD-Aligned Framework
 </div>
 <section id="impact-summary" class="level2">
 <h2 class="anchored" data-anchor-id="impact-summary">Impact Summary</h2>
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Data note: the bank, its loans and the scenario numbers are illustrative.</strong> Meridian Bank and its 70 loans are made up. The carbon prices, hazard multipliers and default rates were set by hand; they are not outputs from the NGFS or the Bank of England. The model was tuned so that the fall in CET1 lands in a 3–5pp range chosen for this project. The Bank’s CBES results do not give a CET1 range, so this is not independent validation.</p>
+</div>
+</div>
+</div>
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -5700,7 +5710,7 @@ CET1 Drawdown — Worst Case
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>3.5pp (Hot House 2050)</strong></p>
-<p>CET1 ratio falls from 14.2% to 10.7%. Within BoE CBES 2022 published range of 3–5pp — calibration validated.</p>
+<p>CET1 ratio falls from 14.2% to 10.7%. Inside the 3–5pp range the model was tuned to reach (see data note).</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -5733,7 +5743,7 @@ LTV Covenant Stress
 </div>
 </div>
 <div class="section-lede">
-<p>This report stress tests a £10.7bn synthetic commercial loan book under three NGFS climate pathways (Orderly, Disorderly, Hot House World), replicating the Bank of England’s 2022 Climate Biennial Exploratory Scenario (CBES) five-channel transmission methodology. Results are structured as a TCFD four-pillar disclosure — Governance, Strategy, Risk Management, and Metrics &amp; Targets — and validated against BoE CBES 2022 published aggregate findings. The analysis provides an end-to-end demonstration of how physical and transition risk channels transmit through a UK commercial lending book to erode CET1 capital ratios.</p>
+<p>This report stress tests a £10.7bn synthetic commercial loan book under three NGFS climate pathways (Orderly, Disorderly, Hot House World), replicating the Bank of England’s 2022 Climate Biennial Exploratory Scenario (CBES) five-channel transmission methodology. Results are structured as a TCFD four-pillar disclosure — Governance, Strategy, Risk Management, and Metrics &amp; Targets — and compared with BoE CBES 2022 findings where the Bank published a figure. The analysis provides an end-to-end demonstration of how physical and transition risk channels transmit through a UK commercial lending book to erode CET1 capital ratios.</p>
 </div>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
@@ -5743,9 +5753,9 @@ LTV Covenant Stress
 <div class="callout-body-container">
 <p><strong>Key Findings</strong></p>
 <ul>
-<li>Under Hot House World 2050, CET1 deteriorates by 3.5pp — generating £301m additional expected credit loss. Results validated against BoE CBES 2022 aggregate range (3–5pp drawdown)</li>
+<li>Under Hot House World 2050, CET1 deteriorates by 3.5pp — generating £301m additional expected credit loss. The model was tuned to a 3–5pp range chosen for this project</li>
 <li>34% of the portfolio (24 of 70 loans) is in Energy and Industrial sectors — the sectors with highest transition-risk PD uplift under Disorderly Transition</li>
-<li>14 loans breach LTV covenants under physical risk stress, identifying concrete underwriting improvements required under PRA SS3/19 §3.3</li>
+<li>14 loans breach LTV covenants under physical risk stress, pointing to possible improvements in underwriting (see PRA SS3/19 §3.5)</li>
 </ul>
 </div>
 </div>
@@ -5756,7 +5766,7 @@ LTV Covenant Stress
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Methods &amp; tools:</strong> Climate scenario modelling (NGFS Phase IV, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, CP18/21, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting</p>
+<p><strong>Methods &amp; tools:</strong> Climate scenario modelling (NGFS scenario types, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting</p>
 </div>
 </div>
 </div>
@@ -5781,7 +5791,7 @@ Key Findings
 <li><strong>Expected credit loss increase:</strong> £301m additional ECL under Hot House 2050 vs. £136m under Orderly</li>
 <li><strong>High transition-risk exposure:</strong> 34% of loans (24 of 70) are in Energy and Industrial sectors — the sectors most exposed to carbon price transition costs</li>
 <li><strong>LTV covenant stress:</strong> 20% of loans breach 80% LTV under Hot House World 2050, triggering covenant review obligations</li>
-<li><strong>Regulatory alignment:</strong> Results are consistent with BoE CBES 2022 published aggregate findings; this analysis follows the CBES transmission methodology</li>
+<li><strong>Regulatory alignment:</strong> This analysis is modelled on the CBES transmission approach, but most results differ from the figures the Bank published (Section 4.3)</li>
 </ul>
 </div>
 </div>
@@ -5820,14 +5830,14 @@ Governance Framework
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>PRA alignment:</strong> SS3/19 | <strong>Disclosure framework:</strong> TCFD | <strong>Scenario methodology:</strong> BoE CBES 2022 | <strong>Data sources:</strong> NGFS Phase IV, UKCP18</p>
+<p><strong>PRA alignment:</strong> SS3/19 | <strong>Disclosure framework:</strong> TCFD | <strong>Scenario methodology:</strong> BoE CBES 2022 | <strong>Inputs:</strong> stylised values informed by NGFS and UKCP18</p>
 </div>
 </div>
 </section>
 <section id="strategy" class="level2">
 <h2 class="anchored" data-anchor-id="strategy">2. Strategy</h2>
 <div class="section-lede">
-<p>Meridian Bank’s strategy assessment examines how three distinct climate pathways reshape the operating environment for our commercial lending portfolio over the period 2024–2050. We use NGFS Phase IV scenarios as the basis for our quantitative modelling, calibrated against BoE CBES 2022 published parameters.</p>
+<p>Meridian Bank’s strategy assessment examines how three distinct climate pathways reshape the operating environment for our commercial lending portfolio over the period 2024–2050. We use three NGFS scenario types as the basis for our quantitative modelling. The numbers for each are stylised values set by hand.</p>
 </div>
 <section id="scenario-narratives" class="level3">
 <h3 class="anchored" data-anchor-id="scenario-narratives">2.1 Scenario Narratives</h3>
@@ -5851,7 +5861,7 @@ Scenario Parameters
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>All three scenarios are applied with consistent time horizons: 2030 (near-term), 2040 (medium-term), and 2050 (long-term). Parameter values are drawn from NGFS Phase IV and calibrated against BoE CBES 2022 published ranges. See Technical Appendix for full parameter table.</p>
+<p>All three scenarios are applied with consistent time horizons: 2030 (near-term), 2040 (medium-term), and 2050 (long-term). Parameter values are stylised and set by hand, informed by NGFS scenarios and the BoE CBES 2022. See Technical Appendix for full parameter table.</p>
 </div>
 </div>
 </section>
@@ -6044,37 +6054,37 @@ Scenario Parameters
 <td style="text-align: left;">Annual profit drag (all scenarios)</td>
 <td style="text-align: center;">0% – 3%</td>
 <td style="text-align: center;">10% – 15% (aggregate)</td>
-<td style="text-align: left;">Within BoE range — synthetic portfolio skews corporate; retail mortgage drag excluded</td>
+<td style="text-align: left;">Below the BoE range. The measures differ: this is extra credit loss as a share of lending, not of profit</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Late Action ECL vs Early Action ECL</td>
 <td style="text-align: center;">+77%</td>
 <td style="text-align: center;">+30% (Late Action vs Early Action)</td>
-<td style="text-align: left;">Consistent directionally; Disorderly spike reflects sharp late carbon price</td>
+<td style="text-align: left;">Same direction but larger; this model has a sharp late carbon price</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">High-carbon sector impairment rate (2050)</td>
-<td style="text-align: center;">883%</td>
+<td style="text-align: center;">9%</td>
 <td style="text-align: center;">~35% (mining, manufacturing, transport)</td>
-<td style="text-align: left;">Energy sector in synthetic book calibrated to BoE anchor</td>
+<td style="text-align: left;">Not comparable: this is an average stressed default rate; the BoE figure is a cumulative impairment rate</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Bank impairment rate uplift (Hot House vs baseline)</td>
 <td style="text-align: center;">+392%</td>
 <td style="text-align: center;">~50% above baseline (No Additional Action)</td>
-<td style="text-align: left;">Hot House physical risk channel produces comparable uplift</td>
+<td style="text-align: left;">Much larger than the BoE figure; the physical risk effect in this model is strong</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CET1 drawdown: Hot House 2050</td>
 <td style="text-align: center;">3.5pp (CET1: 10.7%)</td>
-<td style="text-align: center;">~3–5pp (mid-tier banks, aggregate)</td>
-<td style="text-align: left;">Within BoE published range — calibration target met</td>
+<td style="text-align: center;">Not published</td>
+<td style="text-align: left;">Inside the 3–5pp range chosen for this project</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">CET1 drawdown: Orderly 2050</td>
 <td style="text-align: center;">1.6pp (CET1: 12.6%)</td>
-<td style="text-align: center;">~1–2pp (aggregate)</td>
-<td style="text-align: left;">Within BoE published range — calibration target met</td>
+<td style="text-align: center;">Not published</td>
+<td style="text-align: left;">Inside the 1–2.5pp range chosen for this project</td>
 </tr>
 </tbody>
 </table>
@@ -6090,7 +6100,7 @@ Methodology Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Published BoE CBES 2022 aggregate figures represent the average across the UK banking system, not individual firm results. Meridian Bank’s synthetic results are calibrated to be directionally consistent with these aggregates. Differences reflect: (1) our portfolio’s concentration in corporate and CRE lending with no retail mortgage book; (2) stylised transmission parameters that are intentionally conservative relative to NGFS upper bounds; (3) a smaller, more concentrated loan book than the system aggregate.</p>
+<p>Published BoE CBES 2022 aggregate figures represent the average across the UK banking system, not individual firm results. Meridian Bank’s synthetic results were tuned to ranges chosen for this project, so agreement with these aggregates is not independent evidence. Differences reflect: (1) our portfolio’s concentration in corporate and CRE lending with no retail mortgage book; (2) stylised transmission parameters that are intentionally conservative relative to NGFS upper bounds; (3) a smaller, more concentrated loan book than the system aggregate.</p>
 </div>
 </div>
 </section>
@@ -6120,19 +6130,19 @@ Methodology Note
 <td>HIGH</td>
 <td>Revise Energy/Industrial sector concentration limits</td>
 <td>Disorderly 2050: highest transition PD uplift</td>
-<td>SS3/19 §3.2</td>
+<td>SS3/19 §3.3</td>
 </tr>
 <tr class="even">
 <td>HIGH</td>
 <td>Embed LTV covenant climate triggers in credit standards</td>
 <td>14 breaches under HH2050</td>
-<td>SS3/19 §3.3</td>
+<td>SS3/19 §3.5</td>
 </tr>
 <tr class="odd">
 <td>MEDIUM</td>
 <td>Update ICAAP to reflect climate CET1 drawdown range</td>
 <td>3.5pp HH2050 drawdown</td>
-<td>PRA CP18/21</td>
+<td>SS3/19 §3.7</td>
 </tr>
 <tr class="even">
 <td>MEDIUM</td>
@@ -6160,7 +6170,7 @@ REC-01 (HIGH): Revise Sector Concentration Limits for High-Transition-Risk Secto
 <div class="callout-body-container callout-body">
 <p><strong>Finding:</strong> 34% of Meridian Bank’s loan book is concentrated in Energy and Industrial sectors. Under the Disorderly Transition scenario, these sectors face the steepest PD uplift — driven by the abrupt carbon price spike after 2030. Our analysis shows these sectors experiencing the most severe transition channel stress across the three NGFS pathways.</p>
 <p><strong>Action required:</strong> Review and reduce the internal sector concentration limit for combined Energy + Industrial exposure from current levels. A phased limit reduction over a 3-year period allows orderly deleveraging without forced selling. New originations in fossil fuel-linked infrastructure should require a climate transition plan assessment from the borrower.</p>
-<p><strong>PRA alignment:</strong> SS3/19 §3.2 requires firms to assess whether climate risk concentrations are reflected in risk appetite. CP18/21 expects concentration risk from climate scenarios to feed directly into sector limits.</p>
+<p><strong>PRA alignment:</strong> SS3/19 §3.3 expects a firm’s risk appetite statement to include exposure limits and thresholds for climate-related financial risks.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-important callout-titled" title="REC-02 (HIGH): Embed Climate-Linked LTV Covenant Triggers in Credit Standards">
@@ -6175,7 +6185,7 @@ REC-02 (HIGH): Embed Climate-Linked LTV Covenant Triggers in Credit Standards
 <div class="callout-body-container callout-body">
 <p><strong>Finding:</strong> 14 loans (20% of the portfolio) breach the 80% LTV covenant under Hot House World 2050. These breaches are concentrated in Thames Estuary and Humber region CRE and Infrastructure loans — assets with the highest flood exposure. Current credit standards do not incorporate forward-looking physical risk in covenant setting.</p>
 <p><strong>Action required:</strong> For new CRE and Infrastructure originations in high-flood-risk regions (EA Flood Zone 2 or 3), set LTV covenants at a 10–15% discount to current standards to create buffer against physical risk collateral impairment. Include a climate condition review clause allowing re-assessment of LTV covenants if UKCP18 physical risk projections are revised materially upward.</p>
-<p><strong>PRA alignment:</strong> SS3/19 §3.3 expects firms to embed climate risk into credit risk management processes, including underwriting standards.</p>
+<p><strong>PRA alignment:</strong> SS3/19 §3.5 expects firms to address climate-related financial risks through their existing risk management frameworks, in line with their risk appetite.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-warning callout-titled" title="REC-03 (MEDIUM): Incorporate CBES Outputs into ICAAP Capital Planning">
@@ -6190,7 +6200,7 @@ REC-03 (MEDIUM): Incorporate CBES Outputs into ICAAP Capital Planning
 <div class="callout-body-container callout-body">
 <p><strong>Finding:</strong> Under the most severe scenario (Hot House World 2050), Meridian Bank faces a 3.5pp CET1 drawdown, reducing the ratio from 14.2% to 10.7%. While this remains above the PRA’s effective minimum (~8%), the buffer narrows from approximately 6.2pp to 2.7pp — leaving limited room for concurrent credit cycle stress.</p>
 <p><strong>Action required:</strong> Include the climate scenario CET1 drawdown range in the ICAAP as a stress scenario alongside the standard macroeconomic stress tests. A combined climate + macroeconomic stress should be considered given the correlation between climate physical risk and economic slowdown in the Hot House pathway.</p>
-<p><strong>PRA alignment:</strong> PRA CP18/21 (2021) explicitly requires ICAAP to reflect material climate risks. The BoE expects banks to explain how scenario outputs have been used in capital planning.</p>
+<p><strong>PRA alignment:</strong> SS3/19 §3.7 expects firms to include all material climate-related exposures in their ICAAP. SS5/25 replaced SS3/19 on 3 December 2025, so current expectations should be read there. The BoE expects banks to explain how scenario outputs have been used in capital planning.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-warning callout-titled" title="REC-04 (MEDIUM): Enhance TCFD Disclosure with Quantitative Scenario Outputs">
@@ -6204,7 +6214,7 @@ REC-04 (MEDIUM): Enhance TCFD Disclosure with Quantitative Scenario Outputs
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>Finding:</strong> Current public disclosure describes climate risk qualitatively. This analysis provides the quantitative foundation — CET1 trajectories, ECL ranges, and sector PD uplifts — that can be disclosed under TCFD Metrics &amp; Targets. Competitors who have completed CBES-aligned analysis are increasingly publishing quantitative scenario outputs in their Annual Reports.</p>
-<p><strong>Action required:</strong> Publish a TCFD disclosure supplement with the scenario analysis outputs from this report (CET1 trajectory table, sector PD uplift heatmap) alongside qualitative commentary. Disclose the methodology, key assumptions, and the comparison to BoE CBES 2022 aggregate findings. This positions Meridian Bank ahead of FCA mandatory TCFD requirements (LR9.8 for premium listed companies; FCA PS21/23 for asset managers).</p>
+<p><strong>Action required:</strong> Publish a TCFD disclosure supplement with the scenario analysis outputs from this report (CET1 trajectory table, sector PD uplift heatmap) alongside qualitative commentary. Disclose the methodology, key assumptions, and the comparison to BoE CBES 2022 aggregate findings. This positions Meridian Bank ahead of FCA mandatory TCFD requirements (LR9.8 for premium listed companies; FCA PS21/23 for standard listed companies; FCA PS21/24 for asset managers).</p>
 <p><strong>PRA alignment:</strong> PRA expects firms to make progress on climate-related disclosures annually, with quantitative scenario outputs included by 2025.</p>
 </div>
 </div>
@@ -6227,7 +6237,7 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">6. Limitations</h2>
 <div class="section-lede">
-<p>This analysis uses stylised transmission parameters calibrated against BoE CBES published ranges. The following limitations are disclosed for transparency.</p>
+<p>This analysis uses stylised transmission parameters, tuned to target ranges chosen for this project. The following limitations are disclosed for transparency.</p>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -6246,12 +6256,12 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <tr class="odd">
 <td>Synthetic loan book — no real borrower data</td>
 <td>Results illustrate methodology, not actual bank exposure</td>
-<td>Deliberate concentration in high-risk sectors ensures non-trivial stress results; calibration anchored to BoE CBES 2022 published aggregates</td>
+<td>Deliberate concentration in high-risk sectors ensures non-trivial stress results; calibration targets were chosen for this project and are not Bank of England figures</td>
 </tr>
 <tr class="even">
 <td>NGFS parameters are stylised proxies, not IIASA outputs</td>
 <td>Carbon price trajectories simplified relative to full NGFS dataset</td>
-<td>Parameters derived from published NGFS Phase IV ranges (NGFS, 2023); upper bounds intentionally conservative for defensibility</td>
+<td>Values were set by hand, informed by NGFS scenarios; they are not traced to a published NGFS table</td>
 </tr>
 <tr class="odd">
 <td>Single-period transmission — no dynamic feedback</td>
@@ -6266,7 +6276,7 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <tr class="odd">
 <td>Physical hazard uses regional proxy, not asset-level UKCP18</td>
 <td>Collateral impairment estimates are sector averages, not asset-specific</td>
-<td>Physical sensitivity factors referenced to UKCP18 RCP regional ranges; consistent with Phase 1 NaFRA2-derived approach</td>
+<td>Physical sensitivity factors referenced to UKCP18 RCP regional ranges; consistent with the approach in Project 1</td>
 </tr>
 <tr class="even">
 <td>No liability risk channel</td>
@@ -6294,28 +6304,28 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <tbody>
 <tr class="odd">
 <td>Bank of England</td>
-<td>CBES methodology, published aggregate findings, SS3/19, CP18/21</td>
+<td>CBES methodology, published aggregate findings, SS3/19</td>
 <td>Bank of England (2022). <em>Results of the 2021 Climate Biennial Exploratory Scenario (CBES)</em>.</td>
 </tr>
 <tr class="even">
 <td>NGFS</td>
-<td>Scenario narratives, carbon price pathways (Phase IV)</td>
-<td>NGFS (2023). <em>NGFS Scenarios for central banks and supervisors — Phase IV</em>. Network for Greening the Financial System.</td>
+<td>Scenario types. The carbon prices here are stylised, not NGFS outputs</td>
+<td>Network for Greening the Financial System. <em>NGFS Scenarios Portal</em>. www.ngfs.net/ngfs-scenarios-portal</td>
 </tr>
 <tr class="odd">
 <td>UKCP18</td>
-<td>Physical hazard multipliers (temperature/precipitation uplift)</td>
+<td>Context for the physical hazard multipliers, which are stylised</td>
 <td>Met Office (2018). <em>UK Climate Projections 2018 (UKCP18)</em>.</td>
 </tr>
 <tr class="even">
-<td>UK Infrastructure Finance Institute</td>
-<td>Base PD benchmarks for infrastructure lending</td>
-<td>UKFI (2021). <em>UK Infrastructure Pipeline and Financing Update</em>.</td>
+<td>Set by hand</td>
+<td>Base PD, LGD, sensitivities and risk weights by sector</td>
+<td>Illustrative values; not taken from a published source.</td>
 </tr>
 <tr class="odd">
 <td>PRA / FCA</td>
 <td>Regulatory framework references</td>
-<td>PRA SS3/19 (2019). <em>Enhancing banks’ and insurers’ approaches to managing the financial risks from climate change</em>. PRA CP18/21 (2021). FCA PS21/23 (2021).</td>
+<td>PRA SS3/19 (2019). <em>Enhancing banks’ and insurers’ approaches to managing the financial risks from climate change</em>. Replaced by SS5/25 on 3 December 2025. FCA PS21/23 and PS21/24 (2021).</td>
 </tr>
 <tr class="even">
 <td>Science Based Targets initiative</td>
@@ -6332,7 +6342,7 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
-<caption>Table A.1: NGFS scenario parameters used in transmission chain. Carbon prices reference NGFS Phase IV published ranges. Physical hazard multipliers calibrated to UKCP18 temperature uplift trajectories.</caption>
+<caption>Table A.1: Scenario parameters used in transmission chain. All values are stylised and set by hand, informed by NGFS scenarios and UKCP18.</caption>
 <colgroup>
 <col style="width: 13%">
 <col style="width: 9%">
@@ -6474,7 +6484,7 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 </tr>
 </tbody>
 </table>
-<p><em>Sources: UK Infrastructure Finance Institute (infrastructure PD); BoE CBES 2022 impairment analysis (transition PD multipliers); Basel III standardised RWA weights.</em></p>
+<p><em>All values are illustrative and set by hand. The RWA weights are loosely based on the Basel III standardised approach.</em></p>
 </section>
 <section id="a.3-transmission-chain-formula-reference" class="level3">
 <h3 class="anchored" data-anchor-id="a.3-transmission-chain-formula-reference">A.3 Transmission Chain Formula Reference</h3>
@@ -6485,16 +6495,17 @@ REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending
 <p><strong>Step 5 — CET1 drawdown:</strong> <code>cet1_drawdown_pp = (Σ ecl_increase / RWA_total) × 100</code></p>
 <p>Starting CET1 ratio: 14.2% | RWA total: £8,500m</p>
 </section>
-<section id="a.4-calibration-validation" class="level3">
-<h3 class="anchored" data-anchor-id="a.4-calibration-validation">A.4 Calibration Validation</h3>
-<p>Synthetic results were validated against BoE CBES 2022 published aggregates:</p>
+<section id="a.4-calibration-check" class="level3">
+<h3 class="anchored" data-anchor-id="a.4-calibration-check">A.4 Calibration Check</h3>
+<p>The model was tuned to reach ranges chosen for this project. These checks show that it does. They are not independent validation, and the BoE results do not give a CET1 range:</p>
 <ul>
-<li>Hot House World 2050 CET1 drawdown: 3.5pp (BoE target range: 3–5pp) — <strong>PASS</strong></li>
-<li>Orderly Transition 2050 CET1 drawdown: 1.6pp (BoE target range: 1–2.5pp) — <strong>PASS</strong></li>
+<li>Hot House World 2050 CET1 drawdown: 3.5pp (target range: 3–5pp) — <strong>PASS</strong></li>
+<li>Orderly Transition 2050 CET1 drawdown: 1.6pp (target range: 1–2.5pp) — <strong>PASS</strong></li>
 <li>No Inf/NaN values in LTV calculations — <strong>PASS</strong></li>
 </ul>
+<p><strong>Credits.</strong> Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>: UKCP18, Met Office, Crown copyright. This repository’s MIT licence covers its code, not data or publications by others.</p>
 <div class="report-footer">
-<p>UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto, and open institutional data sources | <span class="tcfd-badge">TCFD-Aligned Framework</span></p>
+<p>UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto and stylised inputs | <span class="tcfd-badge">TCFD-Aligned Framework</span></p>
 </div>
 </section>
 </section>

@@ -141,8 +141,8 @@ cat("Loan book: ", nrow(loan_book), " loans, total exposure £",
     round(sum(loan_book$exposure_gbpm), 0), "m\n\n", sep = "")
 
 # ── Section 4: Sector parameter tables ───────────────────────────────────────
-# Parameters calibrated to BoE CBES 2022 and NGFS Phase 3 transmission factors
-# pd_base: approximate sector-level baseline PD (consistent with IMF GFSR estimates)
+# Stylised parameters set by hand; not taken from BoE or NGFS tables
+# pd_base: illustrative sector-level baseline PD (not traced to a published source)
 # phys_sensitivity: % collateral value loss per 1% increase in physical hazard multiplier
 # transition_pd_mult: PD uplift sensitivity to carbon price (per $100/tCO2)
 # rwa_weight: relative risk weight (Basel III-inspired, stylised)
@@ -154,7 +154,7 @@ SECTOR_PARAMS <- tibble(
   # phys_sensitivity: collateral value loss fraction per unit excess hazard intensity
   phys_sensitivity   = c(0.08,  0.10,  0.07,  0.12),
   # phys_pd_coeff: PD amplification factor — physical hazard multiplier to PD sensitivity
-  # Calibrated so Hot House 2050 produces 3–5pp CET1 drawdown (BoE CBES 2022 anchor)
+  # Calibrated so Hot House 2050 produces 3–5pp CET1 drawdown (range chosen for this project)
   # Higher for energy/CRE (more stranded/flood-exposed); lower for infrastructure (resilient assets)
   phys_pd_coeff      = c(5.50,  7.00,  6.00,  8.50),
   # transition_pd_mult: PD sensitivity to carbon price (per $100/tCO2 normalised)
@@ -171,10 +171,10 @@ print(SECTOR_PARAMS %>% select(sector, pd_base, lgd, phys_sensitivity))
 cat("\n")
 
 # ── Section 5: NGFS scenario parameters (9 rows: 3 scenarios × 3 horizons) ───
-# Source: NGFS Phase 3 (2022) representative pathways; BoE CBES 2022 scenario design
+# Stylised values set by hand, informed by NGFS scenarios; not NGFS outputs
 # carbon_price_usd: central carbon price estimate (USD/tCO2)
 # phys_hazard_mult: multiplicative increase in physical hazard intensity vs 2024 baseline
-#   — calibrated to UKCP18 RCP8.5 flood frequency for Hot House; RCP4.5 for Orderly
+#   — set by hand, with UKCP18 as context
 # gdp_drag_pp: cumulative GDP drag in percentage points vs baseline (transition + physical)
 
 ngfs_params <- tibble(
@@ -263,9 +263,9 @@ cat("CET1 results:\n")
 print(cet1_results %>% select(scenario, horizon, cet1_drawdown_pp, cet1_ratio) %>% arrange(scenario, horizon))
 cat("\n")
 
-# ── Calibration assertion — BoE CBES 2022 consistency check ──────────────────
-# BoE CBES 2022 published aggregate: sector-avg CET1 drawdown ~4pp under Hot House 2050
-# Orderly transition is lower cost — 1–2.5pp range consistent with published findings
+# ── Calibration check — ranges chosen for this project ──────────────────
+# The BoE's CBES 2022 results give no CET1 range, so these are not BoE figures.
+# The model is tuned to reach them; this is not independent validation.
 
 hh_2050_drawdown  <- cet1_results %>% filter(scenario == "Hot House",  horizon == 2050) %>% pull(cet1_drawdown_pp)
 ord_2050_drawdown <- cet1_results %>% filter(scenario == "Orderly",    horizon == 2050) %>% pull(cet1_drawdown_pp)
@@ -277,7 +277,7 @@ cat("  Orderly 2050 CET1 drawdown:    ", round(ord_2050_drawdown, 2), "pp (targe
 cat("  Disorderly 2050 CET1 drawdown: ", round(dis_2050_drawdown, 2), "pp\n\n")
 
 stopifnot(
-  "Hot House 2050 CET1 drawdown must be 3.0–5.5pp (BoE CBES consistency)" =
+  "Hot House 2050 CET1 drawdown must be 3.0–5.5pp (range chosen for this project)" =
     hh_2050_drawdown >= 3.0 & hh_2050_drawdown <= 5.5,
   "Orderly 2050 CET1 drawdown must be 1.0–2.5pp" =
     ord_2050_drawdown >= 1.0 & ord_2050_drawdown <= 2.5,
