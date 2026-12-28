@@ -83,7 +83,7 @@ premium_uplift_pct <- round((sensitivity_table$pure_premium_gbp[3] /
 # ── Action Matrix (build from analytical findings) ────────────────────────────
 action_matrix <- tribble(
   ~`Risk Finding`, ~Recommendation, ~`TCFD Pillar`, ~Priority, ~Timeline, ~Source,
-  paste0(n_frontier, " frontier assets — EA Flood Zone 3 uninsurable"),
+  paste0(n_frontier, " frontier assets — Flood Zone 3 (illustrative)"),
   "Divest or restructure flood-frontier assets; commission RICS valuation uplift review",
   "Strategy", "HIGH", "Near-term", "P1-R2",
 
@@ -187,7 +187,7 @@ p_cet1 <- ggplot(cet1_plot_data,
 | **Synthesis** | P4: This Deck | What are the prioritised actions, and how should the portfolio be repositioned? |
 
 ::: {.fragment}
-*Data: Environment Agency, UKCP18, NGFS, BoE CBES 2022, Met Office*
+*Illustrative portfolio, flood zones and river flows; stylised scenario values informed by UKCP18, NGFS and BoE CBES 2022*
 :::
 
 ## Portfolio Context
@@ -197,7 +197,7 @@ p_cet1 <- ggplot(cet1_plot_data,
 ::: {.column width="55%"}
 - **£5bn synthetic UK institutional portfolio** — 50 assets across Infrastructure, Energy, Industrial, Commercial RE, and Financial sectors
 - **Three projects, one thesis:** physical risk exposure → credit stress transmission → parametric risk transfer solutions
-- **Geography:** UK-focused; authoritative data from Environment Agency, UKCP18 climate projections, BoE CBES 2022, and Met Office
+- **Geography:** UK-focused; illustrative data, with public sources for context
 :::
 
 ::: {.column width="45%"}
@@ -242,7 +242,7 @@ knitr::kable(sector_weights, format = "html")
 :::: {.columns}
 
 ::: {.column width="38%"}
-- **`r n_frontier` assets** classified at the insurability frontier — EA Flood Zone 3, effectively uninsurable at commercial terms
+- **`r n_frontier` assets** classified at the insurability frontier — Flood Zone 3 (illustrative), effectively uninsurable at commercial terms
 - **£`r gbp_frontier`m AUM** exposed at the frontier — capital at structural risk of stranded-asset repricing
 - **`r n_frontier_2050_rcp85` frontier assets** projected by 2050 under RCP8.5 — the pipeline of risk is growing
 :::
@@ -383,7 +383,7 @@ Proposed adjustments are ±3–8pp — illustrative and defensible from the thre
 
 | Project | Methods |
 |---------|---------------------|
-| P1: Physical Risk | Spatial/GIS analysis, EA/UKCP18 data, Leaflet mapping, protection gap estimation |
+| P1: Physical Risk | Spatial analysis, UKCP18 projections, Leaflet mapping, protection gap estimation |
 | P2: Credit Stress | Credit risk modelling, NGFS/CBES methodology, CET1 transmission chain, TCFD four pillars |
 | P3: Parametric Design | Extreme value statistics (GEV), Monte Carlo simulation, parametric insurance design, basis risk quantification |
 | P4: This Deck | Cross-domain synthesis, strategic communication, consulting solutions framing |
@@ -397,7 +397,7 @@ Proposed adjustments are ±3–8pp — illustrative and defensible from the thre
 - TCFD four pillars: Governance, Strategy, Risk Management, Metrics & Targets
 - BoE CBES 2022 — Climate Biennial Exploratory Scenario
 - NGFS scenarios: Orderly, Disorderly, Hot House World
-- EA Flood Zones 2 & 3, UKCP18 RCP4.5/8.5 projections
+- EA Flood Zone definitions, UKCP18 RCP4.5/8.5 projections
 - Swiss Re sigma protection gap benchmarks
 - Flood Re scheme context, ILS/cat bond market framing
 :::
@@ -411,3 +411,5 @@ Proposed adjustments are ±3–8pp — illustrative and defensible from the thre
 <br>
 
 [Your Name] | LinkedIn: [your-linkedin] | GitHub: [your-github]
+
+<small>Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).</small>
