@@ -5631,14 +5631,14 @@ display: none;
   <ul class="collapse">
   <li><a href="#asset-selection" id="toc-asset-selection" class="nav-link" data-scroll-target="#asset-selection">2.1 Asset Selection</a></li>
   <li><a href="#index-variable-selection" id="toc-index-variable-selection" class="nav-link" data-scroll-target="#index-variable-selection">2.2 Index Variable Selection</a></li>
-  <li><a href="#historical-record" id="toc-historical-record" class="nav-link" data-scroll-target="#historical-record">2.3 Historical Record</a></li>
+  <li><a href="#simulated-flow-series" id="toc-simulated-flow-series" class="nav-link" data-scroll-target="#simulated-flow-series">2.3 Simulated Flow Series</a></li>
   </ul></li>
   <li><a href="#trigger-calibration" id="toc-trigger-calibration" class="nav-link" data-scroll-target="#trigger-calibration">3. Trigger Calibration</a>
   <ul class="collapse">
   <li><a href="#distribution-selection-gev-block-maxima" id="toc-distribution-selection-gev-block-maxima" class="nav-link" data-scroll-target="#distribution-selection-gev-block-maxima">3.1 Distribution Selection — GEV Block Maxima</a></li>
   <li><a href="#goodness-of-fit-diagnostics" id="toc-goodness-of-fit-diagnostics" class="nav-link" data-scroll-target="#goodness-of-fit-diagnostics">3.2 Goodness-of-Fit Diagnostics</a></li>
   <li><a href="#return-level-table-and-trigger-threshold" id="toc-return-level-table-and-trigger-threshold" class="nav-link" data-scroll-target="#return-level-table-and-trigger-threshold">3.3 Return Level Table and Trigger Threshold</a></li>
-  <li><a href="#historical-trigger-breaches" id="toc-historical-trigger-breaches" class="nav-link" data-scroll-target="#historical-trigger-breaches">3.4 Historical Trigger Breaches</a></li>
+  <li><a href="#trigger-breaches-in-the-simulated-series" id="toc-trigger-breaches-in-the-simulated-series" class="nav-link" data-scroll-target="#trigger-breaches-in-the-simulated-series">3.4 Trigger Breaches in the Simulated Series</a></li>
   </ul></li>
   <li><a href="#basis-risk-analysis" id="toc-basis-risk-analysis" class="nav-link" data-scroll-target="#basis-risk-analysis">4. Basis Risk Analysis</a>
   <ul class="collapse">
@@ -5691,6 +5691,16 @@ Project 3 of 3  |  UK Climate Risk Analytics Portfolio
 </div>
 <section id="impact-summary" class="level2">
 <h2 class="anchored" data-anchor-id="impact-summary">Impact Summary</h2>
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Data note: the river flows in this report are simulated.</strong> The 80 yearly values were drawn at random from a statistical distribution, to stand in for the National River Flow Archive (NRFA) record for the Thames at Kingston (station 39001). They are not measurements, and the years 1940 to 2019 are only labels. The trigger, breach count, basis risk and premiums all come from this series, so they show the method, not the real flood risk at Kingston or Tilbury.</p>
+</div>
+</div>
+</div>
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -5703,7 +5713,7 @@ Trigger Threshold Calibrated
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>492 m³/s</strong></p>
-<p>10-year return level, GEV fit to 80 years of NRFA AMAX data. Historical breach frequency: 7 events in record — consistent with 10% AEP model expectation.</p>
+<p>10-year return level, GEV fit to 80 years of simulated flows (see data note). Breach frequency: 7 events in the simulated series — consistent with 10% AEP model expectation.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -5736,7 +5746,7 @@ Climate Premium Uplift
 </div>
 </div>
 <div class="section-lede">
-<p>This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using 80 years of NRFA AMAX data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.</p>
+<p>This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using 80 years of simulated river flow data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.</p>
 </div>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
@@ -5746,7 +5756,7 @@ Climate Premium Uplift
 <div class="callout-body-container">
 <p><strong>Key Findings</strong></p>
 <ul>
-<li>Fitted GEV distribution to 80 years of NRFA AMAX data; set trigger at 492 m³/s (1-in-10 year return level, 95% CI: 461–523 m³/s)</li>
+<li>Fitted GEV distribution to 80 years of simulated annual maximum flows; set trigger at 492 m³/s (1-in-10 year return level, 95% CI: 461–523 m³/s)</li>
 <li>Quantified basis risk via Monte Carlo: 49% Type II error (loss-years unpaid) under Structure A; Structure B recommended — reduces premium by ~16% with comparable miss-rate</li>
 <li>Under RCP8.5 2050, trigger exceedance frequency rises ~270%, increasing pure premium by ~265% — requiring a climate-indexed review clause in multi-year contracts</li>
 </ul>
@@ -5767,7 +5777,7 @@ Climate Premium Uplift
 <section id="executive-summary" class="level2">
 <h2 class="anchored" data-anchor-id="executive-summary">Executive Summary</h2>
 <div class="section-lede">
-<p>Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in EA Flood Zone 3 operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.</p>
+<p>Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in Flood Zone 3 (illustrative) operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.</p>
 </div>
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -5781,7 +5791,7 @@ Trigger Threshold
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>492 m³/s</strong></p>
-<p>10-year return level, Thames at Kingston (NRFA 39001). Exceedance triggers full payout under Structure A.</p>
+<p>10-year return level of the simulated flow series for Thames at Kingston. Exceedance triggers full payout under Structure A.</p>
 </div>
 </div>
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -5892,7 +5902,7 @@ Type II Basis Risk
 <section id="index-design" class="level2">
 <h2 class="anchored" data-anchor-id="index-design">2. Index Design</h2>
 <div class="section-lede">
-<p>The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1’s “Frontier” (uninsurable) asset class. Index variable selection, historical data quality, and the relationship between the trigger gauge and the insured site are documented here.</p>
+<p>The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1’s “Frontier” (uninsurable) asset class. Index variable selection, the simulated flow series, and the relationship between the trigger gauge and the insured site are documented here.</p>
 </div>
 <section id="asset-selection" class="level3">
 <h3 class="anchored" data-anchor-id="asset-selection">2.1 Asset Selection</h3>
@@ -5935,29 +5945,29 @@ Type II Basis Risk
 </section>
 <section id="index-variable-selection" class="level3">
 <h3 class="anchored" data-anchor-id="index-variable-selection">2.2 Index Variable Selection</h3>
-<p><strong>Index variable:</strong> Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston.</p>
+<p><strong>Index variable:</strong> Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston. In this report a simulated series stands in for the station’s record.</p>
 <p><strong>Rationale for river flow over rainfall:</strong></p>
 <ol type="1">
 <li><p><strong>Catchment integration:</strong> River flow integrates catchment-wide precipitation, antecedent soil moisture, snowmelt, and upstream storage effects — all of which determine whether rainfall translates into downstream flooding at Tilbury. Point rainfall misses these amplifying factors; river flow captures the full hydrological signal.</p></li>
-<li><p><strong>Record length:</strong> NRFA station 39001 provides 80 years of quality-controlled annual maximum series (AMAX) data — among the longest available records for the Thames basin. Extreme value statistics require long records; a short series produces unstable return level estimates.</p></li>
-<li><p><strong>No access barriers:</strong> Using NRFA flow data avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. The NRFA data is available via open API, reducing operational complexity and improving replicability.</p></li>
+<li><p><strong>Record length:</strong> NRFA station 39001 has a record that starts in 1883, among the longest available for the Thames basin. This report uses 80 simulated years in its place. Extreme value statistics require long records; a short series produces unstable return level estimates.</p></li>
+<li><p><strong>Access:</strong> Using river flow avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. NRFA data can be read through a public API, but its licence does not allow the data to be passed on without agreement, so a report built on it could not publish the data file.</p></li>
 </ol>
 <p><strong>Geographic proximity and spatial basis risk:</strong> Thames at Kingston lies approximately 30 km upstream of Tilbury Docks. At Tilbury, the Thames is tidal; the Kingston gauge reads pre-tidal freshwater flow, which is the upstream driver of flood events at the estuary. The spatial mismatch between the gauge site and the insured site is the primary source of <strong>basis risk</strong> in this product — quantified in Section 4.</p>
 </section>
-<section id="historical-record" class="level3">
-<h3 class="anchored" data-anchor-id="historical-record">2.3 Historical Record</h3>
-<p>The AMAX series for station 39001 is summarised below. All non-rejected water years are included (rejected years are those flagged by NRFA for incomplete record or instrumentation issues).</p>
+<section id="simulated-flow-series" class="level3">
+<h3 class="anchored" data-anchor-id="simulated-flow-series">2.3 Simulated Flow Series</h3>
+<p>The simulated annual maximum (AMAX) series is summarised below. It comes from the fallback in parametric_engine.R, which runs when the NRFA download fails: 80 random draws from a GEV distribution (location 350 m³/s, scale 60 m³/s, shape 0.1). It contains no measured flows.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="datatables html-widget html-fill-item" id="htmlwidget-7be2260f03ab62c9dda2" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-7be2260f03ab62c9dda2">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 1: NRFA Station 39001 — Thames at Kingston AMAX Summary Statistics<\/caption>","data":[[80],[1940],[2019],[234.6],[385.9],[605.4],[471]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Years of Record<\/th>\n      <th>First Year<\/th>\n      <th>Last Year<\/th>\n      <th>Min Flow (m³/s)<\/th>\n      <th>Mean Flow (m³/s)<\/th>\n      <th>Max Flow (m³/s)<\/th>\n      <th>90th Percentile (m³/s)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","scrollX":true,"initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,1,2,3,4,5,6]},{"name":"Years of Record","targets":0},{"name":"First Year","targets":1},{"name":"Last Year","targets":2},{"name":"Min Flow (m³/s)","targets":3},{"name":"Mean Flow (m³/s)","targets":4},{"name":"Max Flow (m³/s)","targets":5},{"name":"90th Percentile (m³/s)","targets":6}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-7be2260f03ab62c9dda2">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 1: Simulated AMAX Series — Summary Statistics (stand-in for NRFA 39001, Thames at Kingston)<\/caption>","data":[[80],[1940],[2019],[234.6],[385.9],[605.4],[471]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Years of Record<\/th>\n      <th>First Year<\/th>\n      <th>Last Year<\/th>\n      <th>Min Flow (m³/s)<\/th>\n      <th>Mean Flow (m³/s)<\/th>\n      <th>Max Flow (m³/s)<\/th>\n      <th>90th Percentile (m³/s)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","scrollX":true,"initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,1,2,3,4,5,6]},{"name":"Years of Record","targets":0},{"name":"First Year","targets":1},{"name":"Last Year","targets":2},{"name":"Min Flow (m³/s)","targets":3},{"name":"Mean Flow (m³/s)","targets":4},{"name":"Max Flow (m³/s)","targets":5},{"name":"90th Percentile (m³/s)","targets":6}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
 </div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
 <div class="plotly html-widget html-fill-item" id="htmlwidget-8a2a85f5e75253747a7b" style="width:100%;height:464px;"></div>
 <script type="application/json" data-for="htmlwidget-8a2a85f5e75253747a7b">{"x":{"data":[{"orientation":"v","width":[0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819,0.8000000000001819],"base":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"x":[1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019],"y":[455.39999999999998,375.39999999999998,430.60000000000002,581.70000000000005,396.60000000000002,327.60000000000002,423.69999999999999,405.89999999999998,339.60000000000002,370.5,332.5,299.5,508.30000000000001,548.79999999999995,336.60000000000002,424.60000000000002,396.30000000000001,379.19999999999999,337,412.69999999999999,262.19999999999999,374.89999999999998,260.80000000000001,447,338.60000000000002,370.10000000000002,334.10000000000002,431.5,444.69999999999999,335,384.80000000000001,287.19999999999999,393.39999999999998,415.60000000000002,317.10000000000002,368.60000000000002,605.39999999999998,416.19999999999999,408.80000000000001,312.60000000000002,365.19999999999999,375.80000000000001,409.89999999999998,329.5,325.30000000000001,401.5,270.19999999999999,339.39999999999998,605.39999999999998,245,469.19999999999999,320.69999999999999,342.80000000000001,428.80000000000001,386.80000000000001,487.30000000000001,328.30000000000001,355.39999999999998,419.39999999999998,234.59999999999999,397.30000000000001,348.5,601.60000000000002,394.60000000000002,442.5,438.5,324.80000000000001,391.39999999999998,397.5,531.10000000000002,254.09999999999999,448.80000000000001,374.19999999999999,392.69999999999999,346.30000000000001,246.40000000000001,343.5,446.69999999999999,375.69999999999999,343.19999999999999],"text":["WaterYear: 1940<br />Flow: 455.4","WaterYear: 1941<br />Flow: 375.4","WaterYear: 1942<br />Flow: 430.6","WaterYear: 1943<br />Flow: 581.7","WaterYear: 1944<br />Flow: 396.6","WaterYear: 1945<br />Flow: 327.6","WaterYear: 1946<br />Flow: 423.7","WaterYear: 1947<br />Flow: 405.9","WaterYear: 1948<br />Flow: 339.6","WaterYear: 1949<br />Flow: 370.5","WaterYear: 1950<br />Flow: 332.5","WaterYear: 1951<br />Flow: 299.5","WaterYear: 1952<br />Flow: 508.3","WaterYear: 1953<br />Flow: 548.8","WaterYear: 1954<br />Flow: 336.6","WaterYear: 1955<br />Flow: 424.6","WaterYear: 1956<br />Flow: 396.3","WaterYear: 1957<br />Flow: 379.2","WaterYear: 1958<br />Flow: 337.0","WaterYear: 1959<br />Flow: 412.7","WaterYear: 1960<br />Flow: 262.2","WaterYear: 1961<br />Flow: 374.9","WaterYear: 1962<br />Flow: 260.8","WaterYear: 1963<br />Flow: 447.0","WaterYear: 1964<br />Flow: 338.6","WaterYear: 1965<br />Flow: 370.1","WaterYear: 1966<br />Flow: 334.1","WaterYear: 1967<br />Flow: 431.5","WaterYear: 1968<br />Flow: 444.7","WaterYear: 1969<br />Flow: 335.0","WaterYear: 1970<br />Flow: 384.8","WaterYear: 1971<br />Flow: 287.2","WaterYear: 1972<br />Flow: 393.4","WaterYear: 1973<br />Flow: 415.6","WaterYear: 1974<br />Flow: 317.1","WaterYear: 1975<br />Flow: 368.6","WaterYear: 1976<br />Flow: 605.4","WaterYear: 1977<br />Flow: 416.2","WaterYear: 1978<br />Flow: 408.8","WaterYear: 1979<br />Flow: 312.6","WaterYear: 1980<br />Flow: 365.2","WaterYear: 1981<br />Flow: 375.8","WaterYear: 1982<br />Flow: 409.9","WaterYear: 1983<br />Flow: 329.5","WaterYear: 1984<br />Flow: 325.3","WaterYear: 1985<br />Flow: 401.5","WaterYear: 1986<br />Flow: 270.2","WaterYear: 1987<br />Flow: 339.4","WaterYear: 1988<br />Flow: 605.4","WaterYear: 1989<br />Flow: 245.0","WaterYear: 1990<br />Flow: 469.2","WaterYear: 1991<br />Flow: 320.7","WaterYear: 1992<br />Flow: 342.8","WaterYear: 1993<br />Flow: 428.8","WaterYear: 1994<br />Flow: 386.8","WaterYear: 1995<br />Flow: 487.3","WaterYear: 1996<br />Flow: 328.3","WaterYear: 1997<br />Flow: 355.4","WaterYear: 1998<br />Flow: 419.4","WaterYear: 1999<br />Flow: 234.6","WaterYear: 2000<br />Flow: 397.3","WaterYear: 2001<br />Flow: 348.5","WaterYear: 2002<br />Flow: 601.6","WaterYear: 2003<br />Flow: 394.6","WaterYear: 2004<br />Flow: 442.5","WaterYear: 2005<br />Flow: 438.5","WaterYear: 2006<br />Flow: 324.8","WaterYear: 2007<br />Flow: 391.4","WaterYear: 2008<br />Flow: 397.5","WaterYear: 2009<br />Flow: 531.1","WaterYear: 2010<br />Flow: 254.1","WaterYear: 2011<br />Flow: 448.8","WaterYear: 2012<br />Flow: 374.2","WaterYear: 2013<br />Flow: 392.7","WaterYear: 2014<br />Flow: 346.3","WaterYear: 2015<br />Flow: 246.4","WaterYear: 2016<br />Flow: 343.5","WaterYear: 2017<br />Flow: 446.7","WaterYear: 2018<br />Flow: 375.7","WaterYear: 2019<br />Flow: 343.2"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(46,134,171,0.75)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1935.6099999999999,2023.3900000000001],"y":[492.05885395220525,492.05885395220525],"text":"","type":"scatter","mode":"lines","line":{"width":3.0236220472440949,"color":"rgba(192,57,43,1)","dash":"dash"},"hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1942],"y":[507.05885395220525],"text":"10-yr trigger: 492 m³/s","hovertext":"x: 1942<br />y: 507.0589","textfont":{"size":13.228346456692915,"color":"rgba(192,57,43,1)"},"type":"scatter","mode":"text","hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":20,"r":7.3059360730593621,"b":36.197592361975921,"l":72.06309672063098},"plot_bgcolor":"#F8F9FA","paper_bgcolor":"#ffffff","font":{"color":"#555555","family":"IBM Plex Sans, sans-serif","size":14.611872146118724},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1935.6099999999999,2023.3900000000001],"tickmode":"array","ticktext":["1940","1950","1960","1970","1980","1990","2000","2010","2020"],"tickvals":[1940,1950,1960,1970,1980,1990,2000,2010,2020],"categoryorder":"array","categoryarray":["1940","1950","1960","1970","1980","1990","2000","2010","2020"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":3.6529680365296811,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(85,85,85,1)","family":"IBM Plex Sans","size":11.955168119551683},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":false,"gridcolor":"#E0E0E0","gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"Water Year","font":{"color":"rgba(85,85,85,1)","family":"IBM Plex Sans","size":13.283520132835198}},"hoverformat":".2f","color":"#555555"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0,653.83199999999999],"tickmode":"array","ticktext":["0 m³/s","200 m³/s","400 m³/s","600 m³/s"],"tickvals":[0,200,400,600],"categoryorder":"array","categoryarray":["0 m³/s","200 m³/s","400 m³/s","600 m³/s"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":3.6529680365296811,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(85,85,85,1)","family":"IBM Plex Sans","size":11.955168119551683},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"#E0E0E0","gridwidth":0.5313408053134081,"zeroline":false,"anchor":"x","title":{"text":"Annual Maximum Flow (m³/s)","font":{"color":"rgba(85,85,85,1)","family":"IBM Plex Sans","size":13.283520132835198}},"hoverformat":".2f","color":"#555555"},"shapes":[],"showlegend":false,"legend":{"bgcolor":null,"bordercolor":null,"borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"IBM Plex Sans","size":11.68949771689498},"orientation":"h","x":0.5,"y":-0.14999999999999999,"xanchor":"center","yanchor":"top"},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"94d88b65c38":{"x":{},"y":{},"type":"bar"},"94d87a2a759d":{"yintercept":{}},"94d8675c7a08":{"x":{},"y":{}}},"cur_data":"94d88b65c38","visdat":{"94d88b65c38":["function (y) ","x"],"94d87a2a759d":["function (y) ","x"],"94d8675c7a08":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
-<p>Figure 1: Annual Maximum Flow series, Thames at Kingston (NRFA 39001). Red dashed line = 10-year return level trigger threshold.</p>
+<p>Figure 1: Simulated annual maximum flow series, standing in for Thames at Kingston (NRFA 39001). Year labels are placeholders. Red dashed line = 10-year return level trigger threshold.</p>
 </div>
 </div>
 </section>
@@ -5965,11 +5975,11 @@ Type II Basis Risk
 <section id="trigger-calibration" class="level2">
 <h2 class="anchored" data-anchor-id="trigger-calibration">3. Trigger Calibration</h2>
 <div class="section-lede">
-<p>The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to 80 years of NRFA AMAX data. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the historical record of threshold exceedances.</p>
+<p>The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to 80 years of simulated annual maximum flows. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the threshold exceedances in the simulated series.</p>
 </div>
 <section id="distribution-selection-gev-block-maxima" class="level3">
 <h3 class="anchored" data-anchor-id="distribution-selection-gev-block-maxima">3.1 Distribution Selection — GEV Block Maxima</h3>
-<p>Annual maximum river flow is a canonical block maxima problem — one extreme observation per year. The Generalised Extreme Value (GEV) distribution is the theoretical asymptotic limit for block maxima under mild regularity conditions (Fisher-Tippett theorem), making it the natural choice for NRFA AMAX data.</p>
+<p>Annual maximum river flow is a canonical block maxima problem — one extreme observation per year. The Generalised Extreme Value (GEV) distribution is the theoretical asymptotic limit for block maxima under mild regularity conditions (Fisher-Tippett theorem), making it the natural choice for annual maximum flow data.</p>
 <p><strong>GEV parameters (MLE via evd::fgev):</strong></p>
 <table class="caption-top table">
 <thead>
@@ -6029,7 +6039,7 @@ Type II Basis Risk
 <div class="cell">
 <div class="cell-output-display">
 <div class="datatables html-widget html-fill-item" id="htmlwidget-68a7121ce46dcd22a618" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-68a7121ce46dcd22a618">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 2: GEV Return Level Table — Thames at Kingston (NRFA 39001). Trigger threshold highlighted at 10-year return period.<\/caption>","data":[[2,5,10,20,50,100,200],["50%","20%","10%","5%","2%","1%","0.5%"],[377.4,449,492.1,530.3,575.9,607.3,636.4]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Return Period (years)<\/th>\n      <th>Annual Exceedance Probability<\/th>\n      <th>Flow (m³/s)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,2]},{"name":"Return Period (years)","targets":0},{"name":"Annual Exceedance Probability","targets":1},{"name":"Flow (m³/s)","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-68a7121ce46dcd22a618">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 2: GEV Return Level Table — fitted to the simulated flow series. Trigger threshold highlighted at 10-year return period.<\/caption>","data":[[2,5,10,20,50,100,200],["50%","20%","10%","5%","2%","1%","0.5%"],[377.4,449,492.1,530.3,575.9,607.3,636.4]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Return Period (years)<\/th>\n      <th>Annual Exceedance Probability<\/th>\n      <th>Flow (m³/s)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,2]},{"name":"Return Period (years)","targets":0},{"name":"Annual Exceedance Probability","targets":1},{"name":"Flow (m³/s)","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
 </div>
 </div>
 <div class="callout callout-style-simple callout-important">
@@ -6044,13 +6054,13 @@ Type II Basis Risk
 </div>
 </div>
 </section>
-<section id="historical-trigger-breaches" class="level3">
-<h3 class="anchored" data-anchor-id="historical-trigger-breaches">3.4 Historical Trigger Breaches</h3>
-<p>The 10-year trigger has been breached 7 times in the 80-year record — consistent with the expected frequency under the GEV model (expected: approximately 8 events in 80 years at a 10% annual exceedance probability).</p>
+<section id="trigger-breaches-in-the-simulated-series" class="level3">
+<h3 class="anchored" data-anchor-id="trigger-breaches-in-the-simulated-series">3.4 Trigger Breaches in the Simulated Series</h3>
+<p>The 10-year trigger is breached 7 times in the 80-year simulated series — consistent with the expected frequency under the GEV model (expected: approximately 8 events in 80 years at a 10% annual exceedance probability). A close match is expected, because the series was itself drawn from a GEV distribution.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="datatables html-widget html-fill-item" id="htmlwidget-9dec0b97032126419a90" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-9dec0b97032126419a90">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 3: Historical years in which annual maximum flow at Thames (Kingston) exceeded the 10-year trigger threshold.<\/caption>","data":[[1976,1988,2002,1943,1953,2009,1952],["1976-02-15","1988-02-15","2002-02-15","1943-02-15","1953-02-15","2009-02-15","1952-02-15"],[605.4,605.4,601.6,581.7,548.8,531.1,508.3]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>WaterYear<\/th>\n      <th>Date<\/th>\n      <th>Flow<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"tp","initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,2]},{"name":"WaterYear","targets":0},{"name":"Date","targets":1},{"name":"Flow","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-9dec0b97032126419a90">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 3: Simulated years in which annual maximum flow exceeded the 10-year trigger threshold. Year labels are placeholders, not real flood years.<\/caption>","data":[[1976,1988,2002,1943,1953,2009,1952],["1976-02-15","1988-02-15","2002-02-15","1943-02-15","1953-02-15","2009-02-15","1952-02-15"],[605.4,605.4,601.6,581.7,548.8,531.1,508.3]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>WaterYear<\/th>\n      <th>Date<\/th>\n      <th>Flow<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"tp","initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"className":"dt-right","targets":[0,2]},{"name":"WaterYear","targets":0},{"name":"Date","targets":1},{"name":"Flow","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
 </div>
 </div>
 </section>
@@ -6071,7 +6081,7 @@ Note
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>Monte Carlo Simulation: How This Works</strong></p>
-<p>10,000 flood years were simulated by drawing random samples from the fitted GEV distribution (station 39001 parameters). For each simulated year:</p>
+<p>10,000 flood years were simulated by drawing random samples from the GEV distribution fitted to the simulated flow series. For each simulated year:</p>
 <ol type="1">
 <li>An annual maximum flow value is drawn from GEV(μ, σ, ξ)</li>
 <li>Whether the index triggers a payout is determined by comparing flow to the trigger threshold</li>
@@ -6154,7 +6164,7 @@ Note
 <section id="premium-sensitivity" class="level2">
 <h2 class="anchored" data-anchor-id="premium-sensitivity">5. Premium Sensitivity</h2>
 <div class="section-lede">
-<p>The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the historical trigger threshold (calibrated to the 1-in-10 year return level under current climate) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.</p>
+<p>The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the trigger threshold (calibrated to the 1-in-10 year return level of the simulated series) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.</p>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -6213,7 +6223,7 @@ Note
 <div class="cell">
 <div class="cell-output-display">
 <div class="datatables html-widget html-fill-item" id="htmlwidget-ef2e2a9d0a592e19a990" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-ef2e2a9d0a592e19a990">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 5: Worked Financial Example — ASSET_001 Tilbury Container Port Terminal A<\/caption>","data":[["Index Variable","Measurement Station","Trigger Threshold (10-yr return level)","Trigger 95% CI","— Structure A: Binary Payout","Payout if triggered (Structure A)","Annual pure premium (Structure A)","Type II miss rate (Structure A)","Avg unprotected loss per miss (Structure A)","— Structure B: Tiered Payout","Payout at Tier 1 (10-yr flow)","Payout at Tier 2 (15-yr flow)","Annual pure premium (Structure B)","Type II miss rate (Structure B)","Avg unprotected loss per miss (Structure B)"],["Annual maximum river flow (m³/s)","NRFA Station 39001, Thames at Kingston","492 m³/s","461 – 523 m³/s","—","£132.4m (40% of asset value)","£13,306k per year","49% of loss-years receive no payout","£35.2m unprotected exposure","—","£66.2m (50% of maximum)","£132.4m (100% of maximum)","£11,148k per year","49% of loss-years receive no payout","£35.2m unprotected exposure"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Parameter<\/th>\n      <th>Value<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","pageLength":20,"initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"name":"Parameter","targets":0},{"name":"Value","targets":1}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[10,20,25,50,100]}},"evals":["options.initComplete"],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-ef2e2a9d0a592e19a990">{"x":{"filter":"none","vertical":false,"caption":"<caption>Table 5: Worked Financial Example — ASSET_001 Tilbury Container Port Terminal A<\/caption>","data":[["Index Variable","Measurement Station","Trigger Threshold (10-yr return level)","Trigger 95% CI","— Structure A: Binary Payout","Payout if triggered (Structure A)","Annual pure premium (Structure A)","Type II miss rate (Structure A)","Avg unprotected loss per miss (Structure A)","— Structure B: Tiered Payout","Payout at Tier 1 (10-yr flow)","Payout at Tier 2 (15-yr flow)","Annual pure premium (Structure B)","Type II miss rate (Structure B)","Avg unprotected loss per miss (Structure B)"],["Annual maximum river flow (m³/s)","Thames at Kingston (NRFA 39001), simulated series","492 m³/s","461 – 523 m³/s","—","£132.4m (40% of asset value)","£13,306k per year","49% of loss-years receive no payout","£35.2m unprotected exposure","—","£66.2m (50% of maximum)","£132.4m (100% of maximum)","£11,148k per year","49% of loss-years receive no payout","£35.2m unprotected exposure"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Parameter<\/th>\n      <th>Value<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","pageLength":20,"initComplete":"function(settings, json) {\n  $(this.api().table().header()).css({\n    'background-color': '#1B4F72',\n    'color': '#ffffff',\n    'font-weight': '600'\n  });\n}","columnDefs":[{"name":"Parameter","targets":0},{"name":"Value","targets":1}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[10,20,25,50,100]}},"evals":["options.initComplete"],"jsHooks":[]}</script>
 </div>
 </div>
 <div class="callout callout-style-simple callout-warning">
@@ -6251,7 +6261,7 @@ Note
 </div>
 <div class="callout-body-container">
 <p><strong>Recommendation 2 — Minimum data requirements for index expansion</strong></p>
-<p>The current index relies on NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks. For any asset not within the Thames catchment, a gauge with ≥ 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.</p>
+<p>The current index is designed around NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks, but uses a simulated series. The station’s real record must replace it before any product issuance. For any asset not within the Thames catchment, a gauge with ≥ 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.</p>
 </div>
 </div>
 </div>
@@ -6309,8 +6319,8 @@ Note
 <td>Labelled “indicative proxy” throughout; UKCP18 probabilistic factsheet cited as source for range; error bars included in premium sensitivity chart</td>
 </tr>
 <tr class="odd">
-<td>GEV fitted to historical stationary climate (no non-stationarity)</td>
-<td>Warming trend may mean historical AMAX series understates future extremes even with UKCP18 uplift applied separately</td>
+<td>GEV fitted to a stationary simulated series (no non-stationarity)</td>
+<td>Warming trend may mean a stationary series understates future extremes even with UKCP18 uplift applied separately</td>
 <td>Non-stationarity discussed in Section 3; UKCP18 sensitivity analysis in Section 5 is the forward-looking adjustment</td>
 </tr>
 <tr class="even">
@@ -6324,9 +6334,9 @@ Note
 <td>Beyond scope of this analysis; single-asset design provides the proof-of-concept</td>
 </tr>
 <tr class="even">
-<td>winfapReader NRFA API dependent on CEDA infrastructure availability</td>
-<td>Engine may fail if NRFA API is unavailable at run time</td>
-<td>Offline fallback documented in parametric_engine.R; synthetic series labelled clearly if used</td>
+<td>River flow series is simulated, not measured</td>
+<td>Trigger, breach count, basis risk and premiums show the method; they are not estimates for the real site</td>
+<td>Labelled as simulated throughout. Replace with the station’s record before any real use</td>
 </tr>
 </tbody>
 </table>
@@ -6350,14 +6360,14 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td>NRFA / CEH</td>
-<td>Peak Flow Dataset v13 — AMAX series, Station 39001 (Thames at Kingston)</td>
-<td>2024 (data to 2023 water year)</td>
-<td>https://nrfa.ceh.ac.uk</td>
+<td>Simulated for this report</td>
+<td>80 annual maximum flows drawn from a GEV distribution, standing in for NRFA station 39001 (Thames at Kingston). No NRFA data is used</td>
+<td>2026</td>
+<td>parametric_engine.R</td>
 </tr>
 <tr class="even">
 <td>winfapReader R package</td>
-<td>NRFA API wrapper — get_amax() function</td>
+<td>NRFA API wrapper — get_amax() function. Not the source of the series used here</td>
 <td>v1.1.1 (CRAN)</td>
 <td>https://ilapros.github.io/winfapReader</td>
 </tr>
@@ -6399,9 +6409,10 @@ Note
 </tr>
 </tbody>
 </table>
+<p><strong>Credits.</strong> Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>: UKCP18, Met Office, Crown copyright. This repository’s MIT licence covers its code, not data or publications by others.</p>
 <div class="report-footer">
 <p>
-Project 3 of 3 — UK Climate Risk Analytics Portfolio  |  Parametric Insurance Design  |  Data: NRFA Peak Flow Dataset v13 (CEH, 2024); UKCP18 (Met Office, 2018)
+Project 3 of 3 — UK Climate Risk Analytics Portfolio  |  Parametric Insurance Design  |  Data: simulated river flows; UKCP18 (Met Office, 2018)
 </p>
 </div>
 </section>

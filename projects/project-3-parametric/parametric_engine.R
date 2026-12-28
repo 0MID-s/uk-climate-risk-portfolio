@@ -4,7 +4,10 @@
 # Asset: ASSET_001 Tilbury Container Port Terminal A (£331m)
 # Output: data/parametric.rds
 #
-# Data source: NRFA station 39001, Thames at Kingston
+# Data: this script tries to download NRFA station 39001, Thames at Kingston. If that fails,
+# it uses SIMULATED flows (see make_synthetic_amax below). The published data/parametric.rds
+# holds the simulated flows, not NRFA data.
+# About the real station (not used in the published results):
 # Record spans 1883–present; ~140 years of daily peak flow data
 # AMAX = Annual Maximum Series (one peak flow value per water year)
 #
@@ -47,7 +50,7 @@ N_SIM <- 10000   # Monte Carlo sample size: large enough for stable CI, fast eno
 cat("Downloading NRFA AMAX data for station 39001 (Thames at Kingston)...\n")
 
 # Helper: build synthetic fallback dataset
-# Uses Thames at Kingston GEV parameters from literature:
+# Uses GEV parameters set by hand; the references below have not been checked:
 #   loc=350 m3/s, scale=60 m3/s, shape=0.10
 #   (Robson & Reed, 1999; Environment Agency Flood Estimation Handbook)
 # Covers 80 water years (1940-2019) to exceed the 40-year minimum

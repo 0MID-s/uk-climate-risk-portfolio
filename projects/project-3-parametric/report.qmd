@@ -67,13 +67,17 @@ fit_gev           <- parametric_results$fit_gev
 
 ## Impact Summary
 
+::: {.callout-warning appearance="simple"}
+**Data note: the river flows in this report are simulated.** The 80 yearly values were drawn at random from a statistical distribution, to stand in for the National River Flow Archive (NRFA) record for the Thames at Kingston (station 39001). They are not measurements, and the years 1940 to 2019 are only labels. The trigger, breach count, basis risk and premiums all come from this series, so they show the method, not the real flood risk at Kingston or Tilbury.
+:::
+
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 
 ::: {.callout-note appearance="simple"}
 ### Trigger Threshold Calibrated
 **`r round(trigger_10yr, 0)` m&#179;/s**
 
-10-year return level, GEV fit to `r record_length` years of NRFA AMAX data. Historical breach frequency: `r nrow(trigger_breaches)` events in record — consistent with 10% AEP model expectation.
+10-year return level, GEV fit to `r record_length` years of simulated flows (see data note). Breach frequency: `r nrow(trigger_breaches)` events in the simulated series — consistent with 10% AEP model expectation.
 :::
 
 ::: {.callout-note appearance="simple"}
@@ -93,13 +97,13 @@ Pure premium increase under UKCP18 RCP8.5 2050 vs current climate. Annual pure p
 </div>
 
 ::: {.section-lede}
-This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using `r record_length` years of NRFA AMAX data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.
+This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using `r record_length` years of simulated river flow data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.
 :::
 
 ::: {.callout-important appearance="simple"}
 **Key Findings**
 
-- Fitted GEV distribution to `r record_length` years of NRFA AMAX data; set trigger at `r round(trigger_10yr, 0)` m³/s (1-in-10 year return level, 95% CI: `r round(trigger_ci[1],0)`–`r round(trigger_ci[3],0)` m³/s)
+- Fitted GEV distribution to `r record_length` years of simulated annual maximum flows; set trigger at `r round(trigger_10yr, 0)` m³/s (1-in-10 year return level, 95% CI: `r round(trigger_ci[1],0)`–`r round(trigger_ci[3],0)` m³/s)
 - Quantified basis risk via Monte Carlo: `r round(basis_risk_table$Type_II_pct[1],1)`% Type II error (loss-years unpaid) under Structure A; Structure B recommended — reduces premium by ~`r round((1-worked_example$pp_B/worked_example$pp_A)*100,0)`% with comparable miss-rate
 - Under RCP8.5 2050, trigger exceedance frequency rises ~`r round((sensitivity_table$exceedance_prob[3]/sensitivity_table$exceedance_prob[1]-1)*100,0)`%, increasing pure premium by ~`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100,0)`% — requiring a climate-indexed review clause in multi-year contracts
 :::
@@ -111,7 +115,7 @@ This report designs, calibrates, and stress-tests a parametric flood index produ
 ## Executive Summary
 
 ::: {.section-lede}
-Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in EA Flood Zone 3 operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.
+Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in Flood Zone 3 (illustrative) operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.
 :::
 
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
@@ -120,7 +124,7 @@ Climate-driven flood risk is rendering a growing share of the UK commercial asse
 ### Trigger Threshold
 **`r round(trigger_10yr, 0)` m&sup3;/s**
 
-10-year return level, Thames at Kingston (NRFA 39001). Exceedance triggers full payout under Structure A.
+10-year return level of the simulated flow series for Thames at Kingston. Exceedance triggers full payout under Structure A.
 :::
 
 ::: {.callout-note appearance="simple"}
@@ -197,7 +201,7 @@ Parametric flood insurance for commercial applications is no longer theoretical.
 ## 2. Index Design
 
 ::: {.section-lede}
-The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1's "Frontier" (uninsurable) asset class. Index variable selection, historical data quality, and the relationship between the trigger gauge and the insured site are documented here.
+The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1's "Frontier" (uninsurable) asset class. Index variable selection, the simulated flow series, and the relationship between the trigger gauge and the insured site are documented here.
 :::
 
 ### 2.1 Asset Selection
@@ -217,21 +221,21 @@ The parametric index is constructed around a single worked-example asset — Til
 
 ### 2.2 Index Variable Selection
 
-**Index variable:** Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston.
+**Index variable:** Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston. In this report a simulated series stands in for the station's record.
 
 **Rationale for river flow over rainfall:**
 
 1. **Catchment integration:** River flow integrates catchment-wide precipitation, antecedent soil moisture, snowmelt, and upstream storage effects — all of which determine whether rainfall translates into downstream flooding at Tilbury. Point rainfall misses these amplifying factors; river flow captures the full hydrological signal.
 
-2. **Record length:** NRFA station 39001 provides `r record_length` years of quality-controlled annual maximum series (AMAX) data — among the longest available records for the Thames basin. Extreme value statistics require long records; a short series produces unstable return level estimates.
+2. **Record length:** NRFA station 39001 has a record that starts in 1883, among the longest available for the Thames basin. This report uses `r record_length` simulated years in its place. Extreme value statistics require long records; a short series produces unstable return level estimates.
 
-3. **No access barriers:** Using NRFA flow data avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. The NRFA data is available via open API, reducing operational complexity and improving replicability.
+3. **Access:** Using river flow avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. NRFA data can be read through a public API, but its licence does not allow the data to be passed on without agreement, so a report built on it could not publish the data file.
 
 **Geographic proximity and spatial basis risk:** Thames at Kingston lies approximately 30 km upstream of Tilbury Docks. At Tilbury, the Thames is tidal; the Kingston gauge reads pre-tidal freshwater flow, which is the upstream driver of flood events at the estuary. The spatial mismatch between the gauge site and the insured site is the primary source of **basis risk** in this product — quantified in Section 4.
 
-### 2.3 Historical Record
+### 2.3 Simulated Flow Series
 
-The AMAX series for station 39001 is summarised below. All non-rejected water years are included (rejected years are those flagged by NRFA for incomplete record or instrumentation issues).
+The simulated annual maximum (AMAX) series is summarised below. It comes from the fallback in parametric_engine.R, which runs when the NRFA download fails: 80 random draws from a GEV distribution (location 350 m³/s, scale 60 m³/s, shape 0.1). It contains no measured flows.
 
 ```{r amax-summary-table}
 amax_summary <- amax_data %>%
@@ -264,12 +268,12 @@ datatable(
     )
   ),
   rownames = FALSE,
-  caption  = "Table 1: NRFA Station 39001 \u2014 Thames at Kingston AMAX Summary Statistics"
+  caption  = "Table 1: Simulated AMAX Series \u2014 Summary Statistics (stand-in for NRFA 39001, Thames at Kingston)"
 )
 ```
 
 ```{r amax-timeseries}
-#| fig-cap: "Figure 1: Annual Maximum Flow series, Thames at Kingston (NRFA 39001). Red dashed line = 10-year return level trigger threshold."
+#| fig-cap: "Figure 1: Simulated annual maximum flow series, standing in for Thames at Kingston (NRFA 39001). Year labels are placeholders. Red dashed line = 10-year return level trigger threshold."
 
 p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
   geom_col(fill = climate_colours$accent, alpha = 0.75, width = 0.8) +
@@ -323,12 +327,12 @@ ggplotly(p_amax, tooltip = c("x", "y")) %>%
 ## 3. Trigger Calibration
 
 ::: {.section-lede}
-The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to `r record_length` years of NRFA AMAX data. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the historical record of threshold exceedances.
+The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to `r record_length` years of simulated annual maximum flows. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the threshold exceedances in the simulated series.
 :::
 
 ### 3.1 Distribution Selection — GEV Block Maxima
 
-Annual maximum river flow is a canonical block maxima problem — one extreme observation per year. The Generalised Extreme Value (GEV) distribution is the theoretical asymptotic limit for block maxima under mild regularity conditions (Fisher-Tippett theorem), making it the natural choice for NRFA AMAX data.
+Annual maximum river flow is a canonical block maxima problem — one extreme observation per year. The Generalised Extreme Value (GEV) distribution is the theoretical asymptotic limit for block maxima under mild regularity conditions (Fisher-Tippett theorem), making it the natural choice for annual maximum flow data.
 
 **GEV parameters (MLE via evd::fgev):**
 
@@ -391,7 +395,7 @@ return_levels <- tibble(
 datatable(
   return_levels,
   rownames = FALSE,
-  caption  = "Table 2: GEV Return Level Table — Thames at Kingston (NRFA 39001). Trigger threshold highlighted at 10-year return period.",
+  caption  = "Table 2: GEV Return Level Table — fitted to the simulated flow series. Trigger threshold highlighted at 10-year return period.",
   options  = list(
     pageLength   = 10,
     dom          = 't',
@@ -414,15 +418,15 @@ datatable(
 Rationale: A 10% annual exceedance probability (10-year return period) is commercially viable — frequent enough that payouts are expected within a 10-year contract horizon, yet elevated enough to screen out routine minor flooding. The 10-year level is consistent with standard UK commercial flood parametric products (Descartes Underwriting, 2024). 95% profile likelihood confidence interval: `r round(trigger_ci[1], 0)` – `r round(trigger_ci[3], 0)` m&sup3;/s.
 :::
 
-### 3.4 Historical Trigger Breaches
+### 3.4 Trigger Breaches in the Simulated Series
 
-The 10-year trigger has been breached `r nrow(trigger_breaches)` times in the `r record_length`-year record — consistent with the expected frequency under the GEV model (expected: approximately `r round(record_length / 10, 0)` events in `r record_length` years at a 10% annual exceedance probability).
+The 10-year trigger is breached `r nrow(trigger_breaches)` times in the `r record_length`-year simulated series — consistent with the expected frequency under the GEV model (expected: approximately `r round(record_length / 10, 0)` events in `r record_length` years at a 10% annual exceedance probability). A close match is expected, because the series was itself drawn from a GEV distribution.
 
 ```{r trigger-breaches-table}
 trigger_breaches %>%
   mutate(Flow = round(Flow, 1)) %>%
   datatable(
-    caption  = "Table 3: Historical years in which annual maximum flow at Thames (Kingston) exceeded the 10-year trigger threshold.",
+    caption  = "Table 3: Simulated years in which annual maximum flow exceeded the 10-year trigger threshold. Year labels are placeholders, not real flood years.",
     rownames = FALSE,
     options  = list(
       pageLength   = 10,
@@ -449,7 +453,7 @@ Basis risk is the risk that the parametric index fails to align with the insured
 ::: {.callout-note}
 **Monte Carlo Simulation: How This Works**
 
-10,000 flood years were simulated by drawing random samples from the fitted GEV distribution (station 39001 parameters). For each simulated year:
+10,000 flood years were simulated by drawing random samples from the GEV distribution fitted to the simulated flow series. For each simulated year:
 
 1. An annual maximum flow value is drawn from GEV(&mu;, &sigma;, &xi;)
 2. Whether the index triggers a payout is determined by comparing flow to the trigger threshold
@@ -575,7 +579,7 @@ p_scatter
 ## 5. Premium Sensitivity
 
 ::: {.section-lede}
-The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the historical trigger threshold (calibrated to the 1-in-10 year return level under current climate) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.
+The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the trigger threshold (calibrated to the 1-in-10 year return level of the simulated series) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.
 :::
 
 ::: {.callout-note}
@@ -703,7 +707,7 @@ summary_tbl <- tibble(
   ),
   `Value` = c(
     "Annual maximum river flow (m\u00b3/s)",
-    "NRFA Station 39001, Thames at Kingston",
+    "Thames at Kingston (NRFA 39001), simulated series",
     paste0(round(we$trigger_flow, 0), " m\u00b3/s"),
     paste0(round(we$trigger_ci_low, 0), " \u2013 ", round(we$trigger_ci_high, 0), " m\u00b3/s"),
     "\u2014",
@@ -761,7 +765,7 @@ Structure B reduces the pure premium by approximately `r round((1 - worked_examp
 ::: {.callout-important appearance="simple"}
 **Recommendation 2 — Minimum data requirements for index expansion**
 
-The current index relies on NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks. For any asset not within the Thames catchment, a gauge with &geq; 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.
+The current index is designed around NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks, but uses a simulated series. The station's real record must replace it before any product issuance. For any asset not within the Thames catchment, a gauge with &geq; 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.
 :::
 
 ::: {.callout-warning appearance="simple"}
@@ -788,17 +792,17 @@ All analytical limitations are disclosed below for methodological transparency.
 |------------|-------------|---------------|
 | Spatial basis risk: index gauge (Thames at Kingston, ~30km upstream) is not co-located with insured asset (Tilbury Docks) | Flow at gauge does not perfectly represent flood conditions at the asset; spatial mismatch is the primary source of Type II error | Gaussian noise term (&sigma; = 10% asset value) added to loss model; basis risk documented in Section 4; Type II rates reported explicitly |
 | UKCP18 RCP4.5 2050 uplift values are indicative proxies, not directly sourced from high-resolution projections | RCP4.5 premium sensitivity has higher uncertainty than RCP8.5 | Labelled "indicative proxy" throughout; UKCP18 probabilistic factsheet cited as source for range; error bars included in premium sensitivity chart |
-| GEV fitted to historical stationary climate (no non-stationarity) | Warming trend may mean historical AMAX series understates future extremes even with UKCP18 uplift applied separately | Non-stationarity discussed in Section 3; UKCP18 sensitivity analysis in Section 5 is the forward-looking adjustment |
+| GEV fitted to a stationary simulated series (no non-stationarity) | Warming trend may mean a stationary series understates future extremes even with UKCP18 uplift applied separately | Non-stationarity discussed in Section 3; UKCP18 sensitivity analysis in Section 5 is the forward-looking adjustment |
 | Correlation coefficient (r &approx; 0.7) between gauge flow and site-level flood loss is assumed, not empirically derived | Basis risk quantification is sensitive to this assumption; actual correlation unknown without site-level loss data | Correlation assumption documented; sensitivity to r noted |
 | Single asset worked example | Product design generalisation to a portfolio of assets would require multi-site correlation analysis | Beyond scope of this analysis; single-asset design provides the proof-of-concept |
-| winfapReader NRFA API dependent on CEDA infrastructure availability | Engine may fail if NRFA API is unavailable at run time | Offline fallback documented in parametric_engine.R; synthetic series labelled clearly if used |
+| River flow series is simulated, not measured | Trigger, breach count, basis risk and premiums show the method; they are not estimates for the real site | Labelled as simulated throughout. Replace with the station's record before any real use |
 
 ## Data Sources
 
 | Source | Dataset | Vintage | Access |
 |--------|---------|---------|--------|
-| NRFA / CEH | Peak Flow Dataset v13 — AMAX series, Station 39001 (Thames at Kingston) | 2024 (data to 2023 water year) | https://nrfa.ceh.ac.uk |
-| winfapReader R package | NRFA API wrapper — get_amax() function | v1.1.1 (CRAN) | https://ilapros.github.io/winfapReader |
+| Simulated for this report | 80 annual maximum flows drawn from a GEV distribution, standing in for NRFA station 39001 (Thames at Kingston). No NRFA data is used | 2026 | parametric_engine.R |
+| winfapReader R package | NRFA API wrapper — get_amax() function. Not the source of the series used here | v1.1.1 (CRAN) | https://ilapros.github.io/winfapReader |
 | evd R package | Extreme value distribution fitting — fgev(), qgev(), rgev() | v2.3-6.1 (pinned) | https://cran.r-project.org/package=evd |
 | extRemes R package | EVT cross-validation — fevd() | v2.1-3 (pinned) | https://cran.r-project.org/package=extRemes |
 | Met Office / UKCP18 | UK Climate Projections 2018 — probabilistic factsheet for precipitation | 2018 | https://www.metoffice.gov.uk/research/approach/collaboration/ukcp |
@@ -806,6 +810,8 @@ All analytical limitations are disclosed below for methodological transparency.
 | Descartes Underwriting | UK parametric commercial flood product (market context) | 2024 | https://descartesunderwriting.com/insights/uk-parametric-flood-insurance |
 | PwC | Basis risk in parametric insurance: challenges and mitigation strategies | 2024 | https://www.pwc.ch/en/publications/2024/Basis_risk_in_parametric_insurance_challenges_and_mitigation_strategies.pdf |
 
+**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): UKCP18, Met Office, Crown copyright. This repository's MIT licence covers its code, not data or publications by others.
+
 <div class="report-footer">
-<p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: NRFA Peak Flow Dataset v13 (CEH, 2024); UKCP18 (Met Office, 2018)</p>
+<p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: simulated river flows; UKCP18 (Met Office, 2018)</p>
 </div>
