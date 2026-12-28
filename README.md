@@ -19,7 +19,7 @@ coastal hazards. Estimates expected annual losses (EAL) and maps the protection 
 assets where physical risk exceeds what the insurance market can absorb.
 
 **Methods:** HEV scoring, EAL estimation, protection gap modelling  
-**Data:** Environment Agency, UKCP18, ONS  
+**Data:** Illustrative portfolio and flood zones; Environment Agency definitions, UKCP18  
 **Frameworks:** IPCC AR6, ISO 31000
 
 ---
@@ -27,12 +27,12 @@ assets where physical risk exceeds what the insurance market can absorb.
 ### 2. Climate Stress Testing a Synthetic UK Loan Book
 **`/projects/project-2-stress-test`**
 
-Replicates the Bank of England CBES methodology to stress test a synthetic commercial
+Follows the Bank of England CBES approach to stress test a synthetic commercial
 loan book under NGFS climate scenarios. Quantifies transition and physical risk impacts
 on credit quality across a 30-year horizon.
 
 **Methods:** Scenario analysis, PD/LGD stress testing, transition risk modelling  
-**Data:** NGFS, BoE CBES, UKCP18  
+**Data:** Made-up loan book; stylised scenario values informed by NGFS, BoE CBES and UKCP18  
 **Frameworks:** TCFD, NGFS, BoE CBES
 
 ---
@@ -40,12 +40,12 @@ on credit quality across a 30-year horizon.
 ### 3. Parametric Solutions for Uninsurable UK Assets
 **`/projects/project-3-parametric`**
 
-Designs a parametric rainfall trigger product for assets identified as uninsurable in
-Project 1. Includes trigger calibration, historical backtesting, and basis risk
-quantification.
+Designs a parametric river-flow trigger product for assets identified as uninsurable in
+Project 1. Includes trigger calibration, a test
+on simulated flood years, and basis risk quantification.
 
 **Methods:** Index design, trigger calibration, basis risk analysis  
-**Data:** Met Office, UKCP18  
+**Data:** Simulated river flows, standing in for the Thames at Kingston record; UKCP18  
 **Frameworks:** Parametric insurance principles, ILS market conventions
 
 ---
@@ -55,7 +55,7 @@ quantification.
 - **Language:** R
 - **Reporting:** Quarto HTML
 - **Key packages:** `sf`, `terra`, `tidyverse`, `leaflet`, `ggplot2`, `renv`
-- **Data:** Open public sources only (EA, UKCP18, NGFS, BoE, ONS, Met Office)
+- **Data:** Illustrative and simulated inputs, with definitions and context from published sources (see below)
 
 ## Reproducibility
 
@@ -68,4 +68,21 @@ quarto::quarto_render("report.qmd")
 
 ---
 
-*All data sources are open and publicly available.*
+## Data and credits
+
+These projects show methods. Their main inputs are not real observations:
+
+| Project | What is made up or simulated |
+|---|---|
+| 1 | The 50 assets, their flood zones and the damage ratios. On 28 December 2026, 18 of the 42 assets in England had the same zone in the Environment Agency's map and 24 did not. The map does not cover the 8 in Scotland |
+| 2 | The bank, its 70 loans, the scenario values and the range the capital result was tuned to |
+| 3 | The 80 years of river flow. They stand in for the National River Flow Archive record for the Thames at Kingston and are not measurements |
+
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/):
+
+- Flood Map for Planning: © Environment Agency copyright and/or database right 2025. All rights reserved.
+- UK Climate Projections 2018 (UKCP18): Met Office, Crown copyright.
+
+Other sources are cited in each report. Not all of them are openly licensed.
+
+The [MIT licence](LICENSE) covers the code in this repository. It does not cover data or publications by others.
