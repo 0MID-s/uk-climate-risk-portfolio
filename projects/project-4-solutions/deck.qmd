@@ -3,7 +3,6 @@ title: "UK Climate Risk"
 subtitle: "From Exposure to Action — A Synthesised Solutions Framework"
 date: today
 date-format: "D MMMM YYYY"
-author: "[Your Name]"
 
 format:
   revealjs:
@@ -409,7 +408,5 @@ Proposed adjustments are ±3–8pp — illustrative and defensible from the thre
 > Three projects. One thesis. Climate risk is already financial risk — and the solutions exist.
 
 <br>
-
-[Your Name] | LinkedIn: [your-linkedin] | GitHub: [your-github]
 
 <small>Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).</small>
