@@ -62,17 +62,12 @@ top_exposed_names   <- portfolio_scored %>%
 ```{r summary-stats-p1}
 #| include: false
 # Pre-compute protection gap totals for Impact Summary section
-# damage_ratio_map and uninsured_rate_map match the values used in Section 7 gap-headline chunk
-damage_ratio_map <- c(
-  "Infrastructure" = 0.25, "Commercial RE" = 0.35,
-  "Energy" = 0.20, "Industrial" = 0.28, "Financial" = 0.18
-)
+# damage_ratio (by sector and flood zone) comes from data_prep.R, as in Section 7
 uninsured_rate_map <- c(
   "Low" = 0.30, "Medium" = 0.45, "High" = 0.58, "Frontier" = 0.72
 )
 protection_gap_summary <- portfolio_scored %>%
   mutate(
-    damage_ratio          = unname(damage_ratio_map[sector]),
     uninsured_pct         = unname(uninsured_rate_map[risk_category]),
     economic_exposure_gbp = asset_value_gbp * damage_ratio,
     uninsured_gbp         = economic_exposure_gbp * uninsured_pct
@@ -103,7 +98,7 @@ Flood Zone 3 (illustrative), excluded from Flood Re. At risk of insurance withdr
 
 ::: {.callout-note appearance="simple"}
 ### Protection Gap Quantified
-**£`r round(total_uninsured/1e6, 1)`m uninsured exposure**
+**£`r round(total_uninsured/1e6)`m uninsured exposure**
 
 `r pct_uninsured_total`% of total at-risk economic exposure — against 57% of global disaster losses in 2024 (Swiss Re sigma 1/2025).
 :::
