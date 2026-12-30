@@ -1,0 +1,13 @@
+asset_id,council,lat_old,lon_old,lat_new,lon_new,moved_m,reason
+ASSET_003,Thurrock,51.4789,0.2347,51.4801,0.2366,188,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_006,Medway,51.3889,0.5124,51.3894,0.5089,250,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_009,Thurrock,51.4723,0.3012,51.4737,0.3003,168,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_014,Medway,51.4012,0.6234,51.3874,0.6278,1566,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_015,North East Lincolnshire,53.6289,0.1824,53.6278,-0.1837,24217,Longitude had the wrong sign; with the right sign it was still in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_016,North East Lincolnshire,53.6312,0.1756,53.6268,-0.1812,23606,Longitude had the wrong sign; with the right sign it was still in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_020,East Riding of Yorkshire,53.6834,-0.2134,53.6935,-0.1964,1589,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_025,East Riding of Yorkshire,53.7234,-0.2478,53.7302,-0.2419,851,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_026,North East Lincolnshire,53.6123,0.1534,53.6123,-0.1534,20302,Longitude had the wrong sign
+ASSET_028,Somerset,51.2378,-3.0089,51.2382,-2.9984,734,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
+ASSET_035,Somerset,51.1178,-2.9756,51.1179,-2.9759,24,Position was in a drainage ditch; moved to the nearest point 20 m from the water
+ASSET_040,Aberdeen City,57.1423,-2.0834,57.1388,-2.0834,390,Position was in tidal water; moved to the nearest point 100 m inside the council's land boundary
