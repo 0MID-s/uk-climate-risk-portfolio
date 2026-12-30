@@ -1,7 +1,7 @@
 ---
 title: "Physical Risk & the Insurability Frontier"
 subtitle: "Climate Exposure Assessment of a Synthetic UK Institutional Portfolio"
-date: today
+date: 2026-12-30
 date-format: "D MMMM YYYY"
 
 format:
@@ -28,110 +28,108 @@ library(showtext)
 library(ggplot2)
 library(dplyr)
 library(readr)
-library(plotly)
 library(DT)
 library(leaflet)
 
 showtext_auto()
 source("../utils/theme_climate_risk.R")
 
-# Load cached analytical results (produced by data_prep.R)
-# Run source("data_prep.R") once in R to generate data/portfolio_scored.rds
+# Load cached analytical results. Run "Rscript data_prep.R" to rebuild them.
 cache               <- readRDS("data/portfolio_scored.rds")
 portfolio_scored    <- cache$portfolio_scored
-portfolio_sf        <- cache$portfolio_sf
 portfolio_scenarios <- cache$portfolio_scenarios
-ukcp18              <- cache$ukcp18
+sea_levels          <- cache$sea_levels
+summer_temperature  <- cache$summer_temperature
+
+status_levels  <- c("Frontier", "Borderline", "Standard")
+band_levels    <- c("High", "Medium", "Low", "Very low", "Not shown")
+status_colours <- c("Frontier" = "#C0392B", "Borderline" = "#E8A838", "Standard" = "#2E86AB")
 
 # Headline summary statistics (used throughout report)
-n_assets_total      <- nrow(portfolio_scored)
-aum_total_gbp       <- 5e9
-n_frontier          <- sum(portfolio_scored$insurability_status == "Frontier")
-n_high_risk         <- sum(portfolio_scored$risk_category %in% c("Frontier", "High"))
-pct_high_risk       <- round(n_high_risk / n_assets_total * 100, 1)
-gbp_frontier        <- sum(portfolio_scored$asset_value_gbp[portfolio_scored$insurability_status == "Frontier"])
-gbp_expected_loss   <- sum(portfolio_scored$expected_loss_gbp)
-top_exposed_names   <- portfolio_scored %>%
-  arrange(desc(composite_score)) %>%
-  slice(1:5) %>%
-  pull(asset_name)
+n_assets_total <- nrow(portfolio_scored)
+aum_total_gbp  <- sum(portfolio_scored$asset_value_gbp)
+frontier       <- filter(portfolio_scored, insurability_status == "Frontier")
+borderline     <- filter(portfolio_scored, insurability_status == "Borderline")
+england        <- filter(portfolio_scored, nation == "England")
+not_shown      <- filter(england, chance_now == "Not shown")
+zone_3         <- filter(england, flood_zone == "Zone 3")
+zone_3_low     <- filter(zone_3, insurability_status == "Standard")
+frontier_2050s <- filter(portfolio_scenarios, insurability_projected == "Frontier")
+frontier_new   <- filter(frontier_2050s, insurability_status != "Frontier")
+high_100m      <- filter(england, chance_now_100m == "High")
+moved          <- read_csv("../data/coordinate_corrections.csv", show_col_types = FALSE)$asset_id
+
+gbp_m <- function(d) paste0("£", format(round(sum(d$asset_value_gbp) / 1e6), big.mark = ","), "m")
+share <- function(d, of = portfolio_scored) {
+  paste0(formatC(100 * sum(d$asset_value_gbp) / sum(of$asset_value_gbp), digits = 1, format = "f"), "%")
+}
+# Statements in the text that name a place or a group
+stopifnot(
+  all(filter(portfolio_scored, nation == "Scotland")$chance_now == "Not shown"),
+  all(frontier_2050s$region %in% c("Humber", "Somerset Levels", "Thames Estuary")),
+  all(not_shown$flood_zone == "Zone 1")
+)
+
+names_of <- function(d) paste(arrange(d, desc(asset_value_gbp))$asset_name, collapse = "; ")
 ```
 
-<div class="tcfd-badge">TCFD-Aligned Framework</div>
-
-```{r summary-stats-p1}
-#| include: false
-# Pre-compute protection gap totals for Impact Summary section
-# damage_ratio (by sector and flood zone) comes from data_prep.R, as in Section 7
-uninsured_rate_map <- c(
-  "Low" = 0.30, "Medium" = 0.45, "High" = 0.58, "Frontier" = 0.72
-)
-protection_gap_summary <- portfolio_scored %>%
-  mutate(
-    uninsured_pct         = unname(uninsured_rate_map[risk_category]),
-    economic_exposure_gbp = asset_value_gbp * damage_ratio,
-    uninsured_gbp         = economic_exposure_gbp * uninsured_pct
-  )
-total_uninsured      <- sum(protection_gap_summary$uninsured_gbp)
-pct_uninsured_total  <- round(total_uninsured / sum(protection_gap_summary$economic_exposure_gbp) * 100, 1)
-n_frontier_2050_rcp85 <- sum(
-  portfolio_scenarios$year == 2050 &
-  portfolio_scenarios$scenario == "RCP8.5" &
-  portfolio_scenarios$insurability_projected == "Frontier"
-)
-```
+<div class="tcfd-badge">Synthetic portfolio, published hazard data</div>
 
 ## Impact Summary
 
 ::: {.callout-warning appearance="simple"}
-**Data note: the portfolio and its flood zones are illustrative.** The 50 assets are made up, and their flood zones should not be read as Environment Agency data. On 28 December 2026 the zones were compared with the agency's Flood Map for Planning: 18 of the 42 assets in England had the same zone at their coordinates and 24 did not. The map does not cover the 8 assets in Scotland. The damage ratios were also set by hand. The results show the method and are not findings about real places.
+**Data note: the portfolio is made up, the hazard data are published.** The 50 assets, their values and their positions are synthetic. The flood, heat and sea level figures were read from Environment Agency, SEPA and Met Office data at those positions on 30 December 2026. The results describe points on a map and say nothing about real companies or buildings.
+:::
+
+::: {.callout-note appearance="simple"}
+**What "insurability frontier" means here.** A site is at the frontier when the published flood map puts it in a band that lies wholly above a yearly flood chance of 1 in 75 (1.3%). That is a line on a map. It is not an insurer's decision: no insurer was asked, and no policy, price or claim was used.
 :::
 
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
 
 ::: {.callout-note appearance="simple"}
-### Assets at Insurability Frontier
-**`r n_frontier` assets — £`r round(gbp_frontier/1e6, 0)`m AUM**
+### At the Frontier Today
+**`r nrow(frontier)` of `r n_assets_total` sites, `r gbp_m(frontier)`**
 
-Flood Zone 3 (illustrative), excluded from Flood Re. At risk of insurance withdrawal by 2030 under RCP8.5.
+`r share(frontier)` of portfolio value. `r nrow(borderline)` more sites (`r gbp_m(borderline)`) are borderline: 1 in 75 lies inside their band.
 :::
 
 ::: {.callout-note appearance="simple"}
-### Protection Gap Quantified
-**£`r round(total_uninsured/1e6)`m uninsured exposure**
+### What Defences Change
+**`r nrow(zone_3_low)` of `r nrow(zone_3)` sites**
 
-`r pct_uninsured_total`% of total at-risk economic exposure — against 57% of global disaster losses in 2024 (Swiss Re sigma 1/2025).
+In Flood Zone 3, which leaves defences out, this many have a yearly chance below 1 in 100 once defences are counted.
 :::
 
 ::: {.callout-note appearance="simple"}
-### Forward Risk Acceleration
-**`r n_frontier_2050_rcp85` frontier assets by 2050**
+### In the 2050s, England
+**`r nrow(frontier_2050s)` of `r nrow(england)` sites, `r gbp_m(frontier_2050s)`**
 
-Under UKCP18 RCP8.5 — up from `r n_frontier` currently. Protection gap grows materially as physical risk escalates.
+Up from `r nrow(filter(england, insurability_status == "Frontier"))` today, in the Environment Agency's Climate Change 1 scenario, which is based on RCP8.5.
 :::
 
 </div>
 
 ::: {.section-lede}
-This report quantifies climate-driven physical risk across a £5bn synthetic UK institutional portfolio, identifying where the commercial insurance market is structurally retreating and how that protection gap compounds under UKCP18 warming scenarios. Using illustrative flood zones that follow Environment Agency definitions, UKCP18 RCP4.5 and RCP8.5 projections, and Swiss Re sigma penetration benchmarks, the analysis produces asset-level risk scores, an interactive spatial exposure map, and a protection gap projection to 2050 — structured as a TCFD-aligned consulting deliverable.
+This report screens a synthetic £5bn UK portfolio for flood, heat and sea level rise. It shows which sites the published maps already put above a yearly flood chance of 1 in 75, how much of that depends on flood defences, and how the picture changes in England by the 2050s.
 :::
 
 ::: {.callout-important appearance="simple"}
 **Key Findings**
 
-- £`r round(gbp_frontier/1e6, 0)`m of AUM is at the insurability frontier — assets in Flood Zone 3 (illustrative) where Flood Re explicitly does not apply and commercial market pricing is economically prohibitive
-- The portfolio's expected annual loss (EAL) is £`r round(gbp_expected_loss/1e6, 1)`m — a quantitative TCFD Metrics & Targets indicator; `r pct_high_risk`% of assets (`r n_high_risk` of `r n_assets_total`) rated High Risk or Frontier
-- Under RCP8.5 at 2050, `r n_frontier_2050_rcp85` assets cross the insurability threshold — more than double the current count — requiring proactive portfolio reweighting now
+- The sites at the frontier today are `r names_of(frontier)`
+- By the 2050s the map moves `r nrow(frontier_new)` more English sites into the High band. All `r nrow(frontier_2050s)` frontier sites are in the Humber, the Somerset Levels or the Thames Estuary
+- `r nrow(not_shown)` of the `r nrow(england)` English sites (`r gbp_m(not_shown)`) lie outside the mapped river and sea flood areas, and so do all 8 Scottish sites
 :::
 
 ::: {.callout-note appearance="simple"}
-**Methods & tools:** Spatial mapping (sf, leaflet) · Physical risk scoring (TCFD-aligned, weights chosen for this project) · Extreme value scenarios (UKCP18) · Protection gap quantification (Swiss Re sigma, ABI) · R (ggplot2, Plotly, DT, leaflet) · Quarto HTML reporting
+**Methods & tools:** Point look-ups in published flood maps (sf) · UKCP18 heat and sea level projections · R (ggplot2, DT, leaflet) · Quarto HTML reporting
 :::
 
 ## Executive Summary
 
 ::: {.section-lede}
-UK flood losses have roughly doubled in real terms over the past two decades, and the commercial insurance market is quietly retreating from the highest-risk zones — leaving institutional asset owners with a protection gap that is no longer theoretical. This report quantifies where that gap falls within a £5bn synthetic UK institutional portfolio.
+Flood maps that ignore defences make this portfolio look far more exposed than maps that count them. With defences, few sites are above the 1 in 75 line today, but in England their number grows from `r nrow(filter(england, insurability_status == "Frontier"))` to `r nrow(frontier_2050s)` by the 2050s.
 :::
 
 ::: {.callout-note title="Portfolio Risk Snapshot" appearance="simple"}
@@ -140,27 +138,25 @@ UK flood losses have roughly doubled in real terms over the past two decades, an
 #| output: asis
 cat(paste0(
   "<div class='headline-stat'>",
-  format_headline_gbp(gbp_frontier, "danger"),
+  format_headline_gbp(sum(frontier$asset_value_gbp), "high"),
   "<span style='font-size:0.9em; color:", climate_colours$text_dark, ";'>",
-  " portfolio value at the insurability frontier</span></div>",
+  " portfolio value at the insurability frontier today (", nrow(frontier), " of ", n_assets_total,
+  " sites)</span></div>",
   "<div class='headline-stat'>",
-  "<span style='font-size:2.2em; font-weight:700; color:", climate_colours$danger, ";'>",
-  pct_high_risk, "%</span>",
+  format_headline_gbp(sum(frontier_2050s$asset_value_gbp), "very_high"),
   "<span style='font-size:0.9em; color:", climate_colours$text_dark, ";'>",
-  " of assets rated High Risk or Frontier (", n_high_risk, " of ", n_assets_total, " assets)</span></div>",
-  "<div style='margin-top:0.5em; color:", climate_colours$text_dark, ";'>",
-  "<strong>Most exposed assets:</strong> ",
-  paste(top_exposed_names, collapse = " | "), "</div>"
+  " in England in the 2050s (", nrow(frontier_2050s), " of ", nrow(england), " sites, ",
+  share(frontier_2050s, england), " of their value)</span></div>"
 ))
 ```
 
 :::
 
 ::: {.callout-warning title="Key Recommendations" appearance="simple"}
-1. **[Strategy]** Conduct asset-level insurance renewal review for all Flood Zone 3 assets before next policy cycle — insurance withdrawal risk is material under RCP8.5 by 2030.
-2. **[Risk Management]** Impose a sector weight cap of 20% on Infrastructure in flood-exposed regions (Thames Estuary, Humber); current concentration amplifies systemic loss scenarios.
-3. **[Metrics & Targets]** Disclose expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) as a TCFD Metrics & Targets quantitative indicator in the next annual climate risk report.
-4. **[Strategy]** Engage Flood Re transition pathway for any residential-adjacent mixed-use assets in Zone 3 — commercial flood cover is not eligible for Flood Re; portfolio may be carrying unpriced residual risk.
+1. Obtain a site flood risk assessment and written insurance terms for the `r nrow(frontier) + nrow(borderline)` sites that are at the frontier or borderline today.
+2. Find out who maintains the defences behind the `r nrow(zone_3_low)` Zone 3 sites that depend on them.
+3. Report the amount and share of assets exposed to flood, today and in the 2050s.
+4. Check new sites against the 2050s map as well as today's.
 :::
 
 *Full analysis and detailed recommendations follow. A technical methodology appendix is available at the end of this report.*
@@ -168,11 +164,11 @@ cat(paste0(
 ## 1. Portfolio Exposure Overview
 
 ::: {.section-lede}
-The portfolio holds 50 assets across five sectors and five UK flood-risk regions, with a sector composition dominated by Infrastructure (44%) and Commercial Real Estate (24%). Geographic concentration is the primary risk amplifier: 52% of assets by count sit in three flood-prone regions — Thames Estuary, Humber, and Somerset Levels.
+The portfolio holds 50 assets in five sectors and five regions. Infrastructure makes up `r share(filter(portfolio_scored, sector == "Infrastructure"))` of the value. The Thames Estuary, the Humber and the Somerset Levels hold `r sum(portfolio_scored$region %in% c("Thames Estuary", "Humber", "Somerset Levels"))` of the 50 assets and `r share(filter(portfolio_scored, region %in% c("Thames Estuary", "Humber", "Somerset Levels")))` of the value.
 :::
 
 ::: {.callout-note title="Methodology" appearance="minimal"}
-Portfolio composition is drawn directly from the synthetic asset register. Asset values reflect modelled fair values as at the report date; all exposures are in GBP. Sector percentages are by asset value, not asset count.
+Portfolio composition is drawn directly from the synthetic asset register. Asset values are invented and in GBP. Percentages are by asset value, not asset count. Twelve positions were corrected on 30 December 2026 because they lay in the sea, a tidal river or a ditch; Appendix A3 lists them.
 :::
 
 ```{r exposure-breakdown}
@@ -198,7 +194,7 @@ ggplot(sector_summary, aes(x = reorder(sector, total_value_gbp), y = total_value
   labs(title = "Portfolio Sector Composition",
        subtitle = "By asset value — \u00a35bn AUM total",
        x = NULL, y = "Asset Value (\u00a3bn)",
-       caption = "Source: Synthetic portfolio (plan 01-01)") +
+       caption = "Source: synthetic portfolio") +
   theme_climate_risk()
 ```
 
@@ -222,61 +218,63 @@ ggplot(region_summary, aes(x = reorder(region, total_value_gbp), y = total_value
   labs(title = "Portfolio Regional Concentration",
        subtitle = "Asset count labels show number of assets per region",
        x = NULL, y = "Asset Value (\u00a3bn)",
-       caption = "Source: Synthetic portfolio (plan 01-01)") +
+       caption = "Source: synthetic portfolio") +
   theme_climate_risk()
 ```
 
 ### 1.1 Historical Event Context
 
 ::: {.section-lede}
-Three recent UK flood events demonstrate the loss magnitudes that assets in this portfolio face. They anchor the modelled risk estimates to empirical precedent.
+Three floods for which the Environment Agency has published full cost estimates show what is at stake for businesses, transport and utilities, the kinds of assets held here.
 :::
 
-| Event | Year | Economic Loss | Insured Loss | Primary Region |
-|---|---|---|---|---|
-| Summer Floods | 2007 | £3.2bn | £2.5bn | Midlands, Yorkshire, Gloucestershire |
-| Storm Desmond | 2015 | £1.6bn | £0.5bn | Cumbria, Lancashire, Scotland |
-| Winter Floods | 2019–20 | £0.5bn+ | £0.3bn | Yorkshire, Lincolnshire, Wales |
+| Event | All economic costs | Businesses | Transport and utilities |
+|---|---|---|---|
+| Summer 2007 | £3.9bn | £910m | £708m |
+| Winter 2013–14 | £1.3bn | £270m | £325m |
+| Winter 2015–16 | £1.6bn | £513m | £445m |
 
-*Sources: Swiss Re sigma 2024 (economic losses); ABI press releases (insured losses). 2007 figures adjusted to 2023 prices using ONS CPI index.*
+*Best estimates in 2015 prices. Source: Environment Agency (2018), [Estimating the economic costs of the winter floods 2015 to 2016](https://assets.publishing.service.gov.uk/media/5a755ce8ed915d7314959615/Estimating_the_economic_costs_of_the_winter_floods_2015_to_2016.pdf), Table 2, p. 7. Transport and utilities are added up here.*
 
-The 2007 floods produced a UK insurance loss ratio of approximately 78% (insured/economic) — unusually high by global standards: about 43% of all disaster losses in 2024 were insured (Swiss Re sigma 1/2025). This high penetration rate reflects the maturity of UK household flood cover; commercial property penetration is structurally lower, with ABI estimating approximately 40-50% of UK commercial flood losses uninsured — a gap this analysis quantifies for the portfolio.
-
-::: {.callout-note title="TCFD & Regulatory Context" appearance="minimal"}
-**Physical Risk Framing:** This assessment follows TCFD recommendations for physical risk disclosure — specifically the requirement to assess climate-related risks over multiple time horizons (2030, 2050) under representative climate scenarios. The PRA's Supervisory Statement SS3/19 (*Enhancing banks' and insurers' approaches to managing the financial risks from climate change*, updated November 2024) sets out supervisory expectations for regulated entities to quantify physical risk exposures in a manner consistent with this analysis. SS3/19 does not name flood zones; using Zone 3 as a threshold is this report's own choice. SS5/25 replaced SS3/19 on 3 December 2025.
+::: {.callout-note title="Regulatory Context" appearance="minimal"}
+UK SRS S2, the climate disclosure standard the UK government issued in February 2026, asks for "the amount and percentage of assets or business activities vulnerable to climate-related physical risks" (paragraph 29(c)). The value and share at the frontier are figures of that kind. The TCFD disbanded in October 2023; IFRS S2, on which UK SRS S2 is based, incorporates its recommendations. For banks and insurers, the PRA's supervisory statement SS5/25 replaced SS3/19 on 3 December 2025. The 1 in 75 line is this report's choice, not a regulator's.
 :::
 
 ## 2. Hazard Assessment
 
 ::: {.section-lede}
-Each of the 50 portfolio assets is scored on three physical hazard dimensions: fluvial/surface flood risk (from illustrative flood zones that follow EA definitions), chronic heat stress (drawn from UKCP18 regional temperature projections), and coastal inundation exposure (scored by region). These are combined into a single weighted composite score on a 0-5 scale.
+Each site is looked up in the published flood maps of its country, in the UKCP18 hot-day data and, where the sea can reach it, in the UKCP18 sea level projections. Flood decides the frontier. Heat and sea level rise are shown beside it and are not mixed into a score.
 :::
 
-::: {.callout-note title="Weighting Rationale" appearance="minimal"}
-**Flood: 50% | Heat: 30% | Coastal: 20%**
+::: {.callout-note title="What the Flood Maps Mean" appearance="minimal"}
+**England, Flood Zones** (Environment Agency, 21 October 2026) show land at risk "ignoring the benefits of defences". Zone 3 is a yearly chance of 1% or more from rivers or 0.5% or more from the sea, Zone 1 is below 0.1%.
 
-Weights reflect the UK loss dominance hierarchy established in Swiss Re sigma reports and ABI industry data. Flood is the primary UK physical risk driver — UK flood events have accounted for an average of 63% of total insured weather losses over the past 20 years (Swiss Re sigma 2024). Heat stress has materially higher loss costs in southern UK and is increasing faster under both RCP pathways. Coastal inundation affects fewer inland assets but carries the highest tail severity due to sea level rise non-linearity under RCP8.5. The 50/30/20 split was chosen for this project.
+**England, Risk of Flooding from Rivers and Sea** (Environment Agency, 15 December 2026) counts "the presence and condition of flood defences". High is a yearly chance of 3.3% or more, Medium 1% to 3.3%, Low 0.1% to 1%, Very low below 0.1%.
+
+**Scotland, SEPA flood maps** (25 February 2025). High is a yearly chance of 10% or more, Medium 0.5% or more, Low 0.1% or more. The river map includes defences where SEPA had the data; the national coastal map does not.
+
+**Not shown** means that the site lies outside every area drawn on the yearly-chance map. This applies to `r nrow(not_shown)` English sites. All of them are also in Flood Zone 1, so their chance of river or sea flooding is below 0.1% a year even without defences. It also applies to all 8 Scottish sites; SEPA notes that a blank map does not confirm that there is no risk. None of these maps covers surface water, sewers or groundwater here.
 :::
 
-### 2.1 Hazard Sub-Scores by Asset
+### 2.1 Hazard Data by Asset
 
-*Table sorted by composite score descending. Row colour: red = Frontier/High, amber = Medium, green = Low.*
+*Hot days are days above 30 °C in an average year, 2001–2020. The 2050s flood map covers England only.*
 
 ```{r tbl-hazard-scores}
 hazard_display <- portfolio_scored %>%
-  select(
-    `Asset`         = asset_name,
-    `Sector`        = sector,
-    `Region`        = region,
-    `Flood Zone (illustrative)` = flood_zone,
-    `Flood (50%)`   = flood_score,
-    `Heat (30%)`    = heat_score,
-    `Coastal (20%)` = coastal_score,
-    `Composite`     = composite_score,
-    `Category`      = risk_category,
-    `Insurability`  = insurability_status
-  ) %>%
-  arrange(desc(Composite))
+  arrange(match(insurability_status, status_levels), match(chance_now, band_levels),
+          desc(asset_value_gbp)) %>%
+  transmute(
+    `Asset`                   = asset_name,
+    `Sector`                  = sector,
+    `Region`                  = region,
+    `Value (£m)`              = asset_value_gbp / 1e6,
+    `Flood Zone (no defences)` = coalesce(flood_zone, "not in map"),
+    `Yearly chance today`     = chance_now,
+    `Yearly chance 2050s`     = coalesce(chance_2050s, "no map"),
+    `Hot days a year`         = days_2001_2020,
+    `Status today`            = insurability_status
+  )
 
 DT::datatable(
   hazard_display,
@@ -284,10 +282,10 @@ DT::datatable(
     pageLength    = 15,
     scrollX       = TRUE,
     dom           = "ftip",
-    order         = list(list(7, "desc")),
+    order         = list(),
     columnDefs    = list(
       list(width = "180px", targets = 0),
-      list(className = "dt-center", targets = 3:7)
+      list(className = "dt-center", targets = 3:8)
     ),
     initComplete = JS(
       "function(settings, json) {",
@@ -303,56 +301,62 @@ DT::datatable(
   filter     = "top",
   class      = "compact hover"
 ) %>%
-  DT::formatRound(columns = c("Flood (50%)", "Heat (30%)", "Coastal (20%)", "Composite"),
-                  digits = 1) %>%
+  DT::formatRound(columns = "Hot days a year", digits = 1) %>%
   DT::formatStyle(
-    "Category",
-    backgroundColor = DT::styleEqual(
-      c("Frontier", "High", "Medium", "Low"),
-      c("#FDDEDE",  "#FDEDDE", "#FDFADE", "#E8F5E9")
-    ),
-    fontWeight = DT::styleEqual(c("Frontier", "High"), c("bold", "bold"))
-  ) %>%
-  DT::formatStyle(
-    "Composite",
-    color = DT::styleInterval(c(2, 3, 4), c("#2E86AB", "#E8A838", "#C0392B", "#7B241C")),
-    fontWeight = "bold"
+    "Status today",
+    backgroundColor = DT::styleEqual(status_levels, c("#FDDEDE", "#FDEDDE", "#E8F5E9")),
+    fontWeight = DT::styleEqual(c("Frontier", "Borderline"), c("bold", "bold"))
   )
 ```
 
-### 2.2 Sector Risk Profile
+### 2.2 Heat
 
-```{r sector-risk-chart}
-#| fig-cap: "Average composite hazard score by sector (error bars show min-max range)"
-sector_risk <- portfolio_scored %>%
-  group_by(sector) %>%
-  summarise(
-    mean_score = mean(composite_score),
-    min_score  = min(composite_score),
-    max_score  = max(composite_score),
-    n_frontier = sum(risk_category == "Frontier"),
-    .groups    = "drop"
-  )
+UKCP18 gives summer warming by region under both RCPs. The number of hot days at a site is published by level of global warming, not by RCP or year.
 
-ggplot(sector_risk, aes(x = reorder(sector, mean_score), y = mean_score)) +
-  geom_col(fill = climate_colours$accent, alpha = 0.8) +
-  geom_errorbar(aes(ymin = min_score, ymax = max_score), width = 0.3,
-                colour = climate_colours$text_dark) +
-  geom_text(aes(label = paste0(n_frontier, " frontier")),
-            y = 0.2, hjust = 0, size = 3.2, colour = climate_colours$danger) +
-  coord_flip() +
-  scale_y_continuous(limits = c(0, 5), breaks = 1:5) +
-  labs(title = "Sector Hazard Profile",
-       subtitle = "Mean composite score | bars = min-max range | labels = frontier asset count",
-       x = NULL, y = "Composite Hazard Score (0-5)",
-       caption = "Source: illustrative flood zones + UKCP18 regional proxies + author scoring") +
-  theme_climate_risk()
+```{r heat-table}
+range_text <- function(p10, p50, p90) sprintf("%.1f (%.1f to %.1f)", p50, p10, p90)
+warming_2050 <- summer_temperature %>%
+  filter(period == "2040-2059") %>%
+  transmute(region, scenario, text = range_text(p10, p50, p90)) %>%
+  tidyr::pivot_wider(names_from = scenario, values_from = text)
+
+portfolio_scored %>%
+  group_by(region) %>%
+  summarise(across(c(days_2001_2020, days_2_0c_median, days_2_5c_median), median), .groups = "drop") %>%
+  arrange(desc(days_2_5c_median)) %>%
+  left_join(warming_2050, by = "region") %>%
+  select(region, RCP4.5, RCP8.5, starts_with("days")) %>%
+  knitr::kable(digits = 1, align = "lccrrr",
+               col.names = c("Region", "Summer warming RCP4.5, °C", "Summer warming RCP8.5, °C",
+                             "Hot days 2001–2020", "Hot days at 2.0 °C", "Hot days at 2.5 °C"),
+               caption = "Summer warming 2040–2059 against 1981–2000, median with 10th to 90th percentile, and days above 30 °C in an average year (median of the sites in the region, median of 12 model runs)")
 ```
+
+*Source: Met Office, UKCP18 key results 2022 and Annual Count of Hot Summer Days, 12 km. The hot-day data use model runs under RCP8.5 and are sorted by warming above 1850–1900. Each value is an average over a 12 km cell, not a measurement at the site.*
+
+### 2.3 Sea Level Rise
+
+```{r sea-level-table}
+sea_text <- sea_levels %>%
+  group_by(region, rcp, percentile) %>%
+  summarise(sites = n(), cm_2030 = median(cm_2030), cm_2050 = median(cm_2050), .groups = "drop") %>%
+  tidyr::pivot_longer(c(cm_2030, cm_2050), names_to = "year", names_prefix = "cm_") %>%
+  tidyr::pivot_wider(names_from = percentile, values_from = value, names_prefix = "p") %>%
+  mutate(text = sprintf("%.0f (%.0f to %.0f)", p50, p5, p95), column = paste(rcp, year)) %>%
+  select(region, sites, column, text) %>%
+  tidyr::pivot_wider(names_from = column, values_from = text)
+
+knitr::kable(sea_text, align = "lrcccc",
+             col.names = c("Region", "Sites", "RCP4.5, 2030", "RCP4.5, 2050", "RCP8.5, 2030", "RCP8.5, 2050"),
+             caption = "Rise in mean sea level against 1981–2000 in cm, median with 5th to 95th percentile, at the coastal cell nearest to each site")
+```
+
+*Source: Met Office, UKCP18 time-mean sea level projections. England: sites in Flood Zone 2 or 3 with the sea as a source. Scotland: all 8 sites. The two RCPs differ little by 2050. The table shows the change in mean sea level, not the depth of a flood.*
 
 ## 3. Spatial Exposure Analysis
 
 ::: {.section-lede}
-The map below shows all 50 portfolio assets. Asset markers are coloured by sector; marker size encodes risk category. Flood zone boundaries are not drawn, and the zone listed for each asset is illustrative.
+The map below shows all 50 portfolio assets. Marker colour shows the sector, marker size the status today. Flood areas are not drawn.
 :::
 
 ```{r leaflet-map}
@@ -367,56 +371,26 @@ sector_colours <- c(
   "Financial"      = "#C0392B"
 )
 
-# Risk radius mapping
-risk_radius <- c("Low" = 6, "Medium" = 8, "High" = 11, "Frontier" = 15)
+# Marker size by status today
+status_radius <- c("Standard" = 6, "Borderline" = 10, "Frontier" = 15)
 
 # Build popup HTML
 portfolio_scored_map <- portfolio_scored %>%
   mutate(
-    marker_colour = unname(sector_colours[sector]),
-    marker_radius = unname(risk_radius[risk_category]),
+    marker_radius = unname(status_radius[insurability_status]),
     popup_html = paste0(
-      "<strong>", asset_name, "</strong><br>",
+      "<strong>", asset_name, "</strong> (synthetic)<br>",
       "<span style='color:#555'>", sector, " | ", region, "</span><br>",
-      "Composite Score: <strong>", round(composite_score, 1), "/5.0</strong><br>",
-      "Flood Zone (illustrative): <strong>", flood_zone, "</strong><br>",
-      "Insurability: <strong style='color:",
-        ifelse(insurability_status %in% c("Frontier", "High Risk"), "#C0392B", "#2E86AB"),
-        "'>", insurability_status, "</strong>"
+      ifelse(is.na(flood_zone), "", paste0("Flood Zone, no defences: <strong>", flood_zone, "</strong><br>")),
+      "Yearly flood chance today: <strong>", chance_now, "</strong><br>",
+      ifelse(is.na(chance_2050s), "", paste0("Yearly flood chance 2050s: <strong>", chance_2050s, "</strong><br>")),
+      "Status today: <strong>", insurability_status, "</strong>"
     )
   )
-
-# Load flood zone polygons (from local GeoJSON cache)
-fz2_poly <- tryCatch(sf::read_sf("data/fz2_all.geojson"), error = function(e) NULL)
-fz3_poly <- tryCatch(sf::read_sf("data/fz3_all.geojson"), error = function(e) NULL)
 
 # Build map
 m <- leaflet(options = leafletOptions(minZoom = 5, maxZoom = 14)) %>%
   addProviderTiles("CartoDB.Positron", group = "Base Map")
-
-# Add flood zone polygons if available
-if (!is.null(fz3_poly) && nrow(fz3_poly) > 0) {
-  m <- m %>% addPolygons(
-    data        = fz3_poly,
-    fillColor   = "#C0392B",
-    fillOpacity = 0.25,
-    color       = "#C0392B",
-    weight      = 0.5,
-    group       = "EA Flood Zone 3 (1-in-100yr+)",
-    label       = "Flood Zone 3"
-  )
-}
-if (!is.null(fz2_poly) && nrow(fz2_poly) > 0) {
-  m <- m %>% addPolygons(
-    data        = fz2_poly,
-    fillColor   = "#E8A838",
-    fillOpacity = 0.20,
-    color       = "#E8A838",
-    weight      = 0.5,
-    group       = "EA Flood Zone 2 (1-in-200yr)",
-    label       = "Flood Zone 2"
-  )
-}
 
 # Add all asset markers in one call using colorFactor palette
 sector_pal <- colorFactor(palette = unname(sector_colours), domain = names(sector_colours))
@@ -446,9 +420,9 @@ m <- m %>%
   ) %>%
   addLegend(
     position = "bottomleft",
-    colors   = c("#2E86AB", "#E8A838", "#C0392B", "#7B241C"),
-    labels   = c("Low (r=6)", "Medium (r=8)", "High (r=11)", "Frontier (r=15)"),
-    title    = "Risk Category (marker size)",
+    colors   = rep("#555555", 3),
+    labels   = c("small: Standard", "medium: Borderline", "large: Frontier"),
+    title    = "Status today (marker size)",
     opacity  = 0.85
   ) %>%
   fitBounds(-5.0, 49.5, 2.0, 58.5)
@@ -457,82 +431,66 @@ m
 ```
 
 ::: {.callout-note title="Map Notes" appearance="minimal"}
-Marker colour = sector. Marker size = risk category (larger = higher risk). Flood zone boundaries are not drawn on this map, and the zone listed for each asset is illustrative (see data note).
+Click a marker for the flood classes at that point. The sites are synthetic; the classes are those the agencies publish for the position.
 :::
 
-## 4. Risk Scoring
+## 4. Flood Risk With and Without Defences
 
 ::: {.section-lede}
-Composite scores combine the three hazard sub-scores (Flood 50%, Heat 30%, Coastal 20%) into a single 0-5 metric per asset. The distribution of scores across the portfolio reveals where risk is concentrating and which sectors carry the greatest tail exposure.
+Of the `r nrow(england)` English sites, `r nrow(zone_3)` are in Flood Zone 3. Once defences are counted, `r nrow(zone_3_low)` of them have a Low or Very low yearly chance. Their rating depends on defences that have to be kept in good condition.
 :::
 
-```{r risk-distribution}
-#| fig-cap: "Distribution of composite hazard scores across all 50 portfolio assets"
-ggplot(portfolio_scored, aes(x = composite_score, fill = risk_category)) +
-  geom_histogram(binwidth = 0.5, colour = "white", linewidth = 0.3) +
-  scale_fill_manual(
-    values = c("Low" = "#2E86AB", "Medium" = "#E8A838",
-               "High" = "#C0392B", "Frontier" = "#7B241C"),
-    name = "Risk Category"
-  ) +
-  scale_x_continuous(limits = c(0, 5.5), breaks = 0:5) +
-  labs(title = "Portfolio Risk Score Distribution",
-       subtitle = paste0(sum(portfolio_scored$risk_category %in% c("High","Frontier")),
-                         " of 50 assets rated High or Frontier"),
-       x = "Composite Hazard Score (0-5)", y = "Number of Assets",
-       caption = "Source: illustrative flood zones + UKCP18 regional proxies | Weights: Flood 50%, Heat 30%, Coastal 20%") +
-  theme_climate_risk()
+```{r zone-by-band}
+england %>%
+  count(flood_zone, chance_now) %>%
+  mutate(chance_now = factor(chance_now, band_levels)) %>%
+  arrange(chance_now) %>%
+  tidyr::pivot_wider(names_from = chance_now, values_from = n, values_fill = 0) %>%
+  arrange(desc(flood_zone)) %>%
+  knitr::kable(col.names = c("Flood Zone (no defences)", band_levels),
+               caption = "42 English sites: planning flood zone against yearly chance today, with defences")
 ```
 
-```{r top10-risk}
-#| fig-cap: "Top 10 assets by composite hazard score"
-top10 <- portfolio_scored %>%
-  arrange(desc(composite_score)) %>%
-  slice(1:10)
+*One site, the Humber Offshore Wind Service Base, is in Zone 1 on the planning map and Medium on the yearly-chance map. The nearest Zone 3 area is about 50 m away. The two maps are separate products with their own dates and models, so not every difference between them comes from defences.*
 
-ggplot(top10, aes(x = reorder(asset_name, composite_score), y = composite_score,
-                  fill = risk_category)) +
-  geom_col(alpha = 0.9) +
-  geom_text(aes(label = round(composite_score, 1)),
-            hjust = -0.2, size = 3.5, colour = climate_colours$text_dark) +
-  coord_flip() +
-  scale_fill_manual(
-    values = c("High" = "#C0392B", "Frontier" = "#7B241C"),
-    name = "Risk Category"
-  ) +
-  scale_y_continuous(limits = c(0, 5.5)) +
-  labs(title = "Top 10 Assets by Composite Hazard Score",
-       x = NULL, y = "Composite Score (0-5)",
-       caption = "Hazard score excludes forward scenario uplift — see Section 5 for scenario projections") +
+```{r risk-distribution}
+#| fig-cap: "Yearly flood chance today at the 50 sites"
+#| fig-alt: "Bar chart of the number of sites in each published band of yearly flood chance"
+ggplot(portfolio_scored, aes(x = factor(chance_now, band_levels), fill = insurability_status)) +
+  geom_bar(width = 0.7) +
+  geom_text(aes(label = after_stat(count)), stat = "count", vjust = -0.4, size = 3.8,
+            colour = climate_colours$text_dark) +
+  scale_fill_manual(values = status_colours, breaks = status_levels, name = "Status today") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Yearly Flood Chance Today",
+       subtitle = "'Not shown': 19 English and 8 Scottish sites outside the mapped flood areas",
+       x = "Published band, rivers and sea", y = "Number of sites",
+       caption = "Source: Environment Agency, Risk of Flooding from Rivers and Sea; SEPA flood maps") +
   theme_climate_risk()
 ```
 
 ## 5. Insurability Frontier
 
 ::: {.section-lede}
-An asset is classified as 'Frontier' when it meets both the regulatory anchor (EA Flood Zone 3 membership — 1-in-100yr or worse flood probability) and the economic anchor (estimated annual flood insurance premium exceeding 1% of asset value, a proxy for commercial market retreat). The number of assets meeting this dual threshold expands materially as scenarios escalate.
+A site is at the frontier when its whole published band is above a yearly flood chance of 1 in 75. The same rule is used for today and for the 2050s.
 :::
 
-::: {.callout-warning title="Dual-Anchor Threshold Explained" appearance="minimal"}
-**Regulatory anchor:** EA Flood Zone 3 membership signals that a 1-in-100yr flood event is the local design standard — meaning the asset has at least 1% annual probability of being inundated. This report uses it as the threshold for closer review; it is not a PRA threshold.
+::: {.callout-warning title="The 1 in 75 Line" appearance="minimal"}
+**Where it comes from.** In the [Statement of Principles](https://assets.publishing.service.gov.uk/media/5a7ab48740f0b66a2fc0238b/sop-insurance-agreement-080709.pdf) of July 2008, members of the Association of British Insurers committed to keep flood cover for homes and small businesses available where the risk was "not significant (this is generally defined as no worse than a 1.3% or 1 in 75 annual probability of flooding)". The commitment ran until June 2013 and did not cover large commercial assets, so it is only a yardstick here.
 
-**Economic anchor:** When estimated annual flood insurance premiums exceed ~1% of asset value, commercial insurers typically begin withdrawing standard cover or applying sub-limits. This threshold aligns with observed commercial market behaviour reported in ABI market bulletins and Lloyd's of London underwriting guidance. Flood Re covers residential properties only; commercial assets at this cost level have no backstop.
+**How the bands are read.** The maps give bands, not exact chances. *Frontier*: the whole band is worse than 1 in 75 (High). *Borderline*: 1 in 75 lies inside the band (Medium). *Standard*: the whole band is better than 1 in 75, or the site is not shown.
 
-*Both anchors must be breached for an asset to be classified 'Frontier' in this analysis.*
+**What it does not show.** A site at the frontier may well be insured. In a government survey of small businesses in 2017, 97% of those in areas of high or medium flood risk that arranged their own cover had no difficulty getting it because of flood risk ([Defra, Availability of insurance for small businesses](https://assets.publishing.service.gov.uk/media/60364b1bd3bf7f0aab33c695/Availability_of_insurance_for_small_businesses_Final_Report.pdf)). Flood Re covers homes only, so it is no backstop for the assets held here.
 :::
 
 ```{r frontier-table}
-frontier_assets <- portfolio_scored %>%
-  filter(insurability_status == "Frontier") %>%
-  select(`Asset` = asset_name, `Sector` = sector, `Region` = region,
-         `Flood Zone (illustrative)` = flood_zone, `Composite` = composite_score,
-         `Est. Premium (% value)` = est_annual_premium_pct,
-         `Est. Annual Premium (£M)` = est_annual_premium_gbp) %>%
-  mutate(
-    `Composite` = round(`Composite`, 1),
-    `Est. Premium (% value)` = paste0(round(`Est. Premium (% value)` * 100, 1), "%"),
-    `Est. Annual Premium (£M)` = paste0("\u00a3", round(`Est. Annual Premium (£M)` / 1e6, 1), "M")
-  )
+frontier_assets <- portfolio_scenarios %>%
+  filter(insurability_status != "Standard" | insurability_projected != "Standard") %>%
+  arrange(match(insurability_status, status_levels), desc(asset_value_gbp)) %>%
+  transmute(`Asset` = asset_name, `Sector` = sector, `Region` = region,
+            `Value (£m)` = asset_value_gbp / 1e6,
+            `Yearly chance today` = chance_now, `Status today` = insurability_status,
+            `Yearly chance 2050s` = chance_2050s, `Status 2050s` = insurability_projected)
 
 DT::datatable(frontier_assets, rownames = FALSE,
   options = list(
@@ -550,525 +508,165 @@ DT::datatable(frontier_assets, rownames = FALSE,
   ),
   class = "compact hover"
 ) %>%
-  DT::formatStyle("Composite",
-    color = "#C0392B", fontWeight = "bold"
+  DT::formatStyle(c("Status today", "Status 2050s"),
+    backgroundColor = DT::styleEqual(status_levels, c("#FDDEDE", "#FDEDDE", "#E8F5E9"))
   )
 ```
 
-### 5.1 Scenario Migration of the Insurability Frontier
+### 5.1 From Today to the 2050s
 
-*The chart below shows how the number of frontier assets evolves across four scenario-year combinations. Use the buttons to overlay or isolate scenarios. Dotted lines = forward projections.*
+The Environment Agency publishes one future version of its yearly-chance map, called Climate Change 1. Its product description says that the allowances are based on UKCP18 and RCP8.5: the Central allowance for rivers in 2040–2069 and the Higher Central allowance for the sea up to 2065. There is no RCP4.5 version, no map for 2030 and no matching map for Scotland, so none is shown.
 
-```{r frontier-scenario-plotly}
-# Summarise frontier counts by scenario-year
-frontier_migration <- portfolio_scenarios %>%
-  group_by(scenario, year) %>%
-  summarise(n_frontier = sum(insurability_projected == "Frontier"),
-            n_high     = sum(insurability_projected == "High Risk"),
-            .groups = "drop") %>%
-  arrange(scenario, year)
-
-# Add baseline (current state) as year 2024
-baseline_row <- data.frame(
-  scenario = c("RCP4.5", "RCP8.5"),
-  year     = c(2024, 2024),
-  n_frontier = rep(sum(portfolio_scored$insurability_status == "Frontier"), 2),
-  n_high     = rep(sum(portfolio_scored$insurability_status == "High Risk"), 2)
-)
-frontier_migration <- bind_rows(baseline_row, frontier_migration) %>%
-  arrange(scenario, year)
-
-rcp45 <- frontier_migration %>% filter(scenario == "RCP4.5")
-rcp85 <- frontier_migration %>% filter(scenario == "RCP8.5")
-
-fig <- plot_ly() %>%
-  # Solid line for 2024 baseline (observed), dotted for projections
-  add_lines(
-    x = ~year, y = ~n_frontier,
-    data = rcp45 %>% filter(year == 2024),
-    name = "Baseline (2024)",
-    line = list(color = "#555555", dash = "solid", width = 2),
-    showlegend = TRUE
-  ) %>%
-  add_lines(
-    x = ~year, y = ~n_frontier,
-    data = rcp45,
-    name = "RCP4.5 \u2014 Frontier Assets",
-    line = list(color = "#2E86AB", dash = "dot", width = 2.5),
-    hovertemplate = "RCP4.5 | %{x}: %{y} frontier assets<extra></extra>"
-  ) %>%
-  add_lines(
-    x = ~year, y = ~n_frontier,
-    data = rcp85,
-    name = "RCP8.5 \u2014 Frontier Assets",
-    line = list(color = "#C0392B", dash = "dot", width = 2.5),
-    hovertemplate = "RCP8.5 | %{x}: %{y} frontier assets<extra></extra>"
-  ) %>%
-  layout(
-    title = list(text = "Insurability Frontier Migration by Scenario", x = 0),
-    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
-                 color = "#555555", gridcolor = "#E0E0E0"),
-    yaxis = list(title = "Number of Assets at Frontier", range = c(0, 50),
-                 color = "#555555", gridcolor = "#E0E0E0"),
-    legend = list(orientation = "h", x = 0, y = -0.2),
-    updatemenus = list(list(
-      type = "buttons",
-      direction = "right",
-      x = 0.0, y = 1.08,
-      buttons = list(
-        list(method = "update",
-             args = list(list(visible = c(TRUE, TRUE, TRUE))),
-             label = "Both Scenarios"),
-        list(method = "update",
-             args = list(list(visible = c(TRUE, TRUE, FALSE))),
-             label = "RCP4.5 Only"),
-        list(method = "update",
-             args = list(list(visible = c(TRUE, FALSE, TRUE))),
-             label = "RCP8.5 Only")
-      )
-    )),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#ffffff",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555")
-  )
-
-fig
+```{r frontier-2050s}
+#| fig-cap: "Status of the 42 English sites today and in the 2050s"
+#| fig-alt: "Stacked bars of the number of English sites by status, today and in the 2050s"
+bind_rows(
+  transmute(portfolio_scenarios, when = "Today", status = insurability_status),
+  transmute(portfolio_scenarios, when = "2050s, Climate Change 1", status = insurability_projected)
+) %>%
+  count(when, status) %>%
+  mutate(when = factor(when, c("2050s, Climate Change 1", "Today")),
+         status = factor(status, rev(status_levels))) %>%
+  ggplot(aes(x = when, y = n, fill = status)) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = n), position = position_stack(vjust = 0.5), colour = "white",
+            fontface = "bold", size = 4) +
+  coord_flip() +
+  scale_fill_manual(values = status_colours, breaks = status_levels, name = NULL) +
+  labs(title = "Insurability Frontier in England",
+       subtitle = "Number of sites, defences counted in both maps",
+       x = NULL, y = "Number of sites",
+       caption = "Source: Environment Agency, Risk of Flooding from Rivers and Sea, today and Climate Change 1") +
+  theme_climate_risk()
 ```
 
 ::: {.callout-note title="Reading the Chart" appearance="minimal"}
-Solid line (2024): current baseline frontier asset count. Dotted lines: forward projections under RCP4.5 (moderate emissions reduction) and RCP8.5 (high emissions, business as usual). The gap between RCP4.5 and RCP8.5 by 2050 represents the value of emissions mitigation in preserving portfolio insurability. Use toggle buttons to isolate scenarios.
+The three borderline sites of today and five sites with a Low chance today move into the High band. No site moves the other way. For Scotland, SEPA publishes a 200-year map for the 2080s based on the older UKCP09 projections; none of the 8 sites lies in its river or coastal area.
 :::
 
 ## 6. Portfolio Concentration Risk
 
 ::: {.section-lede}
-Concentration analysis identifies where risk is not just high, but systemically correlated — clustered assets in shared flood zones or sectors amplify the probability that multiple large losses occur in the same event.
+The value at the frontier sits in a few places. Sites in one estuary can be flooded by the same tide, so their losses could come together.
 :::
 
-```{r top10-expected-loss}
-#| fig-cap: "Top 10 assets by risk-adjusted expected annual loss (£M)"
-top10_loss <- portfolio_scored %>%
-  arrange(desc(expected_loss_gbp)) %>%
-  slice(1:10) %>%
-  mutate(
-    expected_loss_m = expected_loss_gbp / 1e6,
-    label = paste0("\u00a3", round(expected_loss_m, 2), "M")
-  )
+```{r concentration-data}
+#| include: false
+at_frontier <- bind_rows(
+  frontier %>% transmute(when = "Today", region, sector, value_m = asset_value_gbp / 1e6),
+  frontier_2050s %>% transmute(when = "2050s", region, sector, value_m = asset_value_gbp / 1e6)
+) %>%
+  mutate(when = factor(when, c("Today", "2050s")))
+```
 
-ggplot(top10_loss, aes(x = reorder(asset_name, expected_loss_m), y = expected_loss_m,
-                       fill = risk_category)) +
-  geom_col(alpha = 0.9) +
-  geom_text(aes(label = label), hjust = -0.1, size = 3.2, colour = climate_colours$text_dark) +
+```{r regional-concentration}
+#| fig-cap: "Value at the frontier in England by region (£m)"
+at_frontier %>%
+  group_by(when, region) %>%
+  summarise(value_m = sum(value_m), n = n(), .groups = "drop") %>%
+  ggplot(aes(x = reorder(region, value_m, sum), y = value_m)) +
+  geom_col(fill = climate_colours$danger, alpha = 0.80) +
+  geom_text(aes(label = paste0("£", value_m, "m, ", n, ifelse(n == 1, " site", " sites"))),
+            hjust = -0.05, size = 3.4, colour = climate_colours$text_dark) +
+  facet_wrap(~when) +
   coord_flip() +
-  scale_fill_manual(
-    values = c("Medium" = "#E8A838", "High" = "#C0392B", "Frontier" = "#7B241C"),
-    name = "Risk Category"
-  ) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
-  labs(title = "Top 10 Assets by Risk-Adjusted Expected Annual Loss",
-       subtitle = "Expected loss = asset value \u00d7 damage ratio \u00d7 AEP (1-in-100yr event probability)",
-       x = NULL, y = "Expected Annual Loss (\u00a3M)",
-       caption = "Source: EA flood zone AEP definitions; illustrative flood zones and sector damage ratios") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.55))) +
+  labs(title = "Value at the Frontier by Region", x = NULL, y = "Asset value (£m)",
+       caption = "Source: synthetic portfolio; Environment Agency, today and Climate Change 1 (2050s)") +
   theme_climate_risk()
 ```
 
 ```{r sector-concentration}
-#| fig-cap: "Sector risk concentration: total expected annual loss by sector (£M)"
-sector_conc <- portfolio_scored %>%
-  group_by(sector) %>%
-  summarise(
-    total_expected_loss_m = sum(expected_loss_gbp) / 1e6,
-    n_frontier = sum(insurability_status == "Frontier"),
-    n_high     = sum(risk_category == "High"),
-    pct_frontier = n_frontier / n() * 100,
-    .groups = "drop"
-  ) %>% arrange(desc(total_expected_loss_m))
-
-ggplot(sector_conc, aes(x = reorder(sector, total_expected_loss_m),
-                        y = total_expected_loss_m, fill = sector)) +
+#| fig-cap: "Value at the frontier in England by sector (£m)"
+at_frontier %>%
+  group_by(when, sector) %>%
+  summarise(value_m = sum(value_m), n = n(), .groups = "drop") %>%
+  ggplot(aes(x = reorder(sector, value_m, sum), y = value_m, fill = sector)) +
   geom_col(alpha = 0.85, show.legend = FALSE) +
-  geom_text(aes(label = paste0(n_frontier, " frontier / ", n_high, " high")),
-            hjust = -0.1, size = 3.2, colour = climate_colours$text_dark) +
+  geom_text(aes(label = paste0("£", value_m, "m, ", n, ifelse(n == 1, " site", " sites"))),
+            hjust = -0.05, size = 3.4, colour = climate_colours$text_dark) +
+  facet_wrap(~when) +
   coord_flip() +
-  scale_fill_manual(values = c(
-    "Infrastructure" = "#1B4F72", "Commercial RE" = "#2E86AB",
-    "Energy" = "#E8A838", "Industrial" = "#4CA899", "Financial" = "#C0392B"
-  )) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
-  labs(title = "Total Expected Annual Loss by Sector",
-       subtitle = "Labels show frontier and high-risk asset counts per sector",
-       x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
-       caption = "Sector damage ratios vary by flood zone — Infrastructure and Commercial RE carry highest absolute exposure") +
+  scale_fill_manual(values = sector_colours) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.55))) +
+  labs(title = "Value at the Frontier by Sector", x = NULL, y = "Asset value (£m)",
+       caption = "Source: synthetic portfolio; Environment Agency, today and Climate Change 1 (2050s)") +
   theme_climate_risk()
 ```
 
-```{r regional-concentration}
-#| fig-cap: "Regional risk concentration: total expected annual loss and frontier asset counts"
-region_conc <- portfolio_scored %>%
-  group_by(region) %>%
-  summarise(
-    total_expected_loss_m = sum(expected_loss_gbp) / 1e6,
-    n_frontier = sum(insurability_status == "Frontier"),
-    total_value_bn = sum(asset_value_gbp) / 1e9,
-    .groups = "drop"
-  ) %>% arrange(desc(total_expected_loss_m))
-
-ggplot(region_conc, aes(x = reorder(region, total_expected_loss_m),
-                        y = total_expected_loss_m)) +
-  geom_col(fill = climate_colours$danger, alpha = 0.80) +
-  geom_text(aes(label = paste0(n_frontier, " frontier")),
-            hjust = -0.1, size = 3.5, colour = climate_colours$text_dark) +
-  coord_flip() +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
-  labs(title = "Total Expected Annual Loss by Region",
-       subtitle = "Labels show frontier asset count per region",
-       x = NULL, y = "Total Expected Annual Loss (\u00a3M)",
-       caption = "Source: illustrative flood zones, UKCP18 regional proxies and illustrative sector damage ratios") +
-  theme_climate_risk()
-```
-
-## 7. Protection Gap Analysis
+## 7. Recommendations
 
 ::: {.section-lede}
-The protection gap measures the difference between total economic exposure to flood and heat risk and the portion covered by insurance. For UK commercial assets in elevated risk zones, this gap is structural — not cyclical — because Flood Re (the government-backed reinsurance backstop) covers residential properties only. Commercial assets face the open market, which is quietly retreating from Zone 3 and high-risk coastal exposures.
+Four recommendations follow from the results. The report gives no loss, premium or uninsured amount: that would need damage curves and policy data that were not available.
 :::
 
-::: {.callout-note title="Protection Gap Methodology" appearance="minimal"}
-**Insurance penetration rates are segmented by composite hazard score band**, not applied as a flat portfolio average. This prevents the overall average from obscuring where the gap concentrates. Rates are calibrated to:
-
-- **Swiss Re sigma 1/2025**: 57% of global disaster losses in 2024 were uninsured (all perils, not flood alone); UK above-average penetration due to household market maturity
-- **ABI / Flood Re market data**: UK commercial flood insurance penetration estimated at 40-50% for standard risk; materially lower for Zone 3 assets where premiums exceed commercial viability thresholds
-
-| Risk Band | Composite Score | Uninsured Rate | Rationale |
-|---|---|---|---|
-| Low | < 2.0 | 30% | Below Zone 2 threshold; standard commercial cover available |
-| Medium | 2.0 – 3.0 | 45% | Zone 2 or equivalent; standard cover but sub-limits emerging |
-| High | 3.0 – 4.0 | 58% | Near the 57% in Swiss Re sigma 1/2025; commercial sub-limits common |
-| Frontier | \u2265 4.0 | 72% | Zone 3 + premium > 1% trigger; market withdrawal documented |
-
-*Sources: Swiss Re sigma 1/2025 (global uninsured share); ABI Motor, Home and Commercial Property Statistics 2023; Flood Re Annual Report 2025.*
+::: {.callout-important title="R1 | Now" appearance="simple"}
+**Assess the `r nrow(frontier) + nrow(borderline)` sites that are at the frontier or borderline today.** They are `r names_of(bind_rows(frontier, borderline))`. **Action:** Obtain a site flood risk assessment and written insurance terms for each. The map alone cannot settle either question.
 :::
 
-```{r protection-gap-calc}
-#| include: false
-
-# Segmented penetration rates by composite score band
-uninsured_rate_map <- c(
-  "Low"      = 0.30,
-  "Medium"   = 0.45,
-  "High"     = 0.58,
-  "Frontier" = 0.72
-)
-
-# Apply to portfolio: uninsured fraction of asset value at risk
-protection_gap_data <- portfolio_scored %>%
-  mutate(
-    uninsured_pct = uninsured_rate_map[risk_category],
-    # Total economic exposure at risk = asset_value * damage_ratio (fraction of asset at risk)
-    economic_exposure_gbp = asset_value_gbp * damage_ratio,
-    uninsured_gbp  = economic_exposure_gbp * uninsured_pct,
-    insured_gbp    = economic_exposure_gbp * (1 - uninsured_pct)
-  )
-
-# Headline totals
-total_economic_exposure <- sum(protection_gap_data$economic_exposure_gbp)
-total_uninsured         <- sum(protection_gap_data$uninsured_gbp)
-total_insured           <- sum(protection_gap_data$insured_gbp)
-pct_uninsured_total     <- total_uninsured / total_economic_exposure * 100
-
-# Sector breakdown
-sector_gap <- protection_gap_data %>%
-  group_by(sector) %>%
-  summarise(
-    economic_exposure_m = sum(economic_exposure_gbp) / 1e6,
-    uninsured_m         = sum(uninsured_gbp) / 1e6,
-    insured_m           = sum(insured_gbp) / 1e6,
-    pct_uninsured       = sum(uninsured_gbp) / sum(economic_exposure_gbp) * 100,
-    n_frontier          = sum(risk_category == "Frontier"),
-    .groups = "drop"
-  )
-```
-
-```{r gap-headline}
-#| output: asis
-cat(paste0(
-  "<div class='headline-stat' style='margin-bottom:1rem;'>",
-  format_headline_gbp(total_uninsured, "danger"),
-  "<span style='font-size:0.95em; color:", climate_colours$text_dark, ";'>",
-  " uninsured economic flood exposure across the portfolio</span></div>",
-  "<div style='color:", climate_colours$text_dark, "; margin-bottom:0.5rem;'>",
-  round(pct_uninsured_total, 1), "% of total at-risk economic exposure (",
-  "\u00a3", round(total_economic_exposure/1e6, 1), "M) is uninsured ",
-  "— compared with 57% of global disaster losses in 2024 (Swiss Re sigma 1/2025).</div>"
-))
-```
-
-```{r sector-gap-chart}
-#| fig-cap: "Protection gap by sector: insured vs uninsured economic flood exposure (\u00a3M)"
-sector_gap_long <- sector_gap %>%
-  tidyr::pivot_longer(cols = c(insured_m, uninsured_m),
-                      names_to = "coverage", values_to = "exposure_m") %>%
-  mutate(coverage = factor(coverage,
-    levels = c("insured_m", "uninsured_m"),
-    labels = c("Insured", "Uninsured (Protection Gap)")
-  ))
-
-ggplot(sector_gap_long, aes(x = reorder(sector, exposure_m), y = exposure_m, fill = coverage)) +
-  geom_col(position = "stack", alpha = 0.88) +
-  coord_flip() +
-  scale_fill_manual(
-    values = c("Insured" = "#2E86AB", "Uninsured (Protection Gap)" = "#C0392B"),
-    name = NULL
-  ) +
-  scale_y_continuous(labels = scales::label_dollar(prefix = "\u00a3", suffix = "M")) +
-  labs(title = "Protection Gap by Sector",
-       subtitle = "Stacked: insured (blue) + uninsured/gap (red) = total at-risk economic exposure",
-       x = NULL, y = "Economic Exposure at Risk (\u00a3M)",
-       caption = "At-risk exposure = asset value \u00d7 sector damage ratio at 1-in-100yr event") +
-  theme_climate_risk()
-```
-
-### 7.1 Forward Projection of the Protection Gap
-
-::: {.section-lede}
-The protection gap grows under both warming scenarios as more assets cross insurability thresholds. Projections are derived by applying UKCP18 flood intensity multipliers to the current-state uninsured exposure. Solid marker = current state (2024). Dotted lines = forward projections.
+::: {.callout-important title="R2 | Now" appearance="simple"}
+**Check the defences behind the Zone 3 sites.** `r nrow(zone_3_low)` sites worth `r gbp_m(zone_3_low)` are in Zone 3 and have a Low or Very low yearly chance with defences. **Action:** For each site, find out who maintains the defences, what standard they give and what is planned for them.
 :::
 
-```{r gap-projection-plotly}
-# Current state headline
-current_gap_m <- total_uninsured / 1e6
-
-# Apply portfolio-level projected risk categories to recalculate uninsured exposure
-scenario_gap_proj <- portfolio_scenarios %>%
-  group_by(scenario, year) %>%
-  summarise(
-    uninsured_proj_m = sum(
-      (asset_value_gbp * damage_ratio) *
-      uninsured_rate_map[risk_category_projected]
-    ) / 1e6,
-    .groups = "drop"
-  )
-
-# Add 2024 baseline to both scenario series
-gap_baseline <- data.frame(
-  scenario         = c("RCP4.5", "RCP8.5"),
-  year             = c(2024, 2024),
-  uninsured_proj_m = c(current_gap_m, current_gap_m)
-)
-gap_all <- bind_rows(gap_baseline, scenario_gap_proj) %>% arrange(scenario, year)
-
-rcp45_gap <- gap_all %>% filter(scenario == "RCP4.5")
-rcp85_gap <- gap_all %>% filter(scenario == "RCP8.5")
-
-fig_gap <- plot_ly() %>%
-  # Solid baseline marker for 2024 anchor
-  add_markers(
-    x = 2024, y = current_gap_m,
-    name = "Current State (2024)",
-    marker = list(color = "#555555", size = 10, symbol = "circle"),
-    showlegend = TRUE
-  ) %>%
-  add_lines(
-    x = ~year, y = ~uninsured_proj_m,
-    data = rcp45_gap,
-    name = "RCP4.5 Projection",
-    line = list(color = "#2E86AB", dash = "dot", width = 2.5),
-    hovertemplate = "RCP4.5 | %{x}: \u00a3%{y:.1f}M uninsured<extra></extra>"
-  ) %>%
-  add_lines(
-    x = ~year, y = ~uninsured_proj_m,
-    data = rcp85_gap,
-    name = "RCP8.5 Projection",
-    line = list(color = "#C0392B", dash = "dot", width = 2.5),
-    hovertemplate = "RCP8.5 | %{x}: \u00a3%{y:.1f}M uninsured<extra></extra>"
-  ) %>%
-  layout(
-    title = list(text = "Protection Gap Forward Projection (\u00a3M)", x = 0),
-    xaxis = list(title = "Year", tickvals = c(2024, 2030, 2050),
-                 color = "#555555", gridcolor = "#E0E0E0"),
-    yaxis = list(title = "Uninsured Economic Exposure (\u00a3M)",
-                 color = "#555555", gridcolor = "#E0E0E0"),
-    legend = list(orientation = "h", x = 0, y = -0.2),
-    updatemenus = list(list(
-      type = "buttons", direction = "right",
-      x = 0.0, y = 1.08,
-      buttons = list(
-        list(method = "update",
-             args = list(list(visible = c(TRUE, TRUE, TRUE))),
-             label = "Both Scenarios"),
-        list(method = "update",
-             args = list(list(visible = c(TRUE, TRUE, FALSE))),
-             label = "RCP4.5 Only"),
-        list(method = "update",
-             args = list(list(visible = c(TRUE, FALSE, TRUE))),
-             label = "RCP8.5 Only")
-      )
-    )),
-    plot_bgcolor  = "#F8F9FA",
-    paper_bgcolor = "#ffffff",
-    font = list(family = "IBM Plex Sans, sans-serif", color = "#555555"),
-    autosize = TRUE,
-    height = 400
-  )
-
-fig_gap
-```
-
-::: {.callout-note title="Projection Methodology" appearance="minimal"}
-Forward protection gap estimates apply UKCP18 flood intensity multipliers (RCP4.5: 1.10\u00d7 at 2030, 1.20\u00d7 at 2050; RCP8.5: 1.15\u00d7 at 2030, 1.40\u00d7 at 2050) to the composite hazard scores, causing assets to migrate across risk bands. Higher risk bands carry higher uninsured rates — so the projected gap is driven both by increased loss severity (damage ratios) and by market withdrawal from elevated-risk assets. This produces a conservative estimate: it does not account for insurance market repricing, which could widen the gap faster than physical risk alone. All projected values are rounded to the nearest \u00a30.1M. The multipliers are illustrative; UKCP18 (Met Office 2018) gives the temperature context.
+::: {.callout-warning title="R3 | Next climate report" appearance="simple"}
+**Report the amount and share exposed.** Today `r gbp_m(frontier)` (`r share(frontier)` of the portfolio) is at the frontier; in England `r gbp_m(frontier_2050s)` (`r share(frontier_2050s, england)` of English value) in the 2050s. **Action:** Publish both with the map, its date, the scenario and the threshold.
 :::
 
-## 8. Recommendations
-
-::: {.section-lede}
-Six recommendations are presented in order of risk-adjusted urgency. Each is tagged to a TCFD pillar, assigned a priority rating, and paired with an implementation timeline. Approximately 60% address specific named assets or sectors; 40% address portfolio-level strategy and disclosure.
-:::
-
-### Summary Grid
-
-| # | Recommendation | TCFD Pillar | Priority | Timeline |
-|---|---|---|---|---|
-| 1 | Conduct insurance renewal review for all Flood Zone 3 assets | Risk Management | High | Near-term |
-| 2 | Impose sector weight cap on flood-exposed Infrastructure | Strategy | High | Near-term |
-| 3 | Disclose expected annual loss as TCFD Metrics & Targets KPI | Metrics & Targets | High | Near-term |
-| 4 | Engage Flood Re transition pathway for Zone 3 mixed-use assets | Risk Management | Medium | Medium-term |
-| 5 | Initiate physical risk due diligence on top-5 composite risk assets | Risk Management | High | Near-term |
-| 6 | Integrate RCP8.5 2050 scenario into strategic asset allocation review | Strategy | Medium | Long-term |
-
----
-
-::: {.callout-important title="R1 [Risk Management] | Priority: HIGH | Near-term" appearance="simple"}
-**Conduct asset-level insurance renewal review for all assets in Flood Zone 3 (illustrative).**
-
-Several portfolio assets are classified as Frontier — meeting both the Flood Zone 3 threshold and the economic anchor of estimated annual premiums exceeding 1% of asset value. Commercial flood cover for these assets is not backed by Flood Re and is exposed to full market pricing. Insurance renewal risk is material under RCP8.5 as early as 2030. **Action:** Commission a line-by-line insurance review for all Zone 3 assets before the next annual policy renewal cycle. Engage brokers on parametric alternatives where standard cover sub-limits are applied.
-:::
-
-::: {.callout-important title="R2 [Strategy] | Priority: HIGH | Near-term" appearance="simple"}
-**Impose a 20% sector weight cap on Infrastructure exposure in Thames Estuary and Humber regions.**
-
-Infrastructure is the largest sector by value (44% of AUM) and carries the highest absolute expected annual loss concentration in flood-prone coastal regions. The Thames Estuary and Humber jointly hold the highest modelled expected losses; Infrastructure in these regions is disproportionately exposed to Zone 3 flood risk and chronic heat stress. **Action:** Cap new Infrastructure commitments in Thames Estuary and Humber to 20% of sector allocation. Introduce a quarterly exposure dashboard monitoring Infrastructure weight against this ceiling.
-:::
-
-::: {.callout-important title="R3 [Metrics & Targets] | Priority: HIGH | Near-term" appearance="simple"}
-**Disclose expected annual loss (EAL) as a quantitative TCFD Metrics & Targets indicator.**
-
-The portfolio's risk-adjusted expected annual loss (£`r round(gbp_expected_loss/1e6, 1)`M) is a decision-useful metric suitable for TCFD disclosure under Metrics & Targets pillar recommendations. PRA SS3/19 §3.19 asked firms to consider disclosing how climate-related financial risks are built into their governance and risk management. **Action:** Include EAL, % high-risk assets, and protection gap £M in the next annual TCFD climate disclosure report. Set a target trajectory to reduce EAL by 15% by 2030 through portfolio reweighting and asset-level risk reduction.
-:::
-
-::: {.callout-warning title="R4 [Risk Management] | Priority: MEDIUM | Medium-term" appearance="simple"}
-**Engage Flood Re transition pathway for Zone 3 mixed-use or residential-adjacent assets.**
-
-Flood Re covers residential properties only; commercial assets have no equivalent backstop. However, where portfolio assets include mixed-use components or occupy zones where Flood Re availability to adjacent properties may affect asset valuations, the Flood Re transition plan (extending to 2039) creates a market disruption risk at sunset. **Action:** Map all portfolio assets against Flood Re transition boundaries. For assets with residential-adjacent or mixed-use characteristics, model the valuation impact of Flood Re withdrawal at 2039.
-:::
-
-::: {.callout-warning title="R5 [Risk Management] | Priority: HIGH | Near-term" appearance="simple"}
-**Initiate enhanced physical risk due diligence on the top 5 highest composite-score assets.**
-
-The five assets with the highest composite hazard scores (`r paste(top_exposed_names[1:5], collapse=", ")`) represent concentrated tail-risk within the portfolio. Their expected annual losses are disproportionate to their AUM weighting. **Action:** Commission asset-specific flood risk assessments (SFRA-equivalent) for each of these five assets. Engage valuers to reflect modelled EAL in annual appraisals. Review loan covenants and LTV ratios for any debt-financed assets in this group.
-:::
-
-::: {.callout-note title="R6 [Strategy] | Priority: MEDIUM | Long-term" appearance="simple"}
-**Integrate RCP8.5 2050 scenario into the strategic asset allocation review cycle.**
-
-Under RCP8.5 at 2050, `r sum(portfolio_scenarios$year == 2050 & portfolio_scenarios$scenario == "RCP8.5" & portfolio_scenarios$insurability_projected == "Frontier")` portfolio assets are projected to reach Frontier status — compared to `r n_frontier` currently. This represents a material shift in the portfolio's risk profile that should inform long-term allocation strategy and new commitment decisions. **Action:** Adopt a 30-year investment horizon physical risk screen that flags any new asset commitment where composite score exceeds 3.5 under RCP8.5 at 2050. Include frontier migration sensitivity in annual Investment Committee climate reporting.
+::: {.callout-note title="R4 | Every new investment" appearance="simple"}
+**Use the 2050s map as well as today's.** `r nrow(frontier_new)` of the `r nrow(frontier_2050s)` English sites at the frontier in the 2050s are not there today. **Action:** Look up both maps before buying and record the result.
 :::
 
 ## Appendix
 
-### A1. Hazard Scoring Methodology
+### A1. Published Bands and Status
 
-**Flood score (50% weight):** Based on each asset's illustrative flood zone, using EA zone definitions. Zone 3 (≥1% AEP) scores 5/5; Zone 2 (0.1–1% AEP) scores 3/5; Zone 1 (<0.1% AEP) scores 1/5. Source: EA Flood Map for Planning technical definitions (WPS-001).
-
-**Heat score (30% weight):** Assigned by region using UKCP18 Temperature Factsheet relative sensitivity. South-east and South-west (Thames Estuary, Somerset Levels) score 3/5; North-east (Humber) and Midlands/Central (Other England) score 2/5; Scotland scores 1/5. Full spatial precision would require per-asset interpolation of the UKCP18 25km grid — documented as a v2 enhancement.
-
-**Coastal score (20% weight):** Assigned by region as a simple proxy for coastal exposure; not taken from EA data. Estuarine regions (Thames, Humber) score 4/5; low-lying coastal hinterland (Somerset) scores 3/5; exposed coastline (Scotland) scores 5/5; inland regions score 1/5.
-
-**Composite formula:** `composite = (flood × 0.5) + (heat × 0.3) + (coastal × 0.2)`. Range: 0-5 (continuous). Risk categories: Low (<2.0), Medium (2.0–3.0), High (3.0–4.0), Frontier (≥4.0).
-
-### A2. AEP Definitions
-
-Annualised Exceedance Probabilities follow EA official Flood Zone definitions:
-
-- Zone 3: ≥1% AEP for rivers (1-in-100 yr); ≥0.5% AEP for sea flooding (1-in-200 yr)
-- Zone 2: 0.1%–1% AEP (1-in-1000 yr to 1-in-100 yr)
-- Zone 1: <0.1% AEP (rarer than 1-in-1000 yr)
-
-For this analysis, Zone 3 assets are assigned 1% AEP (1-in-100yr) as the conservative estimate; Zone 2 assets 0.5% AEP (1-in-200yr mid-point); Zone 1 assets 0.1% AEP.
-
-### A3. Damage Ratios
-
-Sector-specific damage ratios express the fraction of asset value at risk at the 1-in-100yr flood event. These are illustrative values set by hand. They have not been traced to a published table; the standard UK reference is the Multi-Coloured Manual (Flood Hazard Research Centre, Middlesex University):
-
-| Sector | Zone 1 | Zone 2 | Zone 3 |
-|--------|--------|--------|--------|
-| Infrastructure | 5% | 12% | 25% |
-| Commercial RE | 5% | 15% | 35% |
-| Energy | 3% | 10% | 20% |
-| Industrial | 4% | 12% | 28% |
-| Financial | 2% | 8% | 18% |
-
-Expected annual loss = asset value × damage ratio × AEP. This is the risk-adjusted expected loss, not the tail loss.
-
-### A4. Insurability Threshold
-
-The dual-anchor approach follows industry precedent:
-
-1. **Regulatory anchor:** Flood Zone 3 membership (≥1% AEP) — this report's own threshold for closer review
-2. **Economic anchor:** Estimated annual premium exceeding ~1% of asset value — proxy for commercial market retreat, consistent with Lloyd's underwriting guidance on commercial flood limits
-
-Assets meeting both anchors are classified 'Frontier'. Assets meeting only one anchor are 'High Risk'. Neither anchor breached = 'Standard' or 'Standard — Elevated' based on composite score.
-
-### A5. UKCP18 Proxy Table
-
-```{r appendix-ukcp18-table}
-knitr::kable(ukcp18, col.names = c("Scenario", "Year", "Temp Uplift (°C)",
-             "Flood Intensity Multiplier", "Source Note"),
-             caption = "UKCP18 proxy table used for scenario projections. The source note refers to temperature; the flood multipliers are illustrative.")
+```{r appendix-bands}
+one_in <- function(p) ifelse(p == 0, "0", ifelse(p == 1, "1", paste0("1 in ", format(round(1 / p), big.mark = ",", trim = TRUE))))
+cache$bands %>%
+  transmute(nation, band, from = one_in(chance_from), to = one_in(chance_to), status) %>%
+  knitr::kable(col.names = c("Country", "Band", "Yearly chance from", "to", "Status"),
+               caption = "Yearly chance of flooding from rivers and the sea in each band. 'Not shown' in England is below 1 in 1,000 because all these sites are in Flood Zone 1")
 ```
 
-### A6. Protection Gap Penetration Rates
+### A2. How the Data Are Read
 
-| Risk Band | Score Range | Uninsured Rate | Calibration |
-|-----------|-------------|----------------|-------------|
-| Low | < 2.0 | 30% | Below Swiss Re sigma global average; standard UK commercial flood cover available |
-| Medium | 2.0–3.0 | 45% | Swiss Re global average minus UK household market uplift |
-| High | 3.0–4.0 | 58% | Near the global uninsured share of 57% (Swiss Re sigma 1/2025) |
-| Frontier | ≥ 4.0 | 72% | Above global average; reflects commercial market retreat in Zone 3 |
+Each site is one point. Its class is that of the map area that contains the point; if several do, the highest class counts. In Scotland the higher of the river and coastal bands counts. Hot days come from the 12 km cell that contains the point, sea level rise from the nearest coastal cell. `fetch_hazards.R` does the look-ups, `data_prep.R` applies the rule and `tests/` checks both.
 
-## 9. Limitations
+### A3. Corrected Positions
 
-::: {.section-lede}
-All material analytical constraints are disclosed below, consistent with PRA SS3/19 and TCFD expectations for methodological transparency.
-:::
+```{r appendix-corrections}
+read_csv("../data/coordinate_corrections.csv", show_col_types = FALSE) %>%
+  left_join(select(portfolio_scored, asset_id, asset_name), by = "asset_id") %>%
+  transmute(asset_name, council, moved = format(moved_m, big.mark = ","), reason) %>%
+  knitr::kable(align = "llrl", col.names = c("Asset", "Council", "Moved (m)", "Reason"),
+               caption = "Positions corrected before any hazard value was looked up")
+```
 
-| Limitation | Implication | How Addressed |
-|---|---|---|
-| **Synthetic portfolio** | Asset coordinates are modelled, not real assets; sector allocation is illustrative | Findings show the method and are not about real places |
-| **UKCP18 proxy values** | Temperature uplift values taken from factsheet central estimates (50th percentile), not the full probabilistic netCDF ensemble | Conservative proxy — full probabilistic range would show wider uncertainty bounds; limitations note present in each projection section |
-| **Illustrative flood zones** | On 28 December 2026, 18 of the 42 assets in England had the same zone in the EA map at their coordinates and 24 did not; the map does not cover the 8 in Scotland. Scores, frontier status and losses would change with real zones | Zones come from a stored file, flood_zones_ea.csv. Replace them with a lookup in the EA map, and in SEPA's map for Scotland, before relying on any asset result |
-| **Sector damage ratios** | Damage ratios are illustrative values set by hand, not taken from published depth-damage curves | Asset-specific curves would require site surveys and LiDAR data; the uncertainty in the loss estimates has not been measured |
-| **Protection gap penetration rates** | Uninsured rates are benchmarked to Swiss Re sigma global averages and ABI UK market data — not policy-by-policy coverage data | Rates segmented by risk band to partially address heterogeneity; actual gap will vary by asset type, policy terms, and market conditions |
-| **Flood Re scope** | Flood Re covers residential properties only — commercial assets in this portfolio are not eligible | Explicitly noted in Section 7; commercial protection gap is likely understated if any assets have residential components |
-| **Coastal inundation scoring** | Coastal scores use regional proximity proxy, not EA coastal flood boundary polygons | EA coastal flood zone GeoJSON could replace the proxy; documented as a methodological enhancement in future versions |
+## 8. Limitations
 
-## 10. Data Sources
+| Limitation | What it means |
+|---|---|
+| **Synthetic portfolio** | The assets, values and positions are invented. The results are not findings about real sites |
+| **One point per site** | The Environment Agency says its yearly-chance map is "generally not suitable for property level assessment". `r nrow(high_100m)` of the `r nrow(england)` English sites have High-band land within 100 m, which can be a river bank or foreshore, against `r nrow(filter(england, chance_now == "High"))` at the point itself |
+| **Corrected positions** | `r sum(frontier_2050s$asset_id %in% moved)` of the `r nrow(frontier_2050s)` sites at the frontier in the 2050s are among the 12 whose position was corrected. So are `r names_of(filter(bind_rows(frontier, borderline), asset_id %in% moved))`, which count today. Their class depends on where the correction put them |
+| **Bands, not chances** | 1 in 75 lies inside the Medium band, so borderline sites could be on either side of the line |
+| **Different maps** | High starts at 3.3% a year in England and at 10% in Scotland, and SEPA's national coastal map leaves defences out. The two countries are not directly comparable |
+| **One flood future** | The 2050s flood result is for one scenario based on RCP8.5. It gives no range and says nothing about RCP4.5 |
+| **Rivers and sea only** | Surface water, sewer and groundwater flooding are not included |
+| **No money amounts for loss** | Values at the frontier are asset values, not expected losses |
 
-::: {.section-lede}
-The portfolio, its flood zones and the damage ratios are illustrative and were set by hand. The sources below gave definitions, benchmarks and context. Some are open government publications; others can be read freely but are not openly licensed.
-:::
+## 9. Data Sources
 
-| Source | Dataset | Vintage | Access URL | Access Method |
-|---|---|---|---|---|
-| Environment Agency | Flood Map for Planning — definitions of Flood Zones 2 & 3 | 2025 | environment.data.gov.uk/dataset/04532375-a198-476e-985e-0579a0a11b47 | Definitions, and the check of 28 December 2026 |
-| Met Office / UKCP18 | UK Climate Projections 2018 — Temperature Factsheet | 2018 | ukclimateprojections.metoffice.gov.uk | Published PDF (central estimates manually entered as proxy table) |
-| Swiss Re Institute | sigma 1/2024 (natural catastrophes in 2023) and sigma 1/2025 (losses in 2024) | 2024, 2025 | sigma-explorer.com | Published report (open access) |
-| Association of British Insurers | UK Insurance Market Statistics 2023 | 2023 | abi.org.uk/data-and-resources | Published report (open access) |
-| Flood Re | Annual Report 2024-25 | 2025 | floodre.co.uk | Published PDF (open access) |
-| Environment Agency | New National Flood Risk Assessment (NaFRA) | 2024 | gov.uk/government/publications | Context only; not used in the scores |
-| Flood Hazard Research Centre, Middlesex University | Multi-Coloured Manual | — | mcm-online.co.uk | Named as the standard reference; the damage ratios here are not traced to it |
+```{r data-sources}
+read_csv("data/sources.csv", show_col_types = FALSE) %>%
+  transmute(publisher, dataset = paste0("[", dataset, "](", link, ")"), layer_or_version, licence, retrieved) %>%
+  knitr::kable(col.names = c("Publisher", "Dataset", "Layer or version", "Licence", "Retrieved"))
+```
 
-**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Flood Map for Planning: © Environment Agency copyright and/or database right 2025. All rights reserved. UKCP18: Met Office, Crown copyright. This repository's MIT licence covers its code, not data or publications by others.
+Other documents used: Environment Agency, [Risk of Flooding from Rivers and Sea product description](https://environment.data.gov.uk/api/file/download?fileDataSetId=dfa63c12-bbde-43df-a71d-37b7e12d7111&fileName=RoFRS%20Product%20Description.pdf); SEPA, [How were the SEPA flood maps developed?](https://www.sepa.org.uk/flooding/flood-maps/how-were-the-sepa-flood-maps-developed/) and [flood map questions](https://www.sepa.org.uk/flooding/flood-maps/flood-maps-faqs/); Flood Re, [eligibility criteria](https://www.floodre.co.uk/find-an-insurer/eligibility-criteria/); UK government, [UK SRS S2](https://assets.publishing.service.gov.uk/media/699ddf22532c9ad91ebbcc2b/uk_srs_s2_climate_related_disclosures.pdf); IFRS Foundation, [TCFD](https://www.ifrs.org/sustainability/tcfd/); Bank of England, [PS25/25](https://www.bankofengland.co.uk/prudential-regulation/publication/2025/december/enhancing-banks-and-insurers-approaches-to-managing-climate-related-risks-policy-statement).
+
+**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). `r paste(sub("\\.$", "", unique(read_csv("data/sources.csv", show_col_types = FALSE)$credit)), collapse = ". ")`. This repository's MIT licence covers its code, not data or publications by others.
 
 ::: {.report-footer}
-UK Climate Risk Consulting Portfolio Suite | Physical Risk & the Insurability Frontier | Prepared using R, Quarto and an illustrative portfolio | <span class="tcfd-badge">TCFD-Aligned Framework</span>
+UK Climate Risk Consulting Portfolio Suite | Physical Risk & the Insurability Frontier | Prepared using R and Quarto | <span class="tcfd-badge">Synthetic portfolio, published hazard data</span>
 :::
