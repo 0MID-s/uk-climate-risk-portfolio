@@ -20,6 +20,7 @@
 #   hot_days.csv             days above 30 C per year (Met Office, UKCP18)
 #   sea_level_rise.csv       mean sea level by RCP (Met Office, UKCP18)
 #   summer_temperature.csv   regional summer warming by RCP (Met Office, UKCP18)
+#   land_outline.geojson     simplified outline of Great Britain for the map (ONS)
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -284,5 +285,25 @@ summer_temperature <- areas %>%
   mutate(across(p05:p95, ~ round(as.numeric(.x), 1)), variable = NULL)
 stopifnot(nrow(summer_temperature) == nrow(areas) * 4)
 write_csv(summer_temperature, "data/summer_temperature.csv")
+
+# -----------------------------------------------------------------------------
+# Land outline for the map, so that the report needs no map server
+# -----------------------------------------------------------------------------
+outline <- fetch(paste0("https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/",
+                        "Countries_December_2025_Boundaries_UK_BUC/FeatureServer/0/query"),
+                 list(f = "geojson", where = "CTRY25NM IN ('England','Scotland','Wales')",
+                      outFields = "CTRY25NM", outSR = 27700), "land_outline.json")
+land <- read_sf(outline) %>% st_make_valid()
+suppressWarnings(st_crs(land) <- 27700)
+land <- land %>%
+  transmute(country = CTRY25NM) %>%
+  st_cast("MULTIPOLYGON") %>%
+  st_cast("POLYGON", warn = FALSE) %>%           # one row per piece of land
+  filter(as.numeric(st_area(geometry)) > 2e6) %>% # islets below 2 km2 are left out
+  st_simplify(preserveTopology = TRUE, dTolerance = 300) %>%
+  st_transform(4326)
+stopifnot(all(st_geometry_type(land) == "POLYGON"), all(st_is_valid(land)))
+unlink("data/land_outline.geojson")
+write_sf(land, "data/land_outline.geojson")
 
 cat("Hazard data written to data/ on", format(Sys.Date(), "%d %B %Y"), "\n")

@@ -255,3 +255,8 @@ table.limitations th {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Map background: the land outline is drawn on it, there are no map tiles */
+.leaflet-container {
+  background: #DCE6EC;
+}

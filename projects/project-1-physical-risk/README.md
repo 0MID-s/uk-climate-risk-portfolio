@@ -30,7 +30,7 @@ Read `report.html` for the method, the limits and the sources.
 | `fetch_hazards.R` | Looks up the published data and writes `data/*.csv` (needs the network) |
 | `data_prep.R` | Applies the 1 in 75 rule and writes `data/portfolio_scored.rds` |
 | `report.qmd` | Report source |
-| `tests/run_tests.R` | Checks of the assets, the data and the rule |
+| `tests/run_tests.R` | Checks of the assets, the data, the rule and the page, which loads nothing from other servers |
 | `data/sources.csv` | Publisher, version, link, licence and credit of each dataset |
 
 ## Rebuild

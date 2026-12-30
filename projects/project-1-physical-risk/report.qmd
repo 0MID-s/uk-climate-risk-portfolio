@@ -356,7 +356,7 @@ knitr::kable(sea_text, align = "lrcccc",
 ## 3. Spatial Exposure Analysis
 
 ::: {.section-lede}
-The map below shows all 50 portfolio assets. Marker colour shows the sector, marker size the status today. Flood areas are not drawn.
+The map below shows all 50 portfolio assets. Marker colour shows the sector, marker size the status today. The land outline is simplified, and flood areas are not drawn.
 :::
 
 ```{r leaflet-map}
@@ -389,8 +389,14 @@ portfolio_scored_map <- portfolio_scored %>%
   )
 
 # Build map
-m <- leaflet(options = leafletOptions(minZoom = 5, maxZoom = 14)) %>%
-  addProviderTiles("CartoDB.Positron", group = "Base Map")
+# The land is drawn from a stored outline, so the map needs no tile server
+land <- sf::read_sf("data/land_outline.geojson")
+m <- leaflet(options = leafletOptions(minZoom = 5, maxZoom = 10)) %>%
+  addPolygons(data = land, fillColor = "#FFFFFF", fillOpacity = 1, color = "#9AA5AE", weight = 0.8,
+              options = pathOptions(interactive = FALSE)) %>%
+  addControl(position = "topright", html = paste0(
+    "<small>Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>",
+    "Contains OS data \u00a9 Crown copyright and database right 2025.</small>"))
 
 # Add all asset markers in one call using colorFactor palette
 sector_pal <- colorFactor(palette = unname(sector_colours), domain = names(sector_colours))

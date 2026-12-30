@@ -83,7 +83,7 @@ Contains public sector information licensed under the [Open Government Licence v
 
 - Flood Map for Planning and Risk of Flooding from Rivers and Sea: © Environment Agency copyright and/or database right 2025. All rights reserved.
 - Flood maps for Scotland: ©SEPA 2025; this SEPA product is licensed under the Open Government Licence version 3.0.
-- Council boundaries and water areas: Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026.
+- Council boundaries, land outline and water areas: Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2025 and 2026.
 - UK Climate Projections 2018 (UKCP18): Met Office, Crown copyright.
 
 Other sources are cited in each report. Not all of them are openly licensed.
