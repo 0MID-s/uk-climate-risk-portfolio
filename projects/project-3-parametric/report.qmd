@@ -349,7 +349,7 @@ par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main 
 ```
 
 ::: {.callout-note appearance="simple"}
-**Reading the GEV diagnostics:** A well-fitting GEV model shows (1) points lying along the diagonal in the PP and QQ plots — deviations indicate systematic over- or under-prediction of probabilities; (2) empirical return levels tracking the theoretical curve within confidence intervals — points outside the shaded band suggest the model underestimates extreme events; (3) density overlay matching the histogram — large gaps indicate distributional misfit. A Kolmogorov-Smirnov test with simulated critical values gives p = `r format(round(parametric_results$fit_checks$ks_p, 2), nsmall = 2)`, so the fit is only marginally acceptable. No trend is detected (Kendall test, p = `r round(parametric_results$fit_checks$trend_p, 2)`).
+**Reading the GEV diagnostics:** A well-fitting GEV model shows (1) points lying along the diagonal in the PP and QQ plots — deviations indicate systematic over- or under-prediction of probabilities; (2) empirical return levels tracking the theoretical curve within confidence intervals — points outside the shaded band suggest the model underestimates extreme events; (3) density overlay matching the histogram — large gaps indicate distributional misfit. A Kolmogorov-Smirnov test with simulated critical values gives p = `r format(round(parametric_results$fit_checks$ks_p, 2), nsmall = 2)`, so the fit is only marginally acceptable. The six highest years all lie above the fitted curve, so the model understates the largest flows. No trend is detected (Kendall test, p = `r round(parametric_results$fit_checks$trend_p, 2)`).
 :::
 
 ### 3.3 Return Level Table and Trigger Threshold
