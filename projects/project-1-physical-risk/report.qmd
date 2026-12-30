@@ -261,6 +261,7 @@ Each site is looked up in the published flood maps of its country, in the UKCP18
 *Hot days are days above 30 °C in an average year, 2001–2020. The 2050s flood map covers England only.*
 
 ```{r tbl-hazard-scores}
+#| column: page
 hazard_display <- portfolio_scored %>%
   arrange(match(insurability_status, status_levels), match(chance_now, band_levels),
           desc(asset_value_gbp)) %>%
@@ -360,7 +361,8 @@ The map below shows all 50 portfolio assets. Marker colour shows the sector, mar
 :::
 
 ```{r leaflet-map}
-#| out-height: "450px"
+#| out-width: "100%"
+#| out-height: "520px"
 
 # Sector colour palette
 sector_colours <- c(
@@ -393,10 +395,7 @@ portfolio_scored_map <- portfolio_scored %>%
 land <- sf::read_sf("data/land_outline.geojson")
 m <- leaflet(options = leafletOptions(minZoom = 5, maxZoom = 10)) %>%
   addPolygons(data = land, fillColor = "#FFFFFF", fillOpacity = 1, color = "#9AA5AE", weight = 0.8,
-              options = pathOptions(interactive = FALSE)) %>%
-  addControl(position = "topright", html = paste0(
-    "<small>Source: Office for National Statistics licensed under the Open Government Licence v.3.0.<br>",
-    "Contains OS data \u00a9 Crown copyright and database right 2025.</small>"))
+              options = pathOptions(interactive = FALSE))
 
 # Add all asset markers in one call using colorFactor palette
 sector_pal <- colorFactor(palette = unname(sector_colours), domain = names(sector_colours))
@@ -438,6 +437,8 @@ m
 
 ::: {.callout-note title="Map Notes" appearance="minimal"}
 Click a marker for the flood classes at that point. The sites are synthetic; the classes are those the agencies publish for the position.
+
+Land outline: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2025.
 :::
 
 ## 4. Flood Risk With and Without Defences
@@ -490,6 +491,7 @@ A site is at the frontier when its whole published band is above a yearly flood 
 :::
 
 ```{r frontier-table}
+#| column: page
 frontier_assets <- portfolio_scenarios %>%
   filter(insurability_status != "Standard" | insurability_projected != "Standard") %>%
   arrange(match(insurability_status, status_levels), desc(asset_value_gbp)) %>%
