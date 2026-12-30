@@ -14,13 +14,14 @@ Lloyd's/specialty insurers, reinsurers, and asset managers with climate mandates
 ### 1. Physical Risk & the Insurability Frontier
 **`/projects/project-1-physical-risk`**
 
-Spatial exposure analysis of a synthetic UK asset portfolio against flood, heat, and
-coastal hazards. Estimates expected annual losses (EAL) and maps the protection gap —
-assets where physical risk exceeds what the insurance market can absorb.
+Screens 50 synthetic UK assets against published flood, heat and sea level data. Shows
+which sites the flood maps put above a yearly chance of 1 in 75, how much of that depends
+on flood defences, and how it changes in England by the 2050s. The 1 in 75 line is a
+yardstick on a map, not an insurer's decision.
 
-**Methods:** HEV scoring, EAL estimation, protection gap modelling  
-**Data:** Illustrative portfolio and flood zones; Environment Agency definitions, UKCP18  
-**Frameworks:** IPCC AR6, ISO 31000
+**Methods:** Point look-ups in flood maps, one threshold for today and the 2050s  
+**Data:** Synthetic assets; Environment Agency and SEPA flood maps, Met Office UKCP18  
+**Frameworks:** UK SRS S2 (share of assets exposed to physical risk)
 
 ---
 
@@ -74,13 +75,15 @@ These projects show methods. Their main inputs are not real observations:
 
 | Project | What is made up or simulated |
 |---|---|
-| 1 | The 50 assets, their flood zones and the damage ratios. On 28 December 2026, 18 of the 42 assets in England had the same zone in the Environment Agency's map and 24 did not. The map does not cover the 8 in Scotland |
+| 1 | The 50 assets, their values and their positions. The flood, heat and sea level data are published; `projects/project-1-physical-risk/data/sources.csv` lists them |
 | 2 | The bank, its 70 loans, the scenario values and the range the capital result was tuned to |
 | 3 | The 80 years of river flow. They stand in for the National River Flow Archive record for the Thames at Kingston and are not measurements |
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/):
 
-- Flood Map for Planning: © Environment Agency copyright and/or database right 2025. All rights reserved.
+- Flood Map for Planning and Risk of Flooding from Rivers and Sea: © Environment Agency copyright and/or database right 2025. All rights reserved.
+- Flood maps for Scotland: ©SEPA 2025; this SEPA product is licensed under the Open Government Licence version 3.0.
+- Council boundaries and water areas: Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2026.
 - UK Climate Projections 2018 (UKCP18): Met Office, Crown copyright.
 
 Other sources are cited in each report. Not all of them are openly licensed.
