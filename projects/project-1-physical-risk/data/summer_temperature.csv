@@ -1,0 +1,21 @@
+region,ukcp18_area,area_type,period,scenario,p05,p10,p50,p90,p95
+Thames Estuary,Thames,River basin,2020-2039,RCP4.5,0,0.2,1.1,2.1,2.3
+Thames Estuary,Thames,River basin,2020-2039,RCP8.5,0.1,0.4,1.4,2.3,2.6
+Thames Estuary,Thames,River basin,2040-2059,RCP4.5,0.4,0.7,1.9,3.1,3.5
+Thames Estuary,Thames,River basin,2040-2059,RCP8.5,0.7,1.1,2.5,3.9,4.3
+Humber,Humber,River basin,2020-2039,RCP4.5,0,0.2,1,1.8,2
+Humber,Humber,River basin,2020-2039,RCP8.5,0.1,0.4,1.2,2,2.3
+Humber,Humber,River basin,2040-2059,RCP4.5,0.3,0.6,1.6,2.7,3.1
+Humber,Humber,River basin,2040-2059,RCP8.5,0.6,1,2.2,3.4,3.8
+Somerset Levels,South West England,Administrative region,2020-2039,RCP4.5,-0.1,0.1,1,1.9,2.2
+Somerset Levels,South West England,Administrative region,2020-2039,RCP8.5,0,0.2,1.2,2.2,2.4
+Somerset Levels,South West England,Administrative region,2040-2059,RCP4.5,0.2,0.5,1.7,3,3.4
+Somerset Levels,South West England,Administrative region,2040-2059,RCP8.5,0.5,0.9,2.3,3.7,4.1
+Coastal Scotland,Scotland,Country,2020-2039,RCP4.5,-0.3,-0.1,0.7,1.4,1.6
+Coastal Scotland,Scotland,Country,2020-2039,RCP8.5,-0.2,0,0.8,1.6,1.8
+Coastal Scotland,Scotland,Country,2040-2059,RCP4.5,-0.1,0.1,1.1,2.1,2.4
+Coastal Scotland,Scotland,Country,2040-2059,RCP8.5,0.1,0.4,1.5,2.7,3
+Other England,England,Country,2020-2039,RCP4.5,0,0.2,1.1,1.9,2.1
+Other England,England,Country,2020-2039,RCP8.5,0.1,0.4,1.3,2.1,2.4
+Other England,England,Country,2040-2059,RCP4.5,0.4,0.6,1.7,2.9,3.2
+Other England,England,Country,2040-2059,RCP8.5,0.7,1,2.3,3.6,4

@@ -1,0 +1,43 @@
+asset_id,zone,zone_source,chance_now,chance_2050s,zone_100m,chance_now_100m,chance_2050s_100m
+ASSET_001,FZ3,river and sea,Very low,Very low,FZ3,Very low,Very low
+ASSET_002,FZ3,sea,Very low,Very low,FZ3,Very low,Very low
+ASSET_003,FZ3,sea,Very low,Very low,FZ3,High,High
+ASSET_004,FZ3,sea,Very low,Low,FZ3,Very low,Low
+ASSET_005,NA,NA,NA,NA,NA,NA,NA
+ASSET_006,NA,NA,NA,Very low,FZ3,High,High
+ASSET_007,NA,NA,NA,NA,NA,NA,NA
+ASSET_008,NA,NA,NA,NA,NA,NA,NA
+ASSET_009,FZ3,sea,Very low,Low,FZ3,High,High
+ASSET_010,FZ3,sea,Very low,Very low,FZ3,Very low,Very low
+ASSET_011,FZ3,sea,Very low,Very low,FZ3,Very low,Very low
+ASSET_012,NA,NA,NA,NA,NA,NA,NA
+ASSET_013,FZ3,river and sea,Very low,Very low,FZ3,Very low,Very low
+ASSET_014,FZ3,sea,Low,High,FZ3,High,High
+ASSET_015,FZ2,sea,Low,Low,FZ3,High,High
+ASSET_016,FZ3,sea,High,High,FZ3,High,High
+ASSET_017,NA,NA,NA,NA,FZ3,High,High
+ASSET_018,FZ3,sea,Very low,Low,FZ3,Low,Medium
+ASSET_019,FZ3,sea,Low,High,FZ3,Low,High
+ASSET_020,NA,NA,Medium,High,FZ3,High,High
+ASSET_021,NA,NA,NA,NA,NA,NA,NA
+ASSET_022,NA,NA,NA,NA,FZ3,Low,Medium
+ASSET_023,FZ3,sea,Medium,High,FZ3,Medium,High
+ASSET_024,FZ3,sea,Low,Low,FZ3,Low,Low
+ASSET_025,FZ3,river and sea,Very low,Very low,FZ3,High,High
+ASSET_026,FZ3,river and sea,Low,High,FZ3,Medium,High
+ASSET_027,NA,NA,NA,NA,FZ3,Low,Low
+ASSET_028,FZ2,sea,Low,High,FZ3,High,High
+ASSET_029,NA,NA,NA,NA,NA,NA,NA
+ASSET_030,NA,NA,NA,NA,NA,NA,NA
+ASSET_031,FZ3,sea,Low,High,FZ3,Low,High
+ASSET_032,NA,NA,NA,NA,NA,NA,NA
+ASSET_033,FZ3,river and sea,High,High,FZ3,High,High
+ASSET_034,FZ3,river,Low,Low,FZ3,High,High
+ASSET_035,NA,NA,NA,NA,FZ3,High,High
+ASSET_036,FZ3,river and sea,Medium,High,FZ3,High,High
+ASSET_045,NA,NA,NA,NA,NA,NA,NA
+ASSET_046,NA,NA,NA,NA,NA,NA,NA
+ASSET_047,NA,NA,NA,NA,FZ3,High,High
+ASSET_048,NA,NA,NA,NA,NA,NA,NA
+ASSET_049,NA,NA,NA,NA,NA,NA,NA
+ASSET_050,NA,NA,NA,Very low,FZ3,Very low,Very low
