@@ -1,7 +1,7 @@
 # =============================================================================
-# Meridian Bank plc — CBES Climate Stress Test: Analytical Engine
+# Example Bank (fictional): climate stress test of a synthetic loan book
 # =============================================================================
-# Purpose: Build synthetic loan book, apply NGFS transmission chain, cache results
+# Purpose: Build synthetic loan book, apply hand-set climate scenarios, cache results
 # Pattern: All computation here; report.qmd reads only from data/loan_book.rds
 # Run via: Rscript loan_book_data.R
 # =============================================================================
@@ -14,8 +14,9 @@ if (interactive()) {
     error = function(e) message("rstudioapi unavailable — using current wd")
   )
 } else {
-  script_dir <- dirname(normalizePath(sys.frames()[[1]]$ofile, mustWork = FALSE))
-  if (dir.exists(script_dir)) setwd(script_dir)
+  # Works with source(); with Rscript, run it from this folder
+  script_file <- tryCatch(sys.frames()[[1]]$ofile, error = function(e) NULL)
+  if (!is.null(script_file)) setwd(dirname(normalizePath(script_file)))
 }
 
 source("renv/activate.R")
@@ -28,106 +29,105 @@ suppressPackageStartupMessages({
   library(scales)
 })
 
-cat("== Meridian Bank CBES Stress Test: Data Engine ==\n")
+cat("== Climate stress test: data engine ==\n")
 cat("Working directory:", getwd(), "\n\n")
 
 # ── Section 2: Bank identity ──────────────────────────────────────────────────
 
-BANK_NAME  <- "Meridian Bank plc"
-CET1_START <- 14.2   # % — mid-tier UK bank (PRA effective minimum ~8–10%)
-RWA_TOTAL  <- 8500   # £m total risk-weighted assets
+BANK_NAME  <- "Example Bank"
+CET1_START <- 14.2   # %, set by hand
 
 cat("Bank:", BANK_NAME, "\n")
-cat("CET1 starting ratio:", CET1_START, "%\n")
-cat("Total RWA: £", RWA_TOTAL, "m\n\n")
+cat("CET1 starting ratio:", CET1_START, "%\n\n")
 
 # ── Section 3: Loan book construction (70 loans) ─────────────────────────────
 # Deliberate concentration in flood/carbon-exposed sectors and regions
 # Infrastructure heavy in Thames Estuary and Humber — both high flood risk zones
-# CRE concentrated in London and Thames Estuary — UKCP18 coastal/pluvial exposure
+# CRE concentrated in London and Thames Estuary
+# Borrowers are named by activity only. None of them stands for a real company.
 
 set.seed(42)  # reproducibility
 
 loan_book <- tibble::tribble(
   ~loan_id, ~borrower,                                          ~loan_type,  ~sector,           ~uk_region,        ~exposure_gbpm, ~ltv_ratio, ~collateral_type,
 
-  # ── Infrastructure: 18 loans ── ~£3,240m ── Thames Estuary + Humber ──────────
-  "INF-001", "Thames Estuary Port Authority",                   "Corporate", "Infrastructure",  "Thames Estuary",  220.0, 0.58, "Physical Asset",
-  "INF-002", "Humber Energy Network plc",                       "Corporate", "Infrastructure",  "Humber",          195.0, 0.60, "Physical Asset",
-  "INF-003", "Thames Gateway Power Distribution Ltd",           "Corporate", "Infrastructure",  "Thames Estuary",  185.0, 0.57, "Physical Asset",
-  "INF-004", "Northern Estuary Rail Infrastructure Ltd",        "Corporate", "Infrastructure",  "Humber",          170.0, 0.62, "Physical Asset",
-  "INF-005", "Humber Bridge Maintenance & Operations Ltd",      "Corporate", "Infrastructure",  "Humber",          160.0, 0.59, "Physical Asset",
-  "INF-006", "Thames Tidal Barrier Consortium",                 "Corporate", "Infrastructure",  "Thames Estuary",  195.0, 0.55, "Physical Asset",
-  "INF-007", "East Yorkshire Energy Substation Holdings Ltd",   "Corporate", "Infrastructure",  "Humber",          145.0, 0.61, "Physical Asset",
-  "INF-008", "Port of Tilbury Infrastructure Fund",             "Corporate", "Infrastructure",  "Thames Estuary",  180.0, 0.63, "Physical Asset",
-  "INF-009", "Grimsby Renewable Energy Terminal Ltd",           "Corporate", "Infrastructure",  "Humber",          165.0, 0.60, "Physical Asset",
-  "INF-010", "South Essex Road Network Holdings plc",           "Corporate", "Infrastructure",  "Thames Estuary",  150.0, 0.57, "Physical Asset",
-  "INF-011", "Humber Offshore Wind Grid Connection Ltd",        "Corporate", "Infrastructure",  "Humber",          175.0, 0.58, "Physical Asset",
-  "INF-012", "Dartford Crossing Infrastructure Fund",           "Corporate", "Infrastructure",  "Thames Estuary",  140.0, 0.64, "Physical Asset",
-  "INF-013", "Hull Port Logistics Infrastructure plc",          "Corporate", "Infrastructure",  "Humber",          155.0, 0.62, "Physical Asset",
-  "INF-014", "Thames Estuary Water Authority",                  "Corporate", "Infrastructure",  "Thames Estuary",  135.0, 0.56, "Physical Asset",
-  "INF-015", "Yorkshire Energy Networks Holdings Ltd",          "Corporate", "Infrastructure",  "Humber",          150.0, 0.60, "Physical Asset",
-  "INF-016", "Canvey Island Industrial Energy Grid",            "Corporate", "Infrastructure",  "Thames Estuary",  130.0, 0.59, "Physical Asset",
-  "INF-017", "Humber Deep Water Jetty Ltd",                     "Corporate", "Infrastructure",  "Humber",          145.0, 0.63, "Physical Asset",
-  "INF-018", "Gravesend Road & Rail Interchange Ltd",           "Corporate", "Infrastructure",  "Thames Estuary",  140.0, 0.58, "Physical Asset",
-  "INF-019", "Humber Estuary Sea Wall Maintenance Ltd",         "Corporate", "Infrastructure",  "Humber",          135.0, 0.61, "Physical Asset",
-  "INF-020", "Thames Estuary Flood Defence Operations Ltd",     "Corporate", "Infrastructure",  "Thames Estuary",  125.0, 0.59, "Physical Asset",
-  "INF-021", "South Yorkshire Electricity Network Holdings",    "Corporate", "Infrastructure",  "Humber",          130.0, 0.62, "Physical Asset",
-  "INF-022", "East Riding Water Treatment Infrastructure Ltd",  "Corporate", "Infrastructure",  "Humber",          120.0, 0.60, "Physical Asset",
-  "INF-023", "Canvey Island Seawall & Drainage Systems Ltd",    "Corporate", "Infrastructure",  "Thames Estuary",  115.0, 0.57, "Physical Asset",
+  # ── Infrastructure: 23 loans ── Thames Estuary + Humber ──────────
+  "INF-001", "Port operator (INF-001)",                        "Corporate", "Infrastructure",  "Thames Estuary",  220.0, 0.58, "Physical Asset",
+  "INF-002", "Energy network company (INF-002)",               "Corporate", "Infrastructure",  "Humber",          195.0, 0.60, "Physical Asset",
+  "INF-003", "Power distribution company (INF-003)",           "Corporate", "Infrastructure",  "Thames Estuary",  185.0, 0.57, "Physical Asset",
+  "INF-004", "Rail infrastructure company (INF-004)",          "Corporate", "Infrastructure",  "Humber",          170.0, 0.62, "Physical Asset",
+  "INF-005", "Bridge operator (INF-005)",                      "Corporate", "Infrastructure",  "Humber",          160.0, 0.59, "Physical Asset",
+  "INF-006", "Flood barrier contractor (INF-006)",             "Corporate", "Infrastructure",  "Thames Estuary",  195.0, 0.55, "Physical Asset",
+  "INF-007", "Substation owner (INF-007)",                     "Corporate", "Infrastructure",  "Humber",          145.0, 0.61, "Physical Asset",
+  "INF-008", "Port infrastructure fund (INF-008)",             "Corporate", "Infrastructure",  "Thames Estuary",  180.0, 0.63, "Physical Asset",
+  "INF-009", "Renewable energy terminal (INF-009)",            "Corporate", "Infrastructure",  "Humber",          165.0, 0.60, "Physical Asset",
+  "INF-010", "Road network company (INF-010)",                 "Corporate", "Infrastructure",  "Thames Estuary",  150.0, 0.57, "Physical Asset",
+  "INF-011", "Offshore wind grid connection (INF-011)",        "Corporate", "Infrastructure",  "Humber",          175.0, 0.58, "Physical Asset",
+  "INF-012", "Road crossing fund (INF-012)",                   "Corporate", "Infrastructure",  "Thames Estuary",  140.0, 0.64, "Physical Asset",
+  "INF-013", "Port logistics company (INF-013)",               "Corporate", "Infrastructure",  "Humber",          155.0, 0.62, "Physical Asset",
+  "INF-014", "Water company (INF-014)",                        "Corporate", "Infrastructure",  "Thames Estuary",  135.0, 0.56, "Physical Asset",
+  "INF-015", "Energy network holding (INF-015)",               "Corporate", "Infrastructure",  "Humber",          150.0, 0.60, "Physical Asset",
+  "INF-016", "Industrial energy grid (INF-016)",               "Corporate", "Infrastructure",  "Thames Estuary",  130.0, 0.59, "Physical Asset",
+  "INF-017", "Deep water jetty operator (INF-017)",            "Corporate", "Infrastructure",  "Humber",          145.0, 0.63, "Physical Asset",
+  "INF-018", "Road and rail interchange (INF-018)",            "Corporate", "Infrastructure",  "Thames Estuary",  140.0, 0.58, "Physical Asset",
+  "INF-019", "Sea wall maintenance company (INF-019)",         "Corporate", "Infrastructure",  "Humber",          135.0, 0.61, "Physical Asset",
+  "INF-020", "Flood defence contractor (INF-020)",             "Corporate", "Infrastructure",  "Thames Estuary",  125.0, 0.59, "Physical Asset",
+  "INF-021", "Electricity network holding (INF-021)",          "Corporate", "Infrastructure",  "Humber",          130.0, 0.62, "Physical Asset",
+  "INF-022", "Water treatment company (INF-022)",              "Corporate", "Infrastructure",  "Humber",          120.0, 0.60, "Physical Asset",
+  "INF-023", "Drainage systems company (INF-023)",             "Corporate", "Infrastructure",  "Thames Estuary",  115.0, 0.57, "Physical Asset",
 
-  # ── Energy: 14 loans ── ~£2,700m ── North Sea coast, Yorkshire, South East ──
-  "ENE-001", "Humber Gas Storage Terminal plc",                 "Corporate", "Energy",          "Humber",          230.0, 0.68, "Physical Asset",
-  "ENE-002", "Teesside Carbon Capture & Storage Ltd",           "Corporate", "Energy",          "North East",      210.0, 0.65, "Physical Asset",
-  "ENE-003", "Yorkshire Refinery Complex Ltd",                  "Corporate", "Energy",          "Humber",          200.0, 0.70, "Physical Asset",
-  "ENE-004", "South Humber Wind Terminal Ltd",                  "Corporate", "Energy",          "Humber",          185.0, 0.62, "Physical Asset",
-  "ENE-005", "Canvey Island LNG Storage Holdings",              "Corporate", "Energy",          "Thames Estuary",  225.0, 0.72, "Physical Asset",
-  "ENE-006", "North Sea Oil Pipeline Services Ltd",             "Corporate", "Energy",          "North East",      195.0, 0.67, "Physical Asset",
-  "ENE-007", "East Riding Biomass Energy Plant Ltd",            "Corporate", "Energy",          "Humber",          175.0, 0.69, "Physical Asset",
-  "ENE-008", "Medway Refinery Operations plc",                  "Corporate", "Energy",          "South East",      205.0, 0.71, "Physical Asset",
-  "ENE-009", "Saltend Chemicals & Energy Park Ltd",             "Corporate", "Energy",          "Humber",          180.0, 0.63, "Physical Asset",
-  "ENE-010", "Thames Estuary Power Generation plc",             "Corporate", "Energy",          "Thames Estuary",  195.0, 0.66, "Physical Asset",
-  "ENE-011", "Immingham Oil Terminal Holdings Ltd",             "Corporate", "Energy",          "Humber",          165.0, 0.70, "Physical Asset",
-  "ENE-012", "Yorkshire Gas Distribution Network Ltd",          "Corporate", "Energy",          "Humber",          155.0, 0.64, "Physical Asset",
-  "ENE-013", "Fawley Refinery Support Services Ltd",            "Corporate", "Energy",          "South East",      185.0, 0.73, "Physical Asset",
-  "ENE-014", "North East Gas Storage & Distribution plc",      "Corporate", "Energy",          "North East",      195.0, 0.68, "Physical Asset",
+  # ── Energy: 14 loans ── North Sea coast, Yorkshire, South East ──
+  "ENE-001", "Gas storage terminal (ENE-001)",                 "Corporate", "Energy",          "Humber",          230.0, 0.68, "Physical Asset",
+  "ENE-002", "Carbon capture and storage company (ENE-002)",   "Corporate", "Energy",          "North East",      210.0, 0.65, "Physical Asset",
+  "ENE-003", "Refinery (ENE-003)",                             "Corporate", "Energy",          "Humber",          200.0, 0.70, "Physical Asset",
+  "ENE-004", "Wind terminal (ENE-004)",                        "Corporate", "Energy",          "Humber",          185.0, 0.62, "Physical Asset",
+  "ENE-005", "LNG storage company (ENE-005)",                  "Corporate", "Energy",          "Thames Estuary",  225.0, 0.72, "Physical Asset",
+  "ENE-006", "Oil pipeline services company (ENE-006)",        "Corporate", "Energy",          "North East",      195.0, 0.67, "Physical Asset",
+  "ENE-007", "Biomass power plant (ENE-007)",                  "Corporate", "Energy",          "Humber",          175.0, 0.69, "Physical Asset",
+  "ENE-008", "Refinery operator (ENE-008)",                    "Corporate", "Energy",          "South East",      205.0, 0.71, "Physical Asset",
+  "ENE-009", "Chemicals and energy park (ENE-009)",            "Corporate", "Energy",          "Humber",          180.0, 0.63, "Physical Asset",
+  "ENE-010", "Power generation company (ENE-010)",             "Corporate", "Energy",          "Thames Estuary",  195.0, 0.66, "Physical Asset",
+  "ENE-011", "Oil terminal (ENE-011)",                         "Corporate", "Energy",          "Humber",          165.0, 0.70, "Physical Asset",
+  "ENE-012", "Gas distribution network (ENE-012)",             "Corporate", "Energy",          "Humber",          155.0, 0.64, "Physical Asset",
+  "ENE-013", "Refinery support services (ENE-013)",            "Corporate", "Energy",          "South East",      185.0, 0.73, "Physical Asset",
+  "ENE-014", "Gas storage and distribution company (ENE-014)", "Corporate", "Energy",          "North East",      195.0, 0.68, "Physical Asset",
 
-  # ── Industrial: 10 loans ── ~£1,620m ── Midlands, North West ──────────────
-  "IND-001", "Coventry Automotive Manufacturing Holdings Ltd",  "Corporate", "Industrial",      "Midlands",        175.0, 0.67, "Physical Asset",
-  "IND-002", "Manchester Industrial Estate Holdings plc",       "Corporate", "Industrial",      "North West",      185.0, 0.70, "Physical Asset",
-  "IND-003", "West Midlands Warehousing & Logistics Ltd",       "Corporate", "Industrial",      "Midlands",        165.0, 0.68, "Physical Asset",
-  "IND-004", "Merseyside Chemical Processing Ltd",              "Corporate", "Industrial",      "North West",      155.0, 0.72, "Physical Asset",
-  "IND-005", "Birmingham Metal Fabrication Group plc",          "Corporate", "Industrial",      "Midlands",        160.0, 0.65, "Physical Asset",
-  "IND-006", "Lancashire Aerospace Components Ltd",             "Corporate", "Industrial",      "North West",      175.0, 0.71, "Physical Asset",
-  "IND-007", "East Midlands Distribution Centre Fund",          "Corporate", "Industrial",      "Midlands",        145.0, 0.69, "Physical Asset",
-  "IND-008", "Trafford Park Manufacturing Holdings Ltd",        "Corporate", "Industrial",      "North West",      195.0, 0.73, "Physical Asset",
-  "IND-009", "Solihull Advanced Manufacturing Campus Ltd",      "Corporate", "Industrial",      "Midlands",        140.0, 0.66, "Physical Asset",
-  "IND-010", "Salford Media & Technology Industrial Park",      "Corporate", "Industrial",      "North West",      125.0, 0.74, "Physical Asset",
+  # ── Industrial: 10 loans ── Midlands, North West ──────────────
+  "IND-001", "Automotive manufacturer (IND-001)",              "Corporate", "Industrial",      "Midlands",        175.0, 0.67, "Physical Asset",
+  "IND-002", "Industrial estate owner (IND-002)",              "Corporate", "Industrial",      "North West",      185.0, 0.70, "Physical Asset",
+  "IND-003", "Warehousing and logistics company (IND-003)",    "Corporate", "Industrial",      "Midlands",        165.0, 0.68, "Physical Asset",
+  "IND-004", "Chemical processing company (IND-004)",          "Corporate", "Industrial",      "North West",      155.0, 0.72, "Physical Asset",
+  "IND-005", "Metal fabrication company (IND-005)",            "Corporate", "Industrial",      "Midlands",        160.0, 0.65, "Physical Asset",
+  "IND-006", "Aerospace components company (IND-006)",         "Corporate", "Industrial",      "North West",      175.0, 0.71, "Physical Asset",
+  "IND-007", "Distribution centre fund (IND-007)",             "Corporate", "Industrial",      "Midlands",        145.0, 0.69, "Physical Asset",
+  "IND-008", "Manufacturing holding (IND-008)",                "Corporate", "Industrial",      "North West",      195.0, 0.73, "Physical Asset",
+  "IND-009", "Advanced manufacturing campus (IND-009)",        "Corporate", "Industrial",      "Midlands",        140.0, 0.66, "Physical Asset",
+  "IND-010", "Media and technology industrial park (IND-010)", "Corporate", "Industrial",      "North West",      125.0, 0.74, "Physical Asset",
 
-  # ── CRE: 18 loans ── ~£2,160m ── London, Thames Estuary, South East ─────────
-  "CRE-001", "Canary Wharf Office Park Holdings Ltd",           "CRE",       "CRE",             "London",          175.0, 0.70, "Property",
-  "CRE-002", "Meridian Logistics Park — Dartford",              "CRE",       "CRE",             "Thames Estuary",  145.0, 0.72, "Property",
-  "CRE-003", "Stratford International Business Centre Ltd",     "CRE",       "CRE",             "London",          165.0, 0.68, "Property",
-  "CRE-004", "Thames Gateway Retail Park Fund",                 "CRE",       "CRE",             "Thames Estuary",  130.0, 0.75, "Property",
-  "CRE-005", "Ebbsfleet Valley Commercial Estate Ltd",          "CRE",       "CRE",             "Thames Estuary",  125.0, 0.76, "Property",
-  "CRE-006", "Docklands South Office Complex Holdings",         "CRE",       "CRE",             "London",          155.0, 0.71, "Property",
-  "CRE-007", "Basildon Commercial Park Holdings plc",           "CRE",       "CRE",             "Thames Estuary",  120.0, 0.73, "Property",
-  "CRE-008", "Bluewater Retail Logistics Hub Ltd",              "CRE",       "CRE",             "South East",      135.0, 0.74, "Property",
-  "CRE-009", "Greenwich Peninsula Business Park Ltd",           "CRE",       "CRE",             "London",          145.0, 0.69, "Property",
-  "CRE-010", "Lakeside Commercial Centre Holdings Ltd",         "CRE",       "CRE",             "Thames Estuary",  115.0, 0.77, "Property",
-  "CRE-011", "Crawley Enterprise Zone Office Fund",             "CRE",       "CRE",             "South East",      125.0, 0.75, "Property",
-  "CRE-012", "Thurrock Commercial Estate Holdings Ltd",         "CRE",       "CRE",             "Thames Estuary",  110.0, 0.78, "Property",
-  "CRE-013", "East London Logistics Hub Fund",                  "CRE",       "CRE",             "London",          140.0, 0.72, "Property",
-  "CRE-014", "Medway City Estate Ltd",                          "CRE",       "CRE",             "South East",      120.0, 0.76, "Property",
-  "CRE-015", "Tilbury Docks Commercial Park Ltd",               "CRE",       "CRE",             "Thames Estuary",  105.0, 0.79, "Property",
-  "CRE-016", "Newham Riverside Office Complex Ltd",             "CRE",       "CRE",             "London",          130.0, 0.73, "Property",
-  "CRE-017", "Chatham Maritime Business Park Ltd",              "CRE",       "CRE",             "South East",      115.0, 0.77, "Property",
-  "CRE-018", "Purfleet Commercial Estate Holdings Ltd",         "CRE",       "CRE",             "Thames Estuary",  100.0, 0.80, "Property",
-  "CRE-019", "Woolwich Arsenal Quarter Business Park Ltd",     "CRE",       "CRE",             "London",           95.0, 0.78, "Property",
-  "CRE-020", "Rainham Commercial & Logistics Estate Ltd",      "CRE",       "CRE",             "Thames Estuary",   90.0, 0.79, "Property",
-  "CRE-021", "Rochester Waterfront Office Development Ltd",    "CRE",       "CRE",             "South East",       85.0, 0.77, "Property",
-  "CRE-022", "Erith Riverside Business Park Holdings Ltd",     "CRE",       "CRE",             "Thames Estuary",   80.0, 0.80, "Property",
-  "CRE-023", "Gravesend Riverside Mixed-Use Estate Ltd",       "CRE",       "CRE",             "Thames Estuary",   75.0, 0.79, "Property"
+  # ── CRE: 23 loans ── London, Thames Estuary, South East ─────────
+  "CRE-001", "Office park (CRE-001)",                          "CRE",       "CRE",             "London",          175.0, 0.70, "Property",
+  "CRE-002", "Logistics park (CRE-002)",                       "CRE",       "CRE",             "Thames Estuary",  145.0, 0.72, "Property",
+  "CRE-003", "Business centre (CRE-003)",                      "CRE",       "CRE",             "London",          165.0, 0.68, "Property",
+  "CRE-004", "Retail park fund (CRE-004)",                     "CRE",       "CRE",             "Thames Estuary",  130.0, 0.75, "Property",
+  "CRE-005", "Commercial estate (CRE-005)",                    "CRE",       "CRE",             "Thames Estuary",  125.0, 0.76, "Property",
+  "CRE-006", "Office complex (CRE-006)",                       "CRE",       "CRE",             "London",          155.0, 0.71, "Property",
+  "CRE-007", "Commercial park (CRE-007)",                      "CRE",       "CRE",             "Thames Estuary",  120.0, 0.73, "Property",
+  "CRE-008", "Retail logistics hub (CRE-008)",                 "CRE",       "CRE",             "South East",      135.0, 0.74, "Property",
+  "CRE-009", "Business park (CRE-009)",                        "CRE",       "CRE",             "London",          145.0, 0.69, "Property",
+  "CRE-010", "Commercial centre (CRE-010)",                    "CRE",       "CRE",             "Thames Estuary",  115.0, 0.77, "Property",
+  "CRE-011", "Office fund (CRE-011)",                          "CRE",       "CRE",             "South East",      125.0, 0.75, "Property",
+  "CRE-012", "Commercial estate holding (CRE-012)",            "CRE",       "CRE",             "Thames Estuary",  110.0, 0.78, "Property",
+  "CRE-013", "Logistics hub fund (CRE-013)",                   "CRE",       "CRE",             "London",          140.0, 0.72, "Property",
+  "CRE-014", "Industrial and trade estate (CRE-014)",          "CRE",       "CRE",             "South East",      120.0, 0.76, "Property",
+  "CRE-015", "Dockside commercial park (CRE-015)",             "CRE",       "CRE",             "Thames Estuary",  105.0, 0.79, "Property",
+  "CRE-016", "Riverside office complex (CRE-016)",             "CRE",       "CRE",             "London",          130.0, 0.73, "Property",
+  "CRE-017", "Waterfront business park (CRE-017)",             "CRE",       "CRE",             "South East",      115.0, 0.77, "Property",
+  "CRE-018", "Commercial estate company (CRE-018)",            "CRE",       "CRE",             "Thames Estuary",  100.0, 0.80, "Property",
+  "CRE-019", "Mixed business park (CRE-019)",                  "CRE",       "CRE",             "London",           95.0, 0.78, "Property",
+  "CRE-020", "Commercial and logistics estate (CRE-020)",      "CRE",       "CRE",             "Thames Estuary",   90.0, 0.79, "Property",
+  "CRE-021", "Waterfront office development (CRE-021)",        "CRE",       "CRE",             "South East",       85.0, 0.77, "Property",
+  "CRE-022", "Riverside business park (CRE-022)",              "CRE",       "CRE",             "Thames Estuary",   80.0, 0.80, "Property",
+  "CRE-023", "Riverside mixed-use estate (CRE-023)",           "CRE",       "CRE",             "Thames Estuary",   75.0, 0.79, "Property"
 )
 
 # Validation: row count and total exposure
@@ -145,7 +145,7 @@ cat("Loan book: ", nrow(loan_book), " loans, total exposure £",
 # pd_base: illustrative sector-level baseline PD (not traced to a published source)
 # phys_sensitivity: % collateral value loss per 1% increase in physical hazard multiplier
 # transition_pd_mult: PD uplift sensitivity to carbon price (per $100/tCO2)
-# rwa_weight: relative risk weight (Basel III-inspired, stylised)
+# rwa_weight: relative risk weight, set by hand
 
 SECTOR_PARAMS <- tibble(
   sector             = c("Infrastructure", "Energy", "Industrial", "CRE"),
@@ -154,7 +154,8 @@ SECTOR_PARAMS <- tibble(
   # phys_sensitivity: collateral value loss fraction per unit excess hazard intensity
   phys_sensitivity   = c(0.08,  0.10,  0.07,  0.12),
   # phys_pd_coeff: PD amplification factor — physical hazard multiplier to PD sensitivity
-  # Calibrated so Hot House 2050 produces 3–5pp CET1 drawdown (range chosen for this project)
+  # Set by hand. The values were first picked so that Hot House 2050 gave a CET1 fall of 3–5pp,
+  # so the size of the result reflects that choice and is not a finding.
   # Higher for energy/CRE (more stranded/flood-exposed); lower for infrastructure (resilient assets)
   phys_pd_coeff      = c(5.50,  7.00,  6.00,  8.50),
   # transition_pd_mult: PD sensitivity to carbon price (per $100/tCO2 normalised)
@@ -166,6 +167,10 @@ SECTOR_PARAMS <- tibble(
 loan_book <- loan_book %>%
   left_join(SECTOR_PARAMS, by = "sector")
 
+# Risk-weighted assets follow from the loans and their weights
+RWA_TOTAL <- sum(loan_book$exposure_gbpm * loan_book$rwa_weight)   # £m
+cat("Total RWA: £", round(RWA_TOTAL), "m\n", sep = "")
+
 cat("Sector parameters joined. Sectors:\n")
 print(SECTOR_PARAMS %>% select(sector, pd_base, lgd, phys_sensitivity))
 cat("\n")
@@ -174,15 +179,13 @@ cat("\n")
 # Stylised values set by hand, informed by NGFS scenarios; not NGFS outputs
 # carbon_price_usd: central carbon price estimate (USD/tCO2)
 # phys_hazard_mult: multiplicative increase in physical hazard intensity vs 2024 baseline
-#   — set by hand, with UKCP18 as context
-# gdp_drag_pp: cumulative GDP drag in percentage points vs baseline (transition + physical)
+#   — set by hand
 
 ngfs_params <- tibble(
   scenario         = rep(c("Orderly", "Disorderly", "Hot House"), each = 3),
   horizon          = rep(c(2030L, 2040L, 2050L), 3),
   carbon_price_usd = c(80,  180,  350,    30,  80,  500,    15,  20,  25),
-  phys_hazard_mult = c(1.05, 1.10, 1.15,  1.08, 1.18, 1.30,  1.15, 1.35, 1.55),
-  gdp_drag_pp      = c(0.1,  0.2,  0.3,   0.3,  0.6,  1.0,   0.5,  1.2,  2.5)
+  phys_hazard_mult = c(1.05, 1.10, 1.15,  1.08, 1.18, 1.30,  1.15, 1.35, 1.55)
 )
 
 dir.create("data", showWarnings = FALSE)
@@ -192,9 +195,9 @@ print(ngfs_params)
 cat("\n")
 
 # ── Section 6: Transmission chain — 70 loans × 3 scenarios × 3 horizons ──────
-# Full CBES transmission chain (BoE 2022 Figure 3.1 structure):
-#   Physical hazard → Collateral impairment → Stressed LTV
-#   → PD uplift (physical + transition channels) → ECL → CET1 drawdown
+# Two PD channels: carbon price and physical hazard -> PD -> ECL -> CET1
+# Collateral impairment and stressed LTV are a separate indicator; they do not feed into PD or LGD
+# ECL is a ONE-YEAR expected loss under the conditions of the horizon year, not a sum of the years to it
 
 scenario_grid <- tidyr::crossing(loan_book, ngfs_params)
 
@@ -217,9 +220,7 @@ scenario_grid <- scenario_grid %>%
     # ── Step 3: PD uplift — two channels: transition + physical ──────────
     # Transition channel: carbon price sensitivity (normalised to $100/tCO2)
     # Physical channel: direct PD amplification from physical hazard intensity
-    #   phys_pd_coeff captures nonlinear PD response to physical exposure
-    #   (BoE CBES: physical hazard raises PD through asset impairment, refinancing stress,
-    #   and business interruption; coefficient 5–9 reflects severe exposure sectors)
+    #   phys_pd_coeff is set by hand (see Section 4)
     carbon_price_norm = carbon_price_usd / 100,
     pd_transition     = pd_base * transition_pd_mult * carbon_price_norm,
     pd_physical       = pd_base * phys_pd_coeff * (phys_hazard_mult - 1),
@@ -227,7 +228,7 @@ scenario_grid <- scenario_grid %>%
     pd_uplift         = pd_stressed - pd_base,
 
     # ── Step 4: ECL calculation ───────────────────────────────────────────
-    # ECL = PD × LGD × EAD (simplified, no maturity adjustment)
+    # ECL = one-year PD × LGD × EAD (no maturity adjustment)
     ead_gbpm     = exposure_gbpm,
     ecl_base     = pd_base    * lgd * ead_gbpm,
     ecl_stressed = pd_stressed * lgd * ead_gbpm,
@@ -263,50 +264,32 @@ cat("CET1 results:\n")
 print(cet1_results %>% select(scenario, horizon, cet1_drawdown_pp, cet1_ratio) %>% arrange(scenario, horizon))
 cat("\n")
 
-# ── Calibration check — ranges chosen for this project ──────────────────
-# The BoE's CBES 2022 results give no CET1 range, so these are not BoE figures.
-# The model is tuned to reach them; this is not independent validation.
-
-hh_2050_drawdown  <- cet1_results %>% filter(scenario == "Hot House",  horizon == 2050) %>% pull(cet1_drawdown_pp)
-ord_2050_drawdown <- cet1_results %>% filter(scenario == "Orderly",    horizon == 2050) %>% pull(cet1_drawdown_pp)
-dis_2050_drawdown <- cet1_results %>% filter(scenario == "Disorderly", horizon == 2050) %>% pull(cet1_drawdown_pp)
-
-cat("Calibration check:\n")
-cat("  Hot House 2050 CET1 drawdown:  ", round(hh_2050_drawdown,  2), "pp (target: 3.0–5.5pp)\n")
-cat("  Orderly 2050 CET1 drawdown:    ", round(ord_2050_drawdown, 2), "pp (target: 1.0–2.5pp)\n")
-cat("  Disorderly 2050 CET1 drawdown: ", round(dis_2050_drawdown, 2), "pp\n\n")
-
 stopifnot(
-  "Hot House 2050 CET1 drawdown must be 3.0–5.5pp (range chosen for this project)" =
-    hh_2050_drawdown >= 3.0 & hh_2050_drawdown <= 5.5,
-  "Orderly 2050 CET1 drawdown must be 1.0–2.5pp" =
-    ord_2050_drawdown >= 1.0 & ord_2050_drawdown <= 2.5,
   "No Inf in ltv_stressed" = !any(is.infinite(scenario_grid$ltv_stressed)),
   "Row count check: 70 × 3 × 3 = 630" = nrow(scenario_grid) == nrow(loan_book) * 3 * 3
 )
 
-cat("Calibration assertions: PASS\n\n")
-
 # ── Section 7: Transmission waterfall data ────────────────────────────────────
-# Per-scenario summary for Plotly waterfall chart — shows CET1 change at each step
+# CET1 change by PD channel. The two channels add up to the CET1 drawdown.
 
 step_summary <- scenario_grid %>%
   group_by(scenario, horizon) %>%
   summarise(
-    step_phys_coll = -mean(collateral_impairment) * 100,
-    step_ltv_det   = -mean((ltv_stressed_ratio - 1) * 0.5) * 100,
-    step_pd_uplift = -mean(pd_uplift * lgd) * 100,
-    step_ecl_incr  = -(sum(ecl_increase) / RWA_TOTAL) * 100,
-    .groups        = "drop"
+    step_transition = -sum(pd_transition * lgd * ead_gbpm) / RWA_TOTAL * 100,
+    step_physical   = -sum(pd_physical   * lgd * ead_gbpm) / RWA_TOTAL * 100,
+    .groups         = "drop"
   )
 
 transmission <- cet1_results %>%
   left_join(step_summary, by = c("scenario", "horizon"))
 
+stopifnot("The two channels must add up to the CET1 drawdown" =
+  isTRUE(all.equal(transmission$step_transition + transmission$step_physical, -transmission$cet1_drawdown_pp)))
+
 cat("Transmission waterfall data: ", nrow(transmission), " rows\n\n", sep = "")
 
 # ── Section 8: Sensitivity sweep ─────────────────────────────────────────────
-# Vary four parameters ±20–50% from central; hold others at central
+# Vary four parameters by 15–50% from central; hold others at central
 # Compute CET1 drawdown range under Hot House 2050
 
 # Central NGFS params for Hot House 2050
@@ -384,16 +367,10 @@ print(sensitivity)
 cat("\n")
 
 # ── Section 9: BoE CBES comparison metrics ────────────────────────────────────
-# Comparison statistics for formal table in Metrics & Targets section
-
-# Annual profit drag (simplified as ECL increase / total exposure)
-ecl_by_scenario <- cet1_results %>%
-  mutate(annual_profit_drag_pct = (total_ecl_increase_gbpm / total_exposure_gbpm) * 100)
+# Two measures for which the Bank published a figure. Its figures are cumulative over 30 years;
+# these are one-year figures at the 2050 horizon, so only the direction can be compared.
 
 boe_comparison <- list(
-  profit_drag_low    = min(ecl_by_scenario$annual_profit_drag_pct),
-  profit_drag_high   = max(ecl_by_scenario$annual_profit_drag_pct),
-
   # Late-action vs Early-action: Disorderly 2050 vs Orderly 2050 ECL difference
   la_vs_ea_pct       = {
     ecl_dis <- cet1_results %>% filter(scenario == "Disorderly", horizon == 2050) %>% pull(total_ecl_increase_gbpm)
@@ -401,15 +378,7 @@ boe_comparison <- list(
     (ecl_dis - ecl_ord) / ecl_ord * 100
   },
 
-  # High-carbon impairment rate: avg pd_stressed for Energy+Industrial at Hot House 2050
-  hc_impairment_rate = {
-    scenario_grid %>%
-      filter(scenario == "Hot House", horizon == 2050, sector %in% c("Energy", "Industrial")) %>%
-      summarise(avg_pd = weighted.mean(pd_stressed, exposure_gbpm)) %>%
-      pull(avg_pd) * 100
-  },
-
-  # NAA (Non-Aligned Asset) impairment uplift: % above pd_base for Hot House 2050 average
+  # Hot House 2050 (closest to No Additional Action): average PD, % above base
   naa_impairment_uplift = {
     scenario_grid %>%
       filter(scenario == "Hot House", horizon == 2050) %>%
@@ -423,10 +392,7 @@ boe_comparison <- list(
 )
 
 cat("BoE CBES comparison metrics:\n")
-cat("  Profit drag range:   ", round(boe_comparison$profit_drag_low, 2),
-    " – ", round(boe_comparison$profit_drag_high, 2), "%\n", sep = "")
 cat("  Late vs Early action ECL uplift: ", round(boe_comparison$la_vs_ea_pct, 1), "%\n", sep = "")
-cat("  High-carbon impairment rate:     ", round(boe_comparison$hc_impairment_rate, 2), "%\n", sep = "")
 cat("  NAA PD uplift vs baseline:       ", round(boe_comparison$naa_impairment_uplift, 1), "%\n\n", sep = "")
 
 # ── Section 10: Save results cache ───────────────────────────────────────────
