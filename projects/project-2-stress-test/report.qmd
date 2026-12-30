@@ -263,10 +263,7 @@ fig_waterfall <- plot_ly() %>%
   ) %>%
 
   layout(
-    title = list(
-      text = "Effect of One Year of Extra Credit Loss on CET1 (2050 conditions)",
-      font = list(color = "#555555", size = 14)
-    ),
+    margin = list(t = 60),
     yaxis = list(
       title     = "CET1 Ratio (%)",
       range     = c(8, 16),
@@ -274,6 +271,8 @@ fig_waterfall <- plot_ly() %>%
       gridcolor = "#E0E0E0"
     ),
     xaxis = list(
+      categoryorder = "array",      # plotly sorts the steps by name otherwise
+      categoryarray = wf_hh$step,
       color     = "#555555",
       gridcolor = "#E0E0E0"
     ),
@@ -295,27 +294,21 @@ fig_waterfall <- plot_ly() %>%
         list(
           method = "update",
           args   = list(
-            list(visible = c(FALSE, FALSE, TRUE)),
-            list(title   = list(text = "Effect of One Year of Extra Credit Loss on CET1 (2050 conditions)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(FALSE, FALSE, TRUE))
           ),
           label  = "Hot House World"
         ),
         list(
           method = "update",
           args   = list(
-            list(visible = c(FALSE, TRUE, FALSE)),
-            list(title   = list(text = "Effect of One Year of Extra Credit Loss on CET1 (2050 conditions)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(FALSE, TRUE, FALSE))
           ),
           label  = "Disorderly Transition"
         ),
         list(
           method = "update",
           args   = list(
-            list(visible = c(TRUE, FALSE, FALSE)),
-            list(title   = list(text = "Effect of One Year of Extra Credit Loss on CET1 (2050 conditions)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(TRUE, FALSE, FALSE))
           ),
           label  = "Orderly Transition"
         )
@@ -516,9 +509,10 @@ fig_heatmap
 
 ### 3.2 Loan Book Exposure Summary
 
-The interactive table below presents summary statistics by sector and loan type. Columns are sortable and filterable; the search box finds individual loans. Borrowers are fictional and named by activity only.
+The table lists all 70 loans. Columns can be sorted, and the search box finds individual loans. Borrowers are fictional and named by activity only.
 
 ```{r loan-book-table}
+#| column: page
 loan_summary <- loan_book %>%
   left_join(
     scenarios %>%
@@ -530,6 +524,7 @@ loan_summary <- loan_book %>%
                 .groups = "drop"),
     by = "loan_id"
   ) %>%
+  mutate(borrower = sub(" \\([A-Z]+-[0-9]+\\)$", "", borrower)) %>%   # the ID has its own column
   select(loan_id, borrower, loan_type, sector, uk_region,
          exposure_gbpm, ltv_ratio, pd_stressed_hh, ecl_increase_hh, ltv_breach_hh) %>%
   mutate(
@@ -604,32 +599,36 @@ Results are sensitive to key modelling assumptions. The tornado chart below show
 ```{r tornado-chart}
 # sensitivity tibble from cache: parameter, low_drawdown_pp, central_drawdown_pp, high_drawdown_pp
 # Arrange by range width for tornado shape (widest bar at top)
+sens_labels <- c(phys_mult = "Physical hazard \u00b120%", pd_base_factor = "Base PD \u00b125%",
+                 lgd_factor = "LGD \u00b115%", carbon_price = "Carbon price \u00b150%")
+stopifnot(all(sensitivity$parameter %in% names(sens_labels)))
+
 sens_plot <- sensitivity %>%
   mutate(range_width = high_drawdown_pp - low_drawdown_pp) %>%
   arrange(range_width) %>%
-  mutate(parameter = factor(parameter, levels = parameter))
+  mutate(parameter = unname(sens_labels[as.character(parameter)]),
+         parameter = factor(parameter, levels = parameter))
 
-fig_tornado <- plot_ly() %>%
+# Each bar runs from the low to the high result and changes colour at the central estimate
+fig_tornado <- plot_ly(data = sens_plot, y = ~parameter) %>%
   add_trace(
-    x    = ~low_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
+    x    = ~central_drawdown_pp - low_drawdown_pp,
+    base = ~low_drawdown_pp,
     type = "bar", orientation = "h",
     name = "Low assumption",
-    marker = list(color = "#2E86AB", opacity = 0.85)
+    text = ~sprintf("%.2f pp", low_drawdown_pp), textposition = "none", hoverinfo = "y+text+name",
+    marker = list(color = "#2E86AB")
   ) %>%
   add_trace(
-    x    = ~high_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
+    x    = ~high_drawdown_pp - central_drawdown_pp,
+    base = ~central_drawdown_pp,
     type = "bar", orientation = "h",
     name = "High assumption",
-    marker = list(color = "#C0392B", opacity = 0.85)
+    text = ~sprintf("%.2f pp", high_drawdown_pp), textposition = "none", hoverinfo = "y+text+name",
+    marker = list(color = "#C0392B")
   ) %>%
   add_trace(
     x    = ~central_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
     type = "scatter", mode = "markers",
     name = "Central",
     marker = list(color = "#1B4F72", size = 10, symbol = "diamond")

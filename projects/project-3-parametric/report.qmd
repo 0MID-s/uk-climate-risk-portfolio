@@ -265,12 +265,11 @@ p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
   ) +
   annotate(
     "text",
-    x     = min(amax_data$WaterYear) + 2,
+    x     = min(amax_data$WaterYear) + 10,   # plotly centres the label and ignores hjust
     y     = trigger_10yr + 2,
     label = paste0("10-yr trigger: ", round(trigger_10yr, 0), " m\u00b3/s"),
     colour = "#c0392b",
     size   = 3.5,
-    hjust  = 0,
     family = "ibm"
   ) +
   scale_y_continuous(
@@ -507,7 +506,7 @@ datatable(
 ### 4.3 Payout vs Loss Distribution
 
 ```{r basis-risk-scatter}
-#| fig-cap: "Figure 3: Each point is one simulated year. Red points (Type II) represent years when the insured suffers a loss but receives no payout — the primary basis risk concern. Orange points (Type I) represent overpayment years."
+#| fig-cap: "Figure 3: Each point is one simulated year. Red points (Type II) represent years when the insured suffers a loss but receives no payout — the primary basis risk concern. No simulated year in this sample was paid without a loss (Type I)."
 
 sim_df <- tibble(
   loss   = parametric_results$sim_losses_gbp / 1e6,
@@ -605,7 +604,8 @@ p_sens <- plot_ly(sens_plot,
                                  color = "#94a3b8"),
                   marker = list(color = c("#1B4F72", "#fbbf24", "#f59e0b", "#dc2626"),
                                 line  = list(color = "#ffffff", width = 1)),
-                  text  = ~label, textposition = "outside") %>%
+                  text  = ~label, textposition = "inside", insidetextanchor = "middle",
+                  textfont = list(color = c("#ffffff", "#333333", "#333333", "#ffffff"))) %>%
   layout(
     paper_bgcolor = "#ffffff",
     plot_bgcolor  = "#F8F9FA",
