@@ -1,6 +1,6 @@
 ---
-title: "Parametric Solutions for Uninsurable UK Assets"
-subtitle: "Index Design, Trigger Calibration, and Basis Risk Quantification for UK Commercial Flood Exposure"
+title: "Parametric Cover for a Flood-Exposed UK Asset"
+subtitle: "Index Design, Trigger Calibration, and Basis Risk for a Water Treatment Works on the River Parrett"
 date: today
 date-format: "D MMMM YYYY"
 
@@ -68,7 +68,7 @@ fit_gev           <- parametric_results$fit_gev
 ## Impact Summary
 
 ::: {.callout-warning appearance="simple"}
-**Data note: the river flows in this report are simulated.** The 80 yearly values were drawn at random from a statistical distribution, to stand in for the National River Flow Archive (NRFA) record for the Thames at Kingston (station 39001). They are not measurements, and the years 1940 to 2019 are only labels. The trigger, breach count, basis risk and premiums all come from this series, so they show the method, not the real flood risk at Kingston or Tilbury.
+**Data note: the river flows are measured; the asset and its losses are not.** The flows are Environment Agency daily records for three gauges upstream of Langport, Somerset. The asset, its £29m value, the damage ratio and the loss model are illustrative assumptions, so the premiums and the simulated basis risk show the method and are not a quotation for a real site.
 :::
 
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
@@ -77,45 +77,47 @@ fit_gev           <- parametric_results$fit_gev
 ### Trigger Threshold Calibrated
 **`r round(trigger_10yr, 0)` m&#179;/s**
 
-10-year return level, GEV fit to `r record_length` years of simulated flows (see data note). Breach frequency: `r nrow(trigger_breaches)` events in the simulated series — consistent with 10% AEP model expectation.
+10-year return level of the highest 10-day mean flow, from `r record_length` water years. 95% interval: `r round(trigger_ci[1], 0)`–`r round(trigger_ci[3], 0)` m&#179;/s. The trigger was passed in `r nrow(trigger_breaches)` years.
 :::
 
 ::: {.callout-note appearance="simple"}
-### Basis Risk Quantified
-**`r round(basis_risk_table$Type_II_pct[1], 1)`% Type II error**
+### Record Against Floods
+**`r sum(trigger_breaches$RecordedFlood)` of `r sum(amax_data$RecordedFlood)` recorded floods paid**
 
-Proportion of loss-years receiving no payout under Structure A — 10,000-run Monte Carlo. Residual unprotected exposure: £`r format(round(worked_example$gap_A_gbp/1e6, 1), nsmall=1)`m per missed event.
+The trigger was passed in every water year with a recorded flood outline over the site (February 1990, November 2012, early 2014), and in `r sum(!trigger_breaches$RecordedFlood)` years without one. Three floods are very few.
 :::
 
 ::: {.callout-note appearance="simple"}
 ### Climate Premium Uplift
-**+`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`% by 2050**
+**+`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`% in the 2050s**
 
-Pure premium increase under UKCP18 RCP8.5 2050 vs current climate. Annual pure premium rises from £`r format(round(worked_example$pp_A/1e3, 0), big.mark=",")`k to approximately £`r format(round(sensitivity_table$pure_premium_gbp[3]/1e3, 0), big.mark=",")`k.
+Pure premium under the higher central peak flow allowance (+26%), which rests on RCP8.5 only: from about £`r format(round(sensitivity_table$pure_premium_gbp[1]/1e6, 1), nsmall=1)`m to £`r format(round(sensitivity_table$pure_premium_gbp[3]/1e6, 1), nsmall=1)`m a year.
 :::
 
 </div>
 
 ::: {.section-lede}
-This report designs, calibrates, and stress-tests a parametric flood index product for Tilbury Container Port Terminal A — a £331m EA Flood Zone 3 infrastructure asset explicitly excluded from Flood Re — addressing the protection gap identified in Project 1 of this portfolio. Using `r record_length` years of simulated river flow data, GEV extreme value modelling, and 10,000-run Monte Carlo simulation, the report demonstrates a commercially viable parametric structure with explicit basis risk quantification and UKCP18 climate-adjusted premium sensitivity — consistent with the Descartes Underwriting 2024 UK commercial flood product approach.
+This report works through a parametric flood cover for Langport Water Treatment Works, an illustrative £29m asset whose location lies in Environment Agency Flood Zone 3. It uses `r record_length` water years of measured river flow, a GEV extreme value model and a 10,000-year Monte Carlo simulation to set a trigger, price the cover and show its basis risk.
 :::
 
 ::: {.callout-important appearance="simple"}
 **Key Findings**
 
-- Fitted GEV distribution to `r record_length` years of simulated annual maximum flows; set trigger at `r round(trigger_10yr, 0)` m³/s (1-in-10 year return level, 95% CI: `r round(trigger_ci[1],0)`–`r round(trigger_ci[3],0)` m³/s)
-- Quantified basis risk via Monte Carlo: `r round(basis_risk_table$Type_II_pct[1],1)`% Type II error (loss-years unpaid) under Structure A; Structure B recommended — reduces premium by ~`r round((1-worked_example$pp_B/worked_example$pp_A)*100,0)`% with comparable miss-rate
-- Under RCP8.5 2050, trigger exceedance frequency rises ~`r round((sensitivity_table$exceedance_prob[3]/sensitivity_table$exceedance_prob[1]-1)*100,0)`%, increasing pure premium by ~`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100,0)`% — requiring a climate-indexed review clause in multi-year contracts
+- The trigger is `r round(trigger_10yr, 0)` m³/s, the 1-in-10 year level of the fitted GEV distribution (95% interval: `r round(trigger_ci[1],0)`–`r round(trigger_ci[3],0)` m³/s)
+- Against the Environment Agency's recorded flood outlines, the trigger would have paid in all three years with a flood at the site and in three years without a recorded one
+- In the simulation, where damage is assumed to start at the 1-in-5 year flow, `r round(basis_risk_table$Type_II_share[1],0)`% of loss years go unpaid. That figure follows from the assumed threshold
+- Structure B costs about `r round((1-worked_example$pp_B/worked_example$pp_A)*100,0)`% less than Structure A because it pays less between the two triggers. It does not reduce either error rate
+- With the higher central allowance for the 2050s (RCP8.5), the trigger would be passed in `r round(sensitivity_table$exceedance_prob[3]*100,0)`% of years instead of 10%
 :::
 
 ::: {.callout-note appearance="simple"}
-**Methods & tools:** Extreme value theory (GEV, evd::fgev, Fisher-Tippett) · Monte Carlo simulation · Basis risk quantification (Type I/II error) · Parametric insurance design · UKCP18 climate sensitivity analysis · R (evd, extRemes, Plotly, DT) · TCFD physical risk disclosure
+**Methods & tools:** Extreme value theory (GEV, evd::fgev, Fisher-Tippett) · Monte Carlo simulation · Basis risk quantification (Type I/II error) · Parametric insurance design · Climate allowance sensitivity · R (evd, extRemes, Plotly, DT)
 :::
 
 ## Executive Summary
 
 ::: {.section-lede}
-Climate-driven flood risk is rendering a growing share of the UK commercial asset base uninsurable. Project 1 of this portfolio identified that over 30% of the synthetic institutional portfolio now carries risk that Flood Re explicitly excludes — assets in Flood Zone 3 (illustrative) operating at scales and asset types the scheme does not cover. This report designs a parametric flood index product to bridge that protection gap — for assets where traditional insurance has already withdrawn.
+Flood Re covers homes, not business property, so owners of flood-exposed commercial and infrastructure assets depend on the open market. This report shows how a parametric cover, which pays on a measured index, could be designed for one such asset, and where it would fail.
 :::
 
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
@@ -124,118 +126,96 @@ Climate-driven flood risk is rendering a growing share of the UK commercial asse
 ### Trigger Threshold
 **`r round(trigger_10yr, 0)` m&sup3;/s**
 
-10-year return level of the simulated flow series for Thames at Kingston. Exceedance triggers full payout under Structure A.
+10-year return level of the combined flow of the Parrett, Isle and Yeo. Exceedance triggers full payout under Structure A.
 :::
 
 ::: {.callout-note appearance="simple"}
 ### Pure Premium Range
-**`r paste0("\u00a3", format(round(worked_example$pp_A / 1e6, 1), nsmall = 1), "m \u2013 \u00a3", format(round(worked_example$pp_B / 1e6, 1), nsmall = 1), "m")`**
+**`r paste0("\u00a3", format(round(worked_example$pp_B / 1e6, 1), nsmall = 1), "m \u2013 \u00a3", format(round(worked_example$pp_A / 1e6, 1), nsmall = 1), "m")`**
 
-Expected annual payout under current climate — Structure A (binary) vs Structure B (tiered).
+Expected annual payout under current climate — Structure B (tiered) and Structure A (binary).
 :::
 
 ::: {.callout-note appearance="simple"}
-### Type II Basis Risk
-**`r round(basis_risk_table$Type_II_pct[1], 1)`% of loss-years unpaid**
+### Type II Basis Risk (simulated)
+**`r round(basis_risk_table$Type_II_share[1], 0)`% of loss years unpaid**
 
-Under Structure A: proportion of years in which a physical loss occurs but the trigger does not fire. The residual protection gap.
+Under both structures, with damage assumed to start at the 1-in-5 year flow. This is `r round(basis_risk_table$Type_II_pct[1], 1)`% of all simulated years.
 :::
 
 </div>
 
-::: {.callout-note appearance="simple"}
-**TCFD alignment:** Analysis presented in alignment with TCFD physical risk disclosure expectations — covering identification, assessment, and quantification of physical climate risk to individual assets, with scenario-conditioned premium sensitivity under UKCP18 RCP4.5 and RCP8.5.
-:::
-
 ## 1. Market Context
 
 ::: {.section-lede}
-The withdrawal of traditional insurance from UK commercial flood-exposed assets is accelerating. Parametric insurance — products that pay on a measurable index rather than assessed damage — is the primary structural solution being deployed to bridge the resulting protection gap.
+Parametric insurance pays on a measurable index instead of assessed damage. It is one way to cover assets that the household flood scheme leaves out.
 :::
 
-### 1.1 The Insurance Withdrawal Problem
+### 1.1 What Flood Re Leaves Out
 
-UK flood insurance has historically been provided through a unique industry agreement — the Statement of Principles (1961–2013) — under which insurers cross-subsidised high-risk properties as a condition of broad market participation. That agreement collapsed in 2013 and was replaced by Flood Re, a government-backed reinsurance pool launched in 2016.
+**Flood Re covers homes only.** Under its [eligibility rules](https://www.floodre.co.uk/find-an-insurer/eligibility-criteria/), a property must among other things have a domestic Council Tax band A to H and have been built before 1 January 2009. Bed and breakfast premises that pay business rates, mixed-use properties and property portfolios let for commercial income are not eligible.
 
-**However, Flood Re explicitly excludes commercial and industrial properties.** The scheme covers residential properties only. Under the [Flood Re scheme rules](https://www.floodre.co.uk/faq/which-properties-are-excluded-from-the-flood-re-scheme/), the following are excluded:
-
-- Properties with a Council Tax band above Band H
-- Properties built after 1 January 2009
-- **All commercial and business properties** — regardless of flood risk classification
-- Leasehold properties with more than three residential units
-
-For institutional investors holding infrastructure, port facilities, logistics hubs, and commercial real estate — the assets most exposed to systemic flood risk — Flood Re provides no protection. This is not a gap at the margins: it is a structural exclusion that applies to the entire commercial and industrial asset class.
-
-The consequence is a widening protection gap. ABI data indicates that UK commercial flood insurance penetration has been declining steadily, as insurers withdraw capacity from high-risk commercial zones or price coverage beyond economic viability. The gap between economic flood losses and insured flood losses in the UK commercial sector has widened materially since 2000 — a trend that climate projections suggest will accelerate.
+Infrastructure, ports, warehouses and commercial buildings therefore need cover from the open market.
 
 ::: {.callout-important appearance="simple"}
-**Why this matters:** ASSET_001 Tilbury Container Port Terminal A (£331m) sits in EA Flood Zone 3 — the highest risk classification. It is explicitly excluded from Flood Re as a commercial property. It was classified as "Frontier" (uninsurable under traditional terms) in Project 1's composite risk scoring. This report designs the parametric product that would cover it.
+**Why this asset:** ASSET_033 Langport Water Treatment Works (£29m, illustrative) lies in Environment Agency Flood Zone 3, and the Agency has recorded flood outlines over its location in February 1990, November 2012 and January to February 2014. As a business property it is outside Flood Re.
 :::
 
 ### 1.2 The Parametric Solution
 
 Parametric insurance pays a pre-agreed sum when a measured index value breaches a contractually defined threshold — regardless of whether actual damage can be assessed at that moment. The key structural advantages over traditional indemnity insurance are:
 
-- **Speed of settlement:** Payout is triggered by the index reading alone; no loss adjustment process, no claims investigation. Settlement within days of the triggering event — critical for infrastructure operators where operational downtime is a primary financial risk.
-- **No basis for dispute:** The trigger is an objective, publicly observable number. There is no scope for insurers to contest the quantum of loss.
-- **Coverage of unassessable risks:** Traditional insurance requires loss assessment; parametric products work for assets where rapid post-event access is impractical (submerged terminals, flood-isolated industrial sites).
-
-::: {.callout-note appearance="simple"}
-**Parametric products settle within days of trigger breach — critical for infrastructure operators where downtime cost is a primary risk.** At a port facility handling containerised cargo, a 10-day operational suspension following a flood event can result in demurrage costs, cargo diversions, and contractual penalties that may exceed the direct physical damage. Parametric insurance addresses this timing problem that indemnity products cannot.
-:::
+- **Speed of settlement:** the payment depends on the index reading, not on a loss adjustment.
+- **Less to dispute:** the trigger is a published number. The parties can still disagree about data quality, gaps and revisions, so the contract has to name the data source and a fallback.
+- **Flexible use:** the payment is not tied to a damage estimate, so it can also cover interruption costs. For the same reason it can be more or less than the loss.
 
 ### 1.3 Market Precedents
 
-Parametric flood insurance for commercial applications is no longer theoretical. Several precedents establish that the technology and market appetite exist:
-
-**Descartes Underwriting** launched a UK commercial flood parametric product in 2024 — the first mover explicitly targeting the gap left by Flood Re's commercial exclusion. The product uses river gauge and satellite-derived flood extent data as its trigger index, paying on objective measurements rather than assessed damage. This demonstrates that the index design approach used in this report — river flow at a NRFA gauging station as the trigger variable — has direct commercial precedent.
-
-**World Bank IBRD sovereign parametric structures** (Jamaica, Mexico, Philippines) demonstrate that flow-based and weather-based parametric triggers operate at scale across multiple peril types. The Caribbean Catastrophe Risk Insurance Facility (CCRIF) has paid parametric claims within 14 days of hurricane landfall, validating the settlement speed advantage in practice.
-
-**Insurance-Linked Securities (ILS) market:** Catastrophe bonds using river flow and weather-station-based triggers are now standard in the reinsurance market. Annual issuance of climate-parametric ILS exceeded USD 15bn in 2023 (Artemis). The adaptation of these structures to primary commercial insurance is the current frontier — exactly the product designed in this report.
-
-::: {.callout-note appearance="simple"}
-**Key precedents summary:** Descartes Underwriting (UK commercial flood, 2024), CCRIF parametric hurricane triggers, World Bank IBRD cat bonds, Swiss Re parametric agriculture. The technology is proven at institutional scale; UK commercial flood is the current deployment frontier.
-:::
+**Descartes Underwriting** offers parametric flood policies to businesses and names river monitoring data and satellite rainfall data among the possible inputs ([company page](https://descartesunderwriting.com/insights/uk-parametric-flood-insurance)). A river flow index like the one in this report is the same type of input.
 
 ## 2. Index Design
 
 ::: {.section-lede}
-The parametric index is constructed around a single worked-example asset — Tilbury Container Port Terminal A — selected from Project 1's "Frontier" (uninsurable) asset class. Index variable selection, the simulated flow series, and the relationship between the trigger gauge and the insured site are documented here.
+The index is built around one worked example, Langport Water Treatment Works. This section covers the choice of the asset, the index variable and the measured flow series.
 :::
 
 ### 2.1 Asset Selection
 
-**Asset:** ASSET_001 Tilbury Container Port Terminal A
+**Asset:** ASSET_033 Langport Water Treatment Works
 
 | Parameter | Value |
 |---|---|
-| Sector | Industrial — Port Infrastructure |
-| Location | Thames Estuary, Thurrock (Essex) |
-| EA Flood Zone | Zone 3 (High Probability) |
-| Asset Value | £331 million |
-| Project 1 Classification | Frontier (Uninsurable) |
-| Flood Re Status | Explicitly excluded — commercial property |
+| Sector | Infrastructure (water treatment) |
+| Location | Parrett flood plain, Somerset Levels |
+| EA Flood Zone | Zone 3 (rivers and sea) |
+| Asset value | £29 million (illustrative) |
+| Flood Re status | Not eligible (business property) |
 
-**Maximum covered loss:** The parametric payout cap is set at 40% of asset value = **`r paste0("\u00a3", format(round(payout_max_gbp/1e6, 1), nsmall = 1), "m")`**. This reflects the infrastructure flood damage literature: Merz et al. (2010) estimate 20–60% damage ratios for industrial sites depending on flood depth; 40% is a central estimate for a port terminal with ground-level warehousing and equipment.
+**Why not Tilbury:** a river gauge can only stand in for flooding that the river causes. Tilbury lies on the tidal Thames, and the only flood the Environment Agency has recorded near the port asset came from the sea (1953). The flow at a gauge above the tidal limit does not measure that hazard, so it cannot trigger a cover for it. Langport lies above the tidal limit of the Parrett, and all recorded flood outlines at the site come from the main river.
+
+**Maximum covered loss:** the payout cap is 40% of the asset value = **`r paste0("\u00a3", format(round(payout_max_gbp/1e6, 1), nsmall = 1), "m")`**. The 40% is an assumption. For scale, the industry damage curve for countries without a curve of their own in a [JRC report](https://data.europa.eu/doi/10.2760/16510) (EUR 28552 EN, Figure F-7) reads about 0.4 at a depth of 1.5 m.
 
 ### 2.2 Index Variable Selection
 
-**Index variable:** Annual maximum daily mean river flow (m³/s) at NRFA gauging station 39001, Thames at Kingston. In this report a simulated series stands in for the station's record.
+**Index variable:** the highest 10-day mean, in each water year, of the daily flows at Chiselborough (River Parrett), Ashford Mill (River Isle) and Pen Mill (River Yeo) added together, in m³/s.
 
-**Rationale for river flow over rainfall:**
+**Rationale:**
 
-1. **Catchment integration:** River flow integrates catchment-wide precipitation, antecedent soil moisture, snowmelt, and upstream storage effects — all of which determine whether rainfall translates into downstream flooding at Tilbury. Point rainfall misses these amplifying factors; river flow captures the full hydrological signal.
+1. **It matches the hazard.** The Environment Agency's [Parrett Catchment Flood Management Plan](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/295642/Parrett_Catchment_Flood_Management_Plan.pdf) (2009, p. 4) says that flooding in the Somerset Levels and Moors "is caused by longer duration storms or a series of storms of low intensity". Ten days of high flow describe that better than a single peak.
 
-2. **Record length:** NRFA station 39001 has a record that starts in 1883, among the longest available for the Thames basin. This report uses `r record_length` simulated years in its place. Extreme value statistics require long records; a short series produces unstable return level estimates.
+2. **Record length.** All three gauges have been open since 1966, which gives `r record_length` water years.
 
-3. **Access:** Using river flow avoids the CEDA registration and NetCDF processing pipeline required for HadUK-Grid gridded rainfall. NRFA data can be read through a public API, but its licence does not allow the data to be passed on without agreement, so a report built on it could not publish the data file.
+3. **Access.** The Environment Agency publishes the flows under the Open Government Licence, so the input file can be stored with this report.
 
-**Geographic proximity and spatial basis risk:** Thames at Kingston lies approximately 30 km upstream of Tilbury Docks. At Tilbury, the Thames is tidal; the Kingston gauge reads pre-tidal freshwater flow, which is the upstream driver of flood events at the estuary. The spatial mismatch between the gauge site and the insured site is the primary source of **basis risk** in this product — quantified in Section 4.
+**Choice of the window:** ten days was chosen after comparing windows from 1 to 30 days on the same record. Windows of 10, 14 and 15 days select the same six trigger years; the other windows miss one or two of the three recorded floods. A choice made on the same data flatters the result.
 
-### 2.3 Simulated Flow Series
+**Spatial basis risk:** the gauges measure the inflow to the moors, not the water level at the site. Pumping, embankments, sluices and flood works since 2014 can break the link between the two.
 
-The simulated annual maximum (AMAX) series is summarised below. It comes from the fallback in parametric_engine.R, which runs when the NRFA download fails: 80 random draws from a GEV distribution (location 350 m³/s, scale 60 m³/s, shape 0.1). It contains no measured flows.
+### 2.3 Measured Flow Series
+
+The annual maximum (AMAX) series is summarised below. A 10-day mean is used only where all three gauges have a value on every day; gaps are not filled. The longest gap is 91 days at Ashford Mill (5 October 1973 to 3 January 1974). The other two gauges show their highest flow of that year after the gap, so the annual maximum is unlikely to be missing.
+
+In `r sum(amax_data$ValuesNotGood > 0)` of the `r record_length` years, at least one of the 30 daily values behind the maximum carries a flag other than "Good" (Estimated, Suspect or Unchecked), at most `r max(amax_data$ValuesNotGood)`. They are used as published.
 
 ```{r amax-summary-table}
 amax_summary <- amax_data %>%
@@ -268,12 +248,12 @@ datatable(
     )
   ),
   rownames = FALSE,
-  caption  = "Table 1: Simulated AMAX Series \u2014 Summary Statistics (stand-in for NRFA 39001, Thames at Kingston)"
+  caption  = "Table 1: Annual maximum 10-day mean flow, Parrett, Isle and Yeo combined. Water years are named after their first year"
 )
 ```
 
 ```{r amax-timeseries}
-#| fig-cap: "Figure 1: Simulated annual maximum flow series, standing in for Thames at Kingston (NRFA 39001). Year labels are placeholders. Red dashed line = 10-year return level trigger threshold."
+#| fig-cap: "Figure 1: Highest 10-day mean flow of each water year, Parrett, Isle and Yeo combined (Environment Agency). Red dashed line = 10-year return level trigger threshold."
 
 p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
   geom_col(fill = climate_colours$accent, alpha = 0.75, width = 0.8) +
@@ -285,22 +265,21 @@ p_amax <- ggplot(amax_data, aes(x = WaterYear, y = Flow)) +
   ) +
   annotate(
     "text",
-    x     = min(amax_data$WaterYear) + 2,
-    y     = trigger_10yr + 15,
+    x     = min(amax_data$WaterYear) + 10,   # plotly centres the label and ignores hjust
+    y     = trigger_10yr + 2,
     label = paste0("10-yr trigger: ", round(trigger_10yr, 0), " m\u00b3/s"),
     colour = "#c0392b",
     size   = 3.5,
-    hjust  = 0,
     family = "ibm"
   ) +
   scale_y_continuous(
     labels = comma_format(suffix = " m\u00b3/s"),
     expand = expansion(mult = c(0, 0.08))
   ) +
-  scale_x_continuous(breaks = seq(1940, 2020, by = 10)) +
+  scale_x_continuous(breaks = seq(1970, 2020, by = 10)) +
   labs(
     x = "Water Year",
-    y = "Annual Maximum Flow (m\u00b3/s)"
+    y = "Highest 10-day mean flow (m\u00b3/s)"
   ) +
   theme_climate_risk()
 
@@ -327,7 +306,7 @@ ggplotly(p_amax, tooltip = c("x", "y")) %>%
 ## 3. Trigger Calibration
 
 ::: {.section-lede}
-The parametric trigger is set at the 10-year return level of annual maximum flow at Thames Kingston — calibrated via Generalised Extreme Value distribution fitted to `r record_length` years of simulated annual maximum flows. This section documents the distributional choice, goodness-of-fit diagnostics, return level table, and the threshold exceedances in the simulated series.
+The trigger is the 10-year return level of the index, from a Generalised Extreme Value distribution fitted to `r record_length` measured annual maxima. This section covers the choice of distribution, the fit, the return levels and the years in which the trigger was passed.
 :::
 
 ### 3.1 Distribution Selection — GEV Block Maxima
@@ -342,16 +321,16 @@ Annual maximum river flow is a canonical block maxima problem — one extreme ob
 | Scale     | &sigma; | `r round(fitted(fit_gev)["scale"], 2)` m&sup3;/s |
 | Shape     | &xi;   | `r round(fitted(fit_gev)["shape"], 4)` |
 
-The shape parameter &xi; = `r round(fitted(fit_gev)["shape"], 4)` is `r ifelse(fitted(fit_gev)["shape"] > 0.01, "positive (Fréchet family) — indicating a heavy-tailed distribution with an unbounded upper tail. This is consistent with UK river flood behaviour, where large events can exceed what a lighter-tailed model would predict.", ifelse(fitted(fit_gev)["shape"] < -0.01, "negative (Weibull family) — indicating a bounded upper tail. The distribution has a finite maximum possible value.", "near zero (Gumbel family) — indicating an exponential tail decay, intermediate between bounded and unbounded extremes."))` A positive shape produces larger return levels at long return periods compared to the Gumbel (zero shape) benchmark, which is important for pricing events at the tail.
+The shape parameter &xi; = `r round(fitted(fit_gev)["shape"], 4)` is `r ifelse(fitted(fit_gev)["shape"] > 0.01, "positive (Fréchet family) — indicating a heavy-tailed distribution with an unbounded upper tail. ", ifelse(fitted(fit_gev)["shape"] < -0.01, "negative (Weibull family) — indicating a bounded upper tail. The distribution has a finite maximum possible value.", "near zero (Gumbel family) — indicating an exponential tail decay, intermediate between bounded and unbounded extremes."))` A long-duration mean on a flood plain can behave this way, but 60 years are too few to rely on the bound.
 
-**Model cross-validation:** The primary GEV fit uses evd::fgev (AIC: `r round(AIC(fit_gev), 1)`). Cross-validation with extRemes::fevd using a separate MLE implementation confirms near-identical parameter estimates — divergence between implementations would indicate numerical instability in the optimisation.
+**Model cross-validation:** The primary GEV fit uses evd::fgev (AIC: `r round(AIC(fit_gev), 1)`). Cross-validation with extRemes::fevd using a separate MLE implementation gives the same parameters to two decimal places.
 
 ### 3.2 Goodness-of-Fit Diagnostics
 
 ```{r gev-diagnostics}
 #| fig-width: 8
 #| fig-height: 6
-#| fig-cap: "Figure 2: GEV diagnostic plots — PP (probability-probability), QQ (quantile-quantile), return level, and density. Close alignment of empirical and theoretical quantiles indicates acceptable GEV fit."
+#| fig-cap: "Figure 2: GEV diagnostic plots — PP (probability-probability), QQ (quantile-quantile), return level, and density. Points near the line indicate a good fit."
 
 par(
   mfrow    = c(2, 2),
@@ -369,7 +348,7 @@ par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main 
 ```
 
 ::: {.callout-note appearance="simple"}
-**Reading the GEV diagnostics:** A well-fitting GEV model shows (1) points lying along the diagonal in the PP and QQ plots — deviations indicate systematic over- or under-prediction of probabilities; (2) empirical return levels tracking the theoretical curve within confidence intervals — points outside the shaded band suggest the model underestimates extreme events; (3) density overlay matching the histogram — large gaps indicate distributional misfit. Minor deviation at the extreme upper tail is expected with limited data.
+**Reading the GEV diagnostics:** A well-fitting GEV model shows (1) points lying along the diagonal in the PP and QQ plots — deviations indicate systematic over- or under-prediction of probabilities; (2) empirical return levels tracking the theoretical curve within confidence intervals — points outside the shaded band suggest the model underestimates extreme events; (3) density overlay matching the histogram — large gaps indicate distributional misfit. A Kolmogorov-Smirnov test with simulated critical values gives p = `r format(round(parametric_results$fit_checks$ks_p, 2), nsmall = 2)`, so the fit is only marginally acceptable. The six highest years all lie above the fitted curve, so the model understates the largest flows. No trend is detected (Kendall test, p = `r round(parametric_results$fit_checks$trend_p, 2)`).
 :::
 
 ### 3.3 Return Level Table and Trigger Threshold
@@ -395,7 +374,7 @@ return_levels <- tibble(
 datatable(
   return_levels,
   rownames = FALSE,
-  caption  = "Table 2: GEV Return Level Table — fitted to the simulated flow series. Trigger threshold highlighted at 10-year return period.",
+  caption  = "Table 2: GEV Return Level Table — fitted to the measured annual maxima. The trigger is the 10-year level.",
   options  = list(
     pageLength   = 10,
     dom          = 't',
@@ -415,18 +394,25 @@ datatable(
 ::: {.callout-important appearance="simple"}
 **Trigger Threshold: `r round(trigger_10yr, 0)` m&sup3;/s (1-in-10 year return level)**
 
-Rationale: A 10% annual exceedance probability (10-year return period) is commercially viable — frequent enough that payouts are expected within a 10-year contract horizon, yet elevated enough to screen out routine minor flooding. The 10-year level is consistent with standard UK commercial flood parametric products (Descartes Underwriting, 2024). 95% profile likelihood confidence interval: `r round(trigger_ci[1], 0)` – `r round(trigger_ci[3], 0)` m&sup3;/s.
+A 10% annual probability is a design choice for this example. A lower trigger would miss fewer losses and cost more. 95% interval, from 2,000 draws of the fitted parameters: `r round(trigger_ci[1], 0)`–`r round(trigger_ci[3], 0)` m&sup3;/s.
 :::
 
-### 3.4 Trigger Breaches in the Simulated Series
+### 3.4 Trigger Years and Recorded Floods
 
-The 10-year trigger is breached `r nrow(trigger_breaches)` times in the `r record_length`-year simulated series — consistent with the expected frequency under the GEV model (expected: approximately `r round(record_length / 10, 0)` events in `r record_length` years at a 10% annual exceedance probability). A close match is expected, because the series was itself drawn from a GEV distribution.
+The 10-year trigger was passed in `r nrow(trigger_breaches)` of `r record_length` water years, which is what a 1-in-10 year level should give. Table 3 sets those years against the Environment Agency's [Recorded Flood Outlines](https://environment.data.gov.uk/dataset/8c75e700-d465-11e4-8b5b-f0def148f590).
+
+- **Paid and flooded:** 3 years. These are all the years with an outline over the site.
+- **Paid, no recorded flood:** 3 years (2000/01, 2023/24 and 2025/26). The Agency notes that a missing outline does not prove that an area did not flood.
+- **Not paid, flooded:** none over the site. An outline within about 100 m, dated March 2009, falls in a year when the trigger was not passed.
+
+Three floods in 60 years are too few to estimate an error rate with any confidence.
 
 ```{r trigger-breaches-table}
 trigger_breaches %>%
-  mutate(Flow = round(Flow, 1)) %>%
+  mutate(Flow = round(Flow, 1), RecordedFlood = ifelse(RecordedFlood, "Yes", "No")) %>%
+  setNames(c("Water year", "Date", "Flow (m\u00b3/s)", "Recorded flood at the site")) %>%
   datatable(
-    caption  = "Table 3: Simulated years in which annual maximum flow exceeded the 10-year trigger threshold. Year labels are placeholders, not real flood years.",
+    caption  = "Table 3: Water years in which the index passed the 10-year trigger (named after their first year; Date = last day of the 10-day window).",
     rownames = FALSE,
     options  = list(
       pageLength   = 10,
@@ -447,17 +433,17 @@ trigger_breaches %>%
 ## 4. Basis Risk Analysis
 
 ::: {.section-lede}
-Basis risk is the risk that the parametric index fails to align with the insured party's actual loss experience — either paying out when no loss occurred (Type I error) or failing to pay when a loss did occur (Type II error). This section quantifies both error types via Monte Carlo simulation and compares two trigger structures designed to optimise the tradeoff.
+Basis risk is the risk that the parametric index fails to align with the insured party's actual loss experience — either paying out when no loss occurred (Type I error) or failing to pay when a loss did occur (Type II error). This section quantifies both error types via Monte Carlo simulation with an assumed loss model, and compares two payout structures.
 :::
 
 ::: {.callout-note}
 **Monte Carlo Simulation: How This Works**
 
-10,000 flood years were simulated by drawing random samples from the GEV distribution fitted to the simulated flow series. For each simulated year:
+10,000 years were simulated by drawing random samples from the fitted GEV distribution. For each simulated year:
 
 1. An annual maximum flow value is drawn from GEV(&mu;, &sigma;, &xi;)
 2. Whether the index triggers a payout is determined by comparing flow to the trigger threshold
-3. Whether an actual loss occurred at Tilbury is determined by a correlated loss model — loss probability rises with flow, with added Gaussian noise (&sigma; = 10% of asset value) representing spatial basis risk (gauge is ~30 km upstream of the insured asset)
+3. The loss comes from an assumed model: none below the 1-in-5 year flow, then rising in a straight line to 40% of the asset value at the 1-in-10 year flow, with random noise (standard deviation 10% of the asset value) on its size
 4. Years are classified into four outcomes: (paid, loss), (paid, no loss), (not paid, loss), (not paid, no loss)
 
 **Type I error** = paid when no loss occurred (overpayment — counterparty windfall)
@@ -467,34 +453,35 @@ Basis risk is the risk that the parametric index fails to align with the insured
 
 ### 4.1 Payout Structure Comparison
 
-Two trigger structures are compared to assess the basis risk tradeoff:
+Two payout structures are compared:
 
 | Structure | Trigger | Payout at Tier 1 | Payout at Tier 2 | Maximum Payout |
 |-----------|---------|-----------------|-----------------|----------------|
-| A — Binary | &geq; 10-yr return level | &pound;132.4m (full) | — | &pound;132.4m |
-| B — Tiered | &geq; 10-yr level: Tier 1; &geq; 15-yr level: Tier 2 | &pound;66.2m (50%) | &pound;132.4m (100%) | &pound;132.4m |
+| A — Binary | &geq; 10-yr return level | &pound;11.6m (full) | — | &pound;11.6m |
+| B — Tiered | &geq; 10-yr level: Tier 1; &geq; 15-yr level: Tier 2 | &pound;5.8m (50%) | &pound;11.6m (100%) | &pound;11.6m |
 
-Structure B reduces Type I overpayment risk by paying only 50% for moderate flood events (between the 10- and 15-year levels), reserving full payout for severe events at or above the 15-year level. The tradeoff is assessed via Monte Carlo simulation below.
+Structure B pays half between the 10- and 15-year levels and the full limit above that. Both structures pay in the same years, so their error rates are the same; only the amount differs. All six trigger years in the record were also above the 15-year level (`r round(parametric_results$trigger_15yr, 0)` m³/s), so the two structures would have paid the same.
 
 ### 4.2 Basis Risk Results — Error Rate Table
 
 ```{r basis-risk-table}
 br_display <- basis_risk_table %>%
   mutate(
-    `Type I Error (%)`  = round(Type_I_pct, 1),
-    `Type II Error (%)` = round(Type_II_pct, 1),
+    `Type I (% of all years)`   = round(Type_I_pct, 1),
+    `Type II (% of all years)`  = round(Type_II_pct, 1),
+    `Type II (% of loss years)` = round(Type_II_share, 0),
     `Pure Premium`      = paste0("\u00a3", format(round(Pure_Premium_gbp / 1e6, 2), nsmall = 2), "m"),
-    `95% CI`            = paste0(
+    `Simulation error (95%)`    = paste0(
       "\u00a3", format(round(PP_CI_lower / 1e6, 2), nsmall = 2), "m \u2013 \u00a3",
       format(round(PP_CI_upper / 1e6, 2), nsmall = 2), "m"
     )
   ) %>%
-  select(Structure, `Type I Error (%)`, `Type II Error (%)`, `Pure Premium`, `95% CI`)
+  select(Structure, `Type I (% of all years)`, `Type II (% of all years)`, `Type II (% of loss years)`, `Pure Premium`, `Simulation error (95%)`)
 
 datatable(
   br_display,
   rownames = FALSE,
-  caption  = "Table 4: Basis Risk Summary \u2014 Structure A (Binary) vs Structure B (Tiered)",
+  caption  = "Table 4: Simulated basis risk \u2014 Structure A (binary) and Structure B (tiered)",
   options  = list(
     dom          = 't',
     initComplete = JS(
@@ -511,13 +498,15 @@ datatable(
 ```
 
 ::: {.callout-warning appearance="simple"}
-**Type II error is the critical metric for the insured party** — years in which a flood loss occurs but no payout is made. Under Structure A, `r round(basis_risk_table$Type_II_pct[1], 1)`% of loss years receive no payout, leaving `r paste0("\u00a3", format(round(worked_example$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` of average annual unprotected loss per missed event. This residual gap reflects the spatial mismatch between the Kingston gauge and the Tilbury site — the irreducible component of basis risk in a flow-indexed product.
+**How to read these rates.** `r round(basis_risk_table$Type_II_share[1], 0)`% of simulated loss years go unpaid, with an average loss of `r paste0("\u00a3", format(round(worked_example$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` in those years. This follows almost entirely from the assumption that damage starts at the 1-in-5 year flow while the cover starts at 1-in-10. Type I is close to zero for the same reason. The flood record in Section 3.4 points the other way: no missed flood at the site and three payments without a recorded one. Either damage starts at a higher flow than assumed here, or floods at the site went unrecorded.
+
+**The pure premium** of Structure A is about 10% of the limit by construction, because the trigger is a 1-in-10 year level. The interval shows simulation error only. The uncertainty of the trigger itself is larger. A market premium would add expenses, capital cost and a margin for this uncertainty.
 :::
 
 ### 4.3 Payout vs Loss Distribution
 
 ```{r basis-risk-scatter}
-#| fig-cap: "Figure 3: Each point is one simulated flood year. Red points (Type II) represent years when the insured suffers a loss but receives no payout — the primary basis risk concern. Orange points (Type I) represent overpayment years."
+#| fig-cap: "Figure 3: Each point is one simulated year. Red points (Type II) represent years when the insured suffers a loss but receives no payout — the primary basis risk concern. No simulated year in this sample was paid without a loss (Type I)."
 
 sim_df <- tibble(
   loss   = parametric_results$sim_losses_gbp / 1e6,
@@ -563,7 +552,7 @@ p_scatter <- plot_ly(
       gridcolor = "#E0E0E0"
     ),
     title  = list(
-      text = "Figure 3: 2,000 Simulated Flood Years \u2014 Payout vs Loss Outcome",
+      text = "Figure 3: 2,000 Simulated Years \u2014 Payout vs Loss Outcome",
       font = list(size = 14)
     ),
     legend = list(orientation = "h", y = -0.2),
@@ -579,20 +568,24 @@ p_scatter
 ## 5. Premium Sensitivity
 
 ::: {.section-lede}
-The pure premium — the expected annual payout before expense loading — is not static. As climate warming shifts the GEV distribution of annual maximum flows towards higher extremes, the trigger threshold (calibrated to the 1-in-10 year return level of the simulated series) will be breached more frequently, increasing the expected annual payout. This section applies UKCP18 climate projections to quantify how the pure premium changes under RCP4.5 and RCP8.5 by 2050.
+The pure premium is the expected annual payout before expenses and margin. If river flows rise, a fixed trigger is passed more often and the expected payout rises with it. This section applies the Environment Agency's published peak river flow allowances for the 2050s.
 :::
 
 ::: {.callout-note}
-**UKCP18 Uplift Methodology**
+**Climate allowances used**
 
-UKCP18 high-resolution projections sample RCP8.5 only. RCP4.5 2050 estimates are derived from the UKCP18 probabilistic factsheet (Met Office, 2018) by interpolation — treated as indicative proxies. Both are applied as multiplicative shifts to the GEV location parameter (μ), consistent with the proxy approach used in Project 1 of this portfolio (Phase 2 Physical Risk Report). RCP4.5 2050: +12% uplift to μ. RCP8.5 2050: +25% uplift to μ.
+The Environment Agency's [peak river flow allowances](https://environment.data.gov.uk/dataset/75026b29-5119-4f87-a3d2-fa218773a005) for the South and West Somerset management catchment in the 2050s (2040 to 2069) are 17% (central), 26% (higher central) and 45% (upper end). The site and all three gauges lie in this catchment.
+
+- **One emissions scenario:** all three allowances rest on RCP8.5 ([Environment Agency report SC150009B/R2](https://assets.publishing.service.gov.uk/media/64021bb7d3bf7f25f5948f92/SC150009_Climate_change_and_fluvial_flood_peaks_supplementary_report.pdf), p. 7). They are low, middle and high estimates for that scenario. This report has no result for a lower emissions scenario.
+- **An approximation:** the allowances describe single flood peaks. Here they are applied to a 10-day mean flow, so every flow in the fitted distribution is raised by the same percentage.
 :::
 
 ```{r premium-sensitivity-chart}
-#| fig-cap: "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A — Binary Trigger)"
+#| fig-cap: "Figure 4: Pure premium with the Environment Agency's 2050s peak flow allowances, RCP8.5 (Structure A)"
 
 sens_plot <- sensitivity_table %>%
   mutate(
+    Scenario = factor(Scenario, levels = Scenario),
     pp_m    = pure_premium_gbp / 1e6,
     lower_m = pp_lower / 1e6,
     upper_m = pp_upper / 1e6,
@@ -609,16 +602,17 @@ p_sens <- plot_ly(sens_plot,
                                  array      = ~(upper_m - pp_m),
                                  arrayminus = ~(pp_m - lower_m),
                                  color = "#94a3b8"),
-                  marker = list(color = c("#1B4F72", "#f59e0b", "#dc2626"),
+                  marker = list(color = c("#1B4F72", "#fbbf24", "#f59e0b", "#dc2626"),
                                 line  = list(color = "#ffffff", width = 1)),
-                  text  = ~label, textposition = "outside") %>%
+                  text  = ~label, textposition = "inside", insidetextanchor = "middle",
+                  textfont = list(color = c("#ffffff", "#333333", "#333333", "#ffffff"))) %>%
   layout(
     paper_bgcolor = "#ffffff",
     plot_bgcolor  = "#F8F9FA",
-    title  = list(text = "Figure 3: Pure Premium Under UKCP18 Climate Scenarios (Structure A \u2014 Binary Trigger)",
+    title  = list(text = "Figure 4: Pure premium with 2050s peak flow allowances, RCP8.5 (Structure A)",
                   font = list(size = 14)),
     xaxis  = list(
-      title     = "Climate Scenario",
+      title     = "Allowance",
       color     = "#555555",
       gridcolor = "#E0E0E0"
     ),
@@ -664,24 +658,24 @@ sensitivity_table %>%
         "}"
       )
     ),
-    caption = "Table 4: Pure Premium Sensitivity to UKCP18 Climate Scenarios (Structure A)"
+    caption = "Table 5: Pure premium with the 2050s allowances, RCP8.5 (Structure A). Intervals show simulation error only"
   )
 ```
 
 ::: {.callout-important appearance="simple"}
-Under RCP8.5 2050, the pure premium increases by approximately **`r round((sensitivity_table$pure_premium_gbp[3] / sensitivity_table$pure_premium_gbp[1] - 1) * 100, 0)`%** compared to current climate. For an asset owner purchasing a 10-year parametric contract today, a climate-indexed premium review clause should be considered at the 5-year mark to reflect evolving exceedance probabilities.
+With the higher central allowance the pure premium rises by about **`r round((sensitivity_table$pure_premium_gbp[3]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`%**; the central and upper end allowances give `r round((sensitivity_table$pure_premium_gbp[2]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`% and `r round((sensitivity_table$pure_premium_gbp[4]/sensitivity_table$pure_premium_gbp[1]-1)*100, 0)`%. The size of the effect shows that a fixed trigger ages quickly: a contract that runs for several years needs a date on which the trigger is set again. The current climate value differs slightly from Table 4 because it is a separate simulation.
 :::
 
 ## 6. Worked Example
 
 ::: {.section-lede}
-This section presents a worked financial example for `r asset_name`, a `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")` Thames Estuary infrastructure asset classified as 'Frontier' (uninsurable under traditional terms) in Project 1 of this portfolio. The parametric product below illustrates what a first-generation commercial flood parametric contract would look like for this asset.
+This section puts the figures together for `r asset_name`, an illustrative `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")` asset.
 :::
 
 ::: {.callout-note appearance="simple"}
-**ASSET_001 Tilbury Container Port Terminal A**
+**ASSET_033 Langport Water Treatment Works**
 
-Asset value: `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")`. Sector: Infrastructure/Port. Flood Zone: EA Flood Zone 3 (High probability). Insurability status: Frontier — traditional flood insurance unavailable at commercially viable terms. Maximum covered loss: `r paste0("\u00a3", format(round(worked_example$max_loss_gbp / 1e6, 1), nsmall = 1), "m")` (40% of asset value — infrastructure damage ratio at extreme return periods).
+Asset value: `r paste0("\u00a3", format(round(asset_value_gbp / 1e6, 0), big.mark = ","), "m")` (illustrative). Location: Environment Agency Flood Zone 3. Maximum covered loss: `r paste0("\u00a3", format(round(worked_example$max_loss_gbp / 1e6, 1), nsmall = 1), "m")` (40% of the asset value, an assumption).
 :::
 
 ```{r worked-example-table}
@@ -690,37 +684,37 @@ we <- worked_example
 summary_tbl <- tibble(
   `Parameter` = c(
     "Index Variable",
-    "Measurement Station",
+    "Measurement Stations",
     "Trigger Threshold (10-yr return level)",
     "Trigger 95% CI",
     "\u2014 Structure A: Binary Payout",
     "Payout if triggered (Structure A)",
     "Annual pure premium (Structure A)",
-    "Type II miss rate (Structure A)",
-    "Avg unprotected loss per miss (Structure A)",
+    "Simulated miss rate (Structure A)",
+    "Average unpaid loss per missed year (Structure A)",
     "\u2014 Structure B: Tiered Payout",
     "Payout at Tier 1 (10-yr flow)",
     "Payout at Tier 2 (15-yr flow)",
     "Annual pure premium (Structure B)",
-    "Type II miss rate (Structure B)",
-    "Avg unprotected loss per miss (Structure B)"
+    "Simulated miss rate (Structure B)",
+    "Average unpaid loss per missed year (Structure B)"
   ),
   `Value` = c(
-    "Annual maximum river flow (m\u00b3/s)",
-    "Thames at Kingston (NRFA 39001), simulated series",
+    "Highest 10-day mean flow in the water year (m\u00b3/s)",
+    "Chiselborough, Ashford Mill and Pen Mill, combined (Environment Agency)",
     paste0(round(we$trigger_flow, 0), " m\u00b3/s"),
     paste0(round(we$trigger_ci_low, 0), " \u2013 ", round(we$trigger_ci_high, 0), " m\u00b3/s"),
     "\u2014",
     paste0("\u00a3", format(round(we$payout_A_full / 1e6, 1), nsmall = 1), "m (40% of asset value)"),
     paste0("\u00a3", format(round(we$pp_A / 1e3, 0), big.mark = ","), "k per year"),
-    paste0(round(we$gap_A_pct, 1), "% of loss-years receive no payout"),
-    paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m unprotected exposure"),
+    paste0(round(we$gap_A_pct, 1), "% of loss years receive no payout"),
+    paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m"),
     "\u2014",
     paste0("\u00a3", format(round(we$payout_B_tier1 / 1e6, 1), nsmall = 1), "m (50% of maximum)"),
     paste0("\u00a3", format(round(we$payout_B_tier2 / 1e6, 1), nsmall = 1), "m (100% of maximum)"),
     paste0("\u00a3", format(round(we$pp_B / 1e3, 0), big.mark = ","), "k per year"),
-    paste0(round(we$gap_B_pct, 1), "% of loss-years receive no payout"),
-    paste0("\u00a3", format(round(we$gap_B_gbp / 1e6, 1), nsmall = 1), "m unprotected exposure")
+    paste0(round(we$gap_B_pct, 1), "% of loss years receive no payout"),
+    paste0("\u00a3", format(round(we$gap_B_gbp / 1e6, 1), nsmall = 1), "m")
   )
 )
 
@@ -740,78 +734,81 @@ datatable(
       "}"
     )
   ),
-  caption = paste0("Table 5: Worked Financial Example \u2014 ", we$asset_name)
+  caption = paste0("Table 6: Worked Financial Example \u2014 ", we$asset_name)
 )
 ```
 
 ::: {.callout-warning appearance="simple"}
-**Basis risk gap:** The basis risk gap represents the difference between what the insured needs (indemnity coverage) and what the parametric product provides (index-triggered payment). Under Structure A, `r round(we$gap_A_pct, 1)`% of loss-years receive no payout — equivalent to `r paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` of unprotected exposure per event. Structure B reduces the pure premium but does not materially reduce Type II error — see Section 4 for full comparison. The recommendation for managing this residual gap is in Section 7.
+**Basis risk gap:** in the simulation `r round(we$gap_A_pct, 0)`% of loss years receive no payout under either structure, with an average unpaid loss of `r paste0("\u00a3", format(round(we$gap_A_gbp / 1e6, 1), nsmall = 1), "m")`. Structure B lowers the premium and leaves this gap unchanged.
 :::
 
 ## 7. Recommendations
 
 ::: {.section-lede}
-Based on the trigger calibration, Monte Carlo basis risk analysis, and UKCP18 premium sensitivity, Structure B (Tiered Payout) is the recommended structure for a first-generation parametric flood product covering `r asset_name` and comparable UK commercial infrastructure assets. The recommendation is conditional on the following implementation requirements.
+These recommendations follow from the calibration, the comparison with recorded floods and the climate sensitivity.
 :::
 
 ::: {.callout-important appearance="simple"}
-**Recommendation 1 — Adopt Structure B (Tiered Trigger)**
+**Recommendation 1 — Choose the structure by the owner's cash need, not by basis risk**
 
-Structure B reduces the pure premium by approximately `r round((1 - worked_example$pp_B/worked_example$pp_A)*100, 0)`% relative to Structure A while maintaining comparable Type II error performance (see Table 3). The graduated payout at the 10-year level provides partial coverage for moderate flood events, reducing overpayment risk (Type I error) without materially increasing miss risk.
+Structure B costs about `r round((1 - worked_example$pp_B/worked_example$pp_A)*100, 0)`% less than Structure A and pays half between the 10- and 15-year levels. Both miss the same years (Table 4). Structure B suits an owner who can carry a larger share of a moderate loss.
 
-**Condition:** Structure B should only be adopted where the asset owner has liquidity to absorb the residual unprotected loss (`r paste0('\u00a3', format(round(worked_example$gap_B_gbp/1e6, 1), nsmall=1), 'm')` average per miss event).
+**In either case** the owner needs funds for a loss that receives no payment, `r paste0('\u00a3', format(round(worked_example$gap_B_gbp/1e6, 1), nsmall=1), 'm')` on average in the simulation.
 :::
 
 ::: {.callout-important appearance="simple"}
-**Recommendation 2 — Minimum data requirements for index expansion**
+**Recommendation 2 — Check that the gauge measures the hazard at the site**
 
-The current index is designed around NRFA station 39001 (Thames at Kingston), approximately 30km upstream of Tilbury Docks, but uses a simulated series. The station's real record must replace it before any product issuance. For any asset not within the Thames catchment, a gauge with &geq; 40 years of non-rejected AMAX data within 50km of the insured site should be required before product issuance. Where no suitable gauge exists, a multi-station composite index should be explored, accepting higher spatial basis risk with appropriate disclosure.
+A long record is not enough. The index has to respond to the peril that damages the asset: river flow for a river flood plain, sea level for a tidal site. For Langport, a water level gauge on the moor next to the site would be a better index than upstream flow. The records of the local level gauges looked at for this report were mostly unchecked, so they were not used.
 :::
 
 ::: {.callout-warning appearance="simple"}
-**Recommendation 3 — Climate-indexed premium review clause**
+**Recommendation 3 — Agree when the trigger is set again**
 
-The pure premium was calibrated to current climate. Under RCP8.5 2050, trigger exceedance probability increases by approximately `r round((sensitivity_table$exceedance_prob[3]/sensitivity_table$exceedance_prob[1] - 1)*100, 0)`% (see Section 5), increasing expected annual payouts. Multi-year contracts should include a climate review clause at the 5-year mark, with premium recalibration using updated UKCP18 projections. Cite: UKCP18 Marine Projections (Met Office, 2019) as the authoritative projection source.
+With the higher central allowance for the 2050s, the trigger would be passed in `r round(sensitivity_table$exceedance_prob[3]*100, 0)`% of years instead of 10% (Section 5). Multi-year contracts should fix dates on which the trigger and the premium are recalculated with the latest flow record.
 :::
 
 ::: {.callout-warning appearance="simple"}
-**Recommendation 4 — Basis risk disclosure to insured**
+**Recommendation 4 — Show the basis risk to the insured before the contract starts**
 
-Regulators (PRA, FCA) increasingly require explicit basis risk disclosure in parametric products. The worked example (Section 6) should form the basis of a contractual basis risk summary provided to the insured at inception, documenting the `r round(worked_example$gap_A_pct, 1)`% annual probability of a loss event receiving no payout and the associated `r paste0('\u00a3', format(round(worked_example$gap_A_gbp/1e6, 1), nsmall=1), 'm')` average unprotected exposure. This disclosure should be updated at each premium review.
+The insured should see both views: the years in which the trigger would have paid, set against recorded floods (Table 3), and the simulated miss rate with its assumptions (Table 4).
 :::
 
-Together, these recommendations provide a path to a viable commercial parametric flood product for the UK institutional market — one that is analytically rigorous, regulatory-aware, and transparent about residual basis risk. Parametric products cannot eliminate the protection gap; they can narrow it, price it, and make it legible.
+A parametric cover does not close the protection gap. It moves part of the risk to an insurer and leaves the owner with the years in which the index and the damage disagree.
 
 ## Limitations
 
 ::: {.section-lede}
-All analytical limitations are disclosed below for methodological transparency.
+The main limits of this analysis.
 :::
 
 | Limitation | Implication | How Addressed |
 |------------|-------------|---------------|
-| Spatial basis risk: index gauge (Thames at Kingston, ~30km upstream) is not co-located with insured asset (Tilbury Docks) | Flow at gauge does not perfectly represent flood conditions at the asset; spatial mismatch is the primary source of Type II error | Gaussian noise term (&sigma; = 10% asset value) added to loss model; basis risk documented in Section 4; Type II rates reported explicitly |
-| UKCP18 RCP4.5 2050 uplift values are indicative proxies, not directly sourced from high-resolution projections | RCP4.5 premium sensitivity has higher uncertainty than RCP8.5 | Labelled "indicative proxy" throughout; UKCP18 probabilistic factsheet cited as source for range; error bars included in premium sensitivity chart |
-| GEV fitted to a stationary simulated series (no non-stationarity) | Warming trend may mean a stationary series understates future extremes even with UKCP18 uplift applied separately | Non-stationarity discussed in Section 3; UKCP18 sensitivity analysis in Section 5 is the forward-looking adjustment |
-| Correlation coefficient (r &approx; 0.7) between gauge flow and site-level flood loss is assumed, not empirically derived | Basis risk quantification is sensitive to this assumption; actual correlation unknown without site-level loss data | Correlation assumption documented; sensitivity to r noted |
-| Single asset worked example | Product design generalisation to a portfolio of assets would require multi-site correlation analysis | Beyond scope of this analysis; single-asset design provides the proof-of-concept |
-| River flow series is simulated, not measured | Trigger, breach count, basis risk and premiums show the method; they are not estimates for the real site | Labelled as simulated throughout. Replace with the station's record before any real use |
+| Only three recorded floods at the site in 60 years | Hit and miss rates from the record are very uncertain | Counts are shown instead of rates (Section 3.4) |
+| The 10-day window was chosen on the same record | The match with the recorded floods looks better than it would on new data | Stated in Section 2.2 |
+| The loss model is assumed: threshold at the 1-in-5 year flow, 40% maximum damage, 10% noise | It drives the simulated miss rate | Labelled as an assumption; compared with the flood record in Section 4.2 |
+| Upstream flow is not the water level at the site, and there have been flood works since 2014 | The link between index and damage may have weakened | Not modelled |
+| The GEV distribution is stationary and fits only marginally (p = `r format(round(parametric_results$fit_checks$ks_p, 2), nsmall = 2)`) | Trigger and premium are more uncertain than the interval suggests | Interval shown; no trend found in the record (p = `r round(parametric_results$fit_checks$trend_p, 2)`) |
+| Climate allowances cover RCP8.5 only and describe single peaks, not 10-day means | No result for a lower emissions scenario; the uplift is an approximation | Stated in Section 5 |
+| One illustrative asset | No conclusion about a portfolio | Outside the scope |
+
 
 ## Data Sources
 
 | Source | Dataset | Vintage | Access |
 |--------|---------|---------|--------|
-| Simulated for this report | 80 annual maximum flows drawn from a GEV distribution, standing in for NRFA station 39001 (Thames at Kingston). No NRFA data is used | 2026 | parametric_engine.R |
-| winfapReader R package | NRFA API wrapper — get_amax() function. Not the source of the series used here | v1.1.1 (CRAN) | https://ilapros.github.io/winfapReader |
+| Environment Agency | [Hydrology API](https://environment.data.gov.uk/hydrology/doc/reference), daily mean flow at Chiselborough, Ashford Mill and Pen Mill, 1966 to 2026 | December 2026 | prepare_flows.R; stored as data/parrett_annual_max.csv |
+| Environment Agency | [Recorded Flood Outlines](https://environment.data.gov.uk/dataset/8c75e700-d465-11e4-8b5b-f0def148f590), records 26385, 31192 and 31706 | December 2026 | Point query at the asset's coordinates |
+| Environment Agency | [Flood Map for Planning, Flood Zones](https://environment.data.gov.uk/dataset/04532375-a198-476e-985e-0579a0a11b47) | October 2026 | Point query at the asset's coordinates |
+| Environment Agency | [Peak river flow allowances by management catchment](https://environment.data.gov.uk/dataset/75026b29-5119-4f87-a3d2-fa218773a005) | 2021 | South and West Somerset, 2050s |
+| Joint Research Centre | [Global flood depth-damage functions](https://data.europa.eu/doi/10.2760/16510), EUR 28552 EN, Figure F-7 | 2017 | Read from the chart, for scale only |
 | evd R package | Extreme value distribution fitting — fgev(), qgev(), rgev() | v2.3-6.1 (pinned) | https://cran.r-project.org/package=evd |
 | extRemes R package | EVT cross-validation — fevd() | v2.1-3 (pinned) | https://cran.r-project.org/package=extRemes |
-| Met Office / UKCP18 | UK Climate Projections 2018 — probabilistic factsheet for precipitation | 2018 | https://www.metoffice.gov.uk/research/approach/collaboration/ukcp |
-| Flood Re | Flood Re scheme rules — commercial property exclusion | 2024 | https://www.floodre.co.uk/faq/which-properties-are-excluded-from-the-flood-re-scheme |
-| Descartes Underwriting | UK parametric commercial flood product (market context) | 2024 | https://descartesunderwriting.com/insights/uk-parametric-flood-insurance |
-| PwC | Basis risk in parametric insurance: challenges and mitigation strategies | 2024 | https://www.pwc.ch/en/publications/2024/Basis_risk_in_parametric_insurance_challenges_and_mitigation_strategies.pdf |
+| Flood Re | Eligibility criteria | Opened December 2026 | https://www.floodre.co.uk/find-an-insurer/eligibility-criteria/ |
+| Descartes Underwriting | Parametric flood insurance in the UK (market context) | Opened December 2026 | https://descartesunderwriting.com/insights/uk-parametric-flood-insurance |
 
-**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): UKCP18, Met Office, Crown copyright. This repository's MIT licence covers its code, not data or publications by others.
+**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): Environment Agency river flows, flood map, recorded flood outlines and climate allowances, © Environment Agency copyright and/or database right. JRC report © European Union, 2017. This repository's MIT licence covers its code, not data or publications by others.
 
 <div class="report-footer">
-<p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: simulated river flows; UKCP18 (Met Office, 2018)</p>
+<p>Project 3 of 3 — UK Climate Risk Analytics Portfolio &nbsp;|&nbsp; Parametric Insurance Design &nbsp;|&nbsp; Data: Environment Agency</p>
 </div>

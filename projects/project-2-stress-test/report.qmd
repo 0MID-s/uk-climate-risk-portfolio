@@ -1,6 +1,6 @@
 ---
 title: "Climate Stress Testing a Synthetic UK Loan Book"
-subtitle: "NGFS Scenario Analysis and CBES-Aligned Capital Impact Assessment"
+subtitle: "One-Year Credit Losses and Capital Impact Under Three Illustrative Climate Scenarios"
 date: today
 date-format: "D MMMM YYYY"
 
@@ -70,14 +70,19 @@ pct_high_risk      <- round(n_high_risk / n_loans * 100, 0)
 # LTV breach count under Hot House 2050
 n_ltv_breach       <- scenarios %>% filter(scenario == "Hot House", horizon == 2050, ltv_breach) %>% nrow()
 pct_ltv_breach     <- round(n_ltv_breach / n_loans * 100, 0)
+ltv_breach_loans   <- scenarios %>% filter(scenario == "Hot House", horizon == 2050, ltv_breach)
+n_breach_thames    <- sum(ltv_breach_loans$uk_region == "Thames Estuary")
+stopifnot("The text says that every LTV breach is a CRE loan" = all(ltv_breach_loans$sector == "CRE"))
 ```
 
-<div class="tcfd-badge">TCFD-Aligned Framework</div>
+<div class="tcfd-badge">TCFD Four-Pillar Layout</div>
 
 ## Impact Summary
 
 ::: {.callout-warning appearance="simple"}
-**Data note: the bank, its loans and the scenario numbers are illustrative.** Meridian Bank and its 70 loans are made up. The carbon prices, hazard multipliers and default rates were set by hand; they are not outputs from the NGFS or the Bank of England. The model was tuned so that the fall in CET1 lands in a 3–5pp range chosen for this project. The Bank's CBES results do not give a CET1 range, so this is not independent validation.
+**Data note: everything in this model is illustrative.** The bank, its 70 loans, the scenario values, the default rates and the sensitivities are assumptions set by hand. They are not outputs of the NGFS or the Bank of England. The physical risk sensitivities were first picked so that the worst case gave a CET1 fall of 3 to 5 percentage points, so the size of the result reflects that choice. The report shows how a climate shock can be carried through to capital, not how large it would be for a real bank.
+
+**One-year measure.** Each result is the extra credit loss expected in a single year under the conditions of 2030, 2040 or 2050. It is not the sum of losses up to that year.
 :::
 
 <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2rem 0;">
@@ -86,144 +91,119 @@ pct_ltv_breach     <- round(n_ltv_breach / n_loans * 100, 0)
 ### CET1 Drawdown — Worst Case
 **`r round(cet1_hh_2050_draw, 1)`pp (Hot House 2050)**
 
-CET1 ratio falls from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`%. Inside the 3–5pp range the model was tuned to reach (see data note).
+One year of extra credit loss under 2050 conditions would take the CET1 ratio from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`%, before any income.
 :::
 
 ::: {.callout-note appearance="simple"}
 ### Additional ECL — Worst Case
 **£`r round(ecl_hh_2050_gbpm, 0)`m (Hot House 2050)**
 
-Expected credit loss increase over baseline. Orderly Transition: £`r round(ecl_ord_2050_gbpm, 0)`m — illustrating the range across NGFS pathways.
+Extra expected credit loss in one year, compared with the base case. Orderly Transition: £`r round(ecl_ord_2050_gbpm, 0)`m.
 :::
 
 ::: {.callout-note appearance="simple"}
 ### LTV Covenant Stress
 **`r n_ltv_breach` loans breach 80% LTV**
 
-`r pct_ltv_breach`% of the portfolio under Hot House World 2050. Concentrated in Thames Estuary and Humber CRE and Infrastructure.
+`r pct_ltv_breach`% of the loans under Hot House World 2050. All are commercial real estate loans, `r n_breach_thames` of them in the Thames Estuary.
 :::
 
 </div>
 
 ::: {.section-lede}
-This report stress tests a £`r round(portfolio_gbp/1e9, 1)`bn synthetic commercial loan book under three NGFS climate pathways (Orderly, Disorderly, Hot House World), replicating the Bank of England's 2022 Climate Biennial Exploratory Scenario (CBES) five-channel transmission methodology. Results are structured as a TCFD four-pillar disclosure — Governance, Strategy, Risk Management, and Metrics & Targets — and compared with BoE CBES 2022 findings where the Bank published a figure. The analysis provides an end-to-end demonstration of how physical and transition risk channels transmit through a UK commercial lending book to erode CET1 capital ratios.
+This report carries three illustrative climate scenarios (Orderly, Disorderly, Hot House World) through a £`r round(portfolio_gbp/1e9, 1)`bn synthetic commercial loan book. Carbon prices and physical hazard raise the default rates of the borrowers; the extra expected loss is compared with the bank's risk-weighted assets. The layout follows the four TCFD pillars: Governance, Strategy, Risk Management, and Metrics & Targets.
 :::
 
 ::: {.callout-important appearance="simple"}
 **Key Findings**
 
-- Under Hot House World 2050, CET1 deteriorates by `r round(cet1_hh_2050_draw, 1)`pp — generating £`r round(ecl_hh_2050_gbpm, 0)`m additional expected credit loss. The model was tuned to a 3–5pp range chosen for this project
-- `r pct_high_risk`% of the portfolio (`r n_high_risk` of `r n_loans` loans) is in Energy and Industrial sectors — the sectors with highest transition-risk PD uplift under Disorderly Transition
-- `r n_ltv_breach` loans breach LTV covenants under physical risk stress, pointing to possible improvements in underwriting (see PRA SS3/19 §3.5)
+- Under Hot House World 2050 conditions, one year of extra expected credit loss is £`r round(ecl_hh_2050_gbpm, 0)`m, or `r round(cet1_hh_2050_draw, 1)`pp of risk-weighted assets. The size follows from hand-set sensitivities
+- Physical hazard drives most of the loss in all three scenarios; the carbon price costs most under Disorderly Transition
+- `r n_ltv_breach` loans pass an 80% loan-to-value level under physical risk stress, all of them commercial real estate
 :::
 
 ::: {.callout-note appearance="simple"}
-**Methods & tools:** Climate scenario modelling (NGFS scenario types, BoE CBES) · Credit risk transmission chain (PD/LGD/ECL/CET1) · Regulatory frameworks (PRA SS3/19, TCFD) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto TCFD reporting
+**Methods & tools:** Climate scenario modelling · Credit risk chain (PD/LGD/ECL/CET1) · Sensitivity analysis (tornado chart) · R (Plotly waterfall, DT, ggplot2) · Quarto
 :::
 
 ## Executive Summary
 
 ::: {.section-lede}
-This report presents Meridian Bank plc's climate stress test of a £`r round(portfolio_gbp / 1e9, 1)`bn commercial loan book under three NGFS climate pathways. Under the most severe scenario (Hot House World), our CET1 ratio deteriorates by `r round(cet1_hh_2050_draw, 1)` percentage points by 2050 — from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`% — remaining above the PRA's effective minimum but with substantially reduced buffer.
+The example bank has a £`r round(portfolio_gbp / 1e9, 1)`bn commercial loan book. In the worst case (Hot House World, 2050 conditions) one year of extra expected credit loss would lower its CET1 ratio by `r round(cet1_hh_2050_draw, 1)` percentage points, from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`%, before any income or action by the bank.
 :::
 
 ::: {.callout-note title="Key Findings" appearance="simple"}
-- **CET1 impact:** Hot House World 2050 reduces CET1 ratio by `r round(cet1_hh_2050_draw, 1)`pp; Orderly Transition by `r round(cet1_ord_2050_draw, 1)`pp
-- **Expected credit loss increase:** £`r round(ecl_hh_2050_gbpm, 0)`m additional ECL under Hot House 2050 vs. £`r round(ecl_ord_2050_gbpm, 0)`m under Orderly
-- **High transition-risk exposure:** `r pct_high_risk`% of loans (`r n_high_risk` of `r n_loans`) are in Energy and Industrial sectors — the sectors most exposed to carbon price transition costs
-- **LTV covenant stress:** `r pct_ltv_breach`% of loans breach 80% LTV under Hot House World 2050, triggering covenant review obligations
-- **Regulatory alignment:** This analysis is modelled on the CBES transmission approach, but most results differ from the figures the Bank published (Section 4.3)
+- **CET1 impact in one year, 2050 conditions:** `r round(cet1_hh_2050_draw, 1)`pp under Hot House World, `r round(cet1_dis_2050_draw, 1)`pp under Disorderly and `r round(cet1_ord_2050_draw, 1)`pp under Orderly Transition
+- **Extra expected credit loss:** £`r round(ecl_hh_2050_gbpm, 0)`m under Hot House World 2050 and £`r round(ecl_ord_2050_gbpm, 0)`m under Orderly
+- **Transition exposure:** `r pct_high_risk`% of loans by number (`r n_high_risk` of `r n_loans`) are in Energy and Industrial, the sectors with the highest assumed sensitivity to the carbon price
+- **Loan-to-value:** `r pct_ltv_breach`% of loans pass 80% under Hot House World 2050
+- **Comparison:** the Bank of England's 2022 results use a different measure and rank the scenarios differently: there, Late Action gives the largest bank losses (Section 4.3)
 :::
 
-::: {.callout-important title="TCFD Statement" appearance="simple"}
-This report is structured in accordance with the Task Force on Climate-related Financial Disclosures (TCFD) four-pillar framework: Governance, Strategy, Risk Management, and Metrics & Targets.
+::: {.callout-important title="Layout" appearance="simple"}
+The sections follow the four pillars of the Task Force on Climate-related Financial Disclosures (TCFD). The [Task Force disbanded in October 2023](https://www.fsb-tcfd.org/), and the IFRS Foundation has taken over its monitoring role.
 :::
 
 ## 1. Governance
 
 ::: {.section-lede}
-Meridian Bank's approach to climate-related financial risk governance reflects PRA Supervisory Statement SS3/19 expectations and the BoE's Dear CEO letter requirements for climate risk integration into firm-wide risk management.
+How a bank of this kind could organise responsibility for climate-related financial risk. The bank is fictional, so this section describes an example and not an existing arrangement.
 :::
 
 **Board and Committee Accountability**
 
-Meridian Bank's Board Risk Committee (BRC) holds ultimate accountability for climate-related financial risk. The Chief Risk Officer (CRO) reports climate risk metrics — including scenario stress test outputs — to the BRC at each quarterly meeting. The Head of Credit Risk serves as the designated Climate Risk Senior Manager under PRA expectations.
+The Board Risk Committee is accountable for climate-related financial risk. The Chief Risk Officer reports climate risk figures, including stress test results, to the committee every quarter.
 
 **Climate Risk Integration**
 
-Climate risk is embedded within Meridian Bank's Enterprise Risk Management (ERM) framework as a cross-cutting risk driver, not a standalone category. Physical and transition risks are assessed as drivers of credit risk (through collateral impairment and borrower PD deterioration), market risk (through asset repricing), and operational risk (through business disruption).
+Climate risk is treated as a driver of the existing risk types, not as a category of its own. This report covers credit risk only.
 
 **Stress Testing Programme**
 
-This report forms part of Meridian Bank's annual climate scenario analysis programme, consistent with PRA expectations set out in SS3/19 (2019) and refined through the Bank of England's 2022 Climate Biennial Exploratory Scenario (CBES). The methodology follows the CBES three-channel transmission approach: physical risk, transition risk, and liability risk.
-
-::: {.callout-note title="Governance Framework" appearance="minimal"}
-**PRA alignment:** SS3/19 | **Disclosure framework:** TCFD | **Scenario methodology:** BoE CBES 2022 | **Inputs:** stylised values informed by NGFS and UKCP18
-:::
+The stress test would run once a year and feed into the capital assessment. The model has two channels, physical risk and transition risk.
 
 ## 2. Strategy
 
 ::: {.section-lede}
-Meridian Bank's strategy assessment examines how three distinct climate pathways reshape the operating environment for our commercial lending portfolio over the period 2024–2050. We use three NGFS scenario types as the basis for our quantitative modelling. The numbers for each are stylised values set by hand.
+Three scenarios describe how climate policy and physical hazard could change the conditions for the loan book. The scenario types follow the NGFS families. The numbers are assumptions.
 :::
 
 ### 2.1 Scenario Narratives
 
-Meridian Bank's stress test applies three NGFS climate pathways corresponding directly to the BoE CBES scenario set:
+**Orderly Transition**
 
-**Orderly Transition (NGFS Net Zero 2050 | BoE Early Action)**
+Climate policy starts early and tightens steadily. The assumed carbon price rises from $80/tCO2 in 2030 to $350/tCO2 in 2050. Energy and Industrial borrowers face rising costs, and physical hazard grows least.
 
-Under this pathway, governments coordinate early and credible climate policy action, placing the global economy on a trajectory consistent with approximately 1.5°C of warming by 2100. In the UK, this translates to a carbon price rising from approximately $80/tCO2 in 2030 to $350/tCO2 by 2050 — sufficient to drive rapid decarbonisation of the energy sector and structural transformation of carbon-intensive industries.
+**Disorderly Transition**
 
-For Meridian Bank's portfolio, the Orderly pathway creates moderate transition risk in our Energy and Industrial loan book as borrowers face rising decarbonisation costs, partially offset by lower physical hazard severity. The key risk is stranded asset exposure in fossil-fuel-linked infrastructure — assets that may see accelerated write-down as the carbon price renders them uneconomic before their natural maturity.
+Policy is delayed and then tightens abruptly. The assumed carbon price is $30/tCO2 in 2030 and $500/tCO2 in 2050. This scenario has the largest transition loss of the three, and a physical loss between the other two.
 
-**Disorderly Transition (NGFS Delayed Transition | BoE Late Action)**
+**Hot House World**
 
-This pathway reflects policy delay through 2030, followed by abrupt and disruptive policy acceleration — the scenario most disruptive to financial stability. Carbon prices remain low ($30/tCO2) through 2030, encouraging continued investment in high-carbon assets, then spike sharply ($500/tCO2 by 2050) as governments scramble to meet residual targets. The abruptness creates both transition risk (rapid asset repricing) and elevated physical risk (higher warming trajectory due to the delayed action period).
+No further policy is added. The assumed carbon price stays at $15–25/tCO2, so there is little transition loss, while physical hazard grows most. This scenario gives the largest total loss in the model, because the physical sensitivities were set high.
 
-For Meridian Bank, Disorderly Transition is the most damaging scenario: borrowers in the Energy sector face both higher physical hazard costs and the most severe carbon price shock, creating simultaneous stress on collateral values and operating margins. LTV covenant breach rates are materially higher than under the Orderly pathway.
-
-**Hot House World (NGFS Current Policies | BoE No Additional Action)**
-
-Under this pathway, current climate policies are maintained but no additional ambition is added. Warming of approximately 3°C+ by 2100 generates severe and escalating physical risk. Carbon prices remain minimal throughout ($15–25/tCO2), providing no transition signal — but physical asset impairment from flooding, heat stress, and coastal erosion dominates from 2040 onwards.
-
-For Meridian Bank, Hot House World represents a long-term credit quality deterioration scenario. The absence of carbon price pressure provides short-term relief on transition costs, but severe physical risk — concentrated in our Thames Estuary, Humber, and coastal infrastructure exposures — drives sustained collateral impairment and LTV deterioration through to 2050. This is the scenario where our concentration in high-flood-risk regions becomes most consequential.
+The Bank of England used three comparable stories in its 2021 Climate Biennial Exploratory Scenario (CBES): Early Action, Late Action and No Additional Action. It published its own [variable paths](https://www.bankofengland.co.uk/-/media/boe/files/stress-testing/2021/variable-paths). They are not used here.
 
 ::: {.callout-note title="Scenario Parameters" appearance="minimal"}
-All three scenarios are applied with consistent time horizons: 2030 (near-term), 2040 (medium-term), and 2050 (long-term). Parameter values are stylised and set by hand, informed by NGFS scenarios and the BoE CBES 2022. See Technical Appendix for full parameter table.
+Each scenario has values for 2030, 2040 and 2050, all set by hand. The appendix lists them.
 :::
 
 ### 2.2 Portfolio Transmission Analysis
 
-The waterfall chart below maps the causal chain from physical climate hazard through to the final CET1 ratio drawdown under each NGFS scenario at the 2050 horizon. Each bar represents a discrete transmission step in the BoE CBES five-channel methodology: physical hazard intensity drives collateral value losses, which compress LTV headroom, amplify borrower PD, and ultimately crystallise as ECL charges that erode CET1 capital. The chart defaults to Hot House World 2050 — the most physically severe pathway — and a dropdown allows direct comparison across all three scenarios.
+The waterfall chart splits the one-year capital effect at the 2050 horizon into the two channels of the model: the carbon price (transition) and physical hazard. The two bars add up to the fall in the CET1 ratio. The chart starts with Hot House World; the menu switches between scenarios.
 
 ```{r waterfall-chart}
 # ── Build waterfall step data for all three scenarios at 2050 horizon ──────────
-# transmission columns:
-#   step_phys_coll  = physical hazard → collateral impairment (negative pp, scaled)
-#   step_ltv_det    = collateral impairment → LTV deterioration (negative pp, scaled)
-#   step_pd_uplift  = LTV stress → PD uplift channel (negative pp, scaled)
-#   step_ecl_incr   = total ECL impact on CET1 (negative pp, RWA-normalised)
-# All step_* values are already negative (drawdown contributions)
+# step_transition and step_physical are negative and add up to the CET1 drawdown
 
 make_waterfall_df <- function(scen) {
   t <- transmission %>%
     filter(as.character(scenario) == scen, horizon == 2050)
 
   tibble(
-    step    = c("Base\nCET1",
-                "Physical\nHazard",
-                "LTV\nDeterioration",
-                "PD\nUplift",
-                "ECL\nIncrease",
-                "CET1\nStressed"),
-    value   = c(CET1_START,
-                t$step_phys_coll,
-                t$step_ltv_det,
-                t$step_pd_uplift,
-                t$step_ecl_incr,
-                CET1_START - t$cet1_drawdown_pp),
-    measure = c("absolute", "relative", "relative", "relative", "relative", "total")
+    step    = c("Base\nCET1", "Transition\n(carbon price)", "Physical\nhazard", "CET1 after\none-year loss"),
+    value   = c(CET1_START, t$step_transition, t$step_physical, CET1_START - t$cet1_drawdown_pp),
+    measure = c("absolute", "relative", "relative", "total")
   )
 }
 
@@ -240,7 +220,7 @@ fig_waterfall <- plot_ly() %>%
     x           = wf_orderly$step,
     y           = wf_orderly$value,
     measure     = wf_orderly$measure,
-    text        = sprintf("%.2fpp", wf_orderly$value),
+    text        = sprintf(c("%.1f%%", "%.2fpp", "%.2fpp", "%.1f%%"), wf_orderly$value),
     textposition = "outside",
     increasing   = list(marker = list(color = "#2E86AB")),
     decreasing   = list(marker = list(color = "#C0392B")),
@@ -256,7 +236,7 @@ fig_waterfall <- plot_ly() %>%
     x           = wf_disorderly$step,
     y           = wf_disorderly$value,
     measure     = wf_disorderly$measure,
-    text        = sprintf("%.2fpp", wf_disorderly$value),
+    text        = sprintf(c("%.1f%%", "%.2fpp", "%.2fpp", "%.1f%%"), wf_disorderly$value),
     textposition = "outside",
     increasing   = list(marker = list(color = "#E8A838")),
     decreasing   = list(marker = list(color = "#C0392B")),
@@ -272,7 +252,7 @@ fig_waterfall <- plot_ly() %>%
     x           = wf_hh$step,
     y           = wf_hh$value,
     measure     = wf_hh$measure,
-    text        = sprintf("%.2fpp", wf_hh$value),
+    text        = sprintf(c("%.1f%%", "%.2fpp", "%.2fpp", "%.1f%%"), wf_hh$value),
     textposition = "outside",
     increasing   = list(marker = list(color = "#C0392B")),
     decreasing   = list(marker = list(color = "#C0392B")),
@@ -283,17 +263,16 @@ fig_waterfall <- plot_ly() %>%
   ) %>%
 
   layout(
-    title = list(
-      text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-      font = list(color = "#555555", size = 14)
-    ),
+    margin = list(t = 60),
     yaxis = list(
       title     = "CET1 Ratio (%)",
-      range     = c(7, 16),
+      range     = c(8, 16),
       color     = "#555555",
       gridcolor = "#E0E0E0"
     ),
     xaxis = list(
+      categoryorder = "array",      # plotly sorts the steps by name otherwise
+      categoryarray = wf_hh$step,
       color     = "#555555",
       gridcolor = "#E0E0E0"
     ),
@@ -304,14 +283,6 @@ fig_waterfall <- plot_ly() %>%
       color  = "#555555"
     ),
     showlegend    = FALSE,
-    annotations   = list(list(
-      x         = 5,
-      y         = 8.4,
-      text      = "PRA effective minimum ~8%",
-      showarrow = FALSE,
-      font      = list(color = "#555555", size = 10),
-      xanchor   = "center"
-    )),
     updatemenus = list(list(
       type      = "dropdown",
       x         = 0.0,
@@ -323,27 +294,21 @@ fig_waterfall <- plot_ly() %>%
         list(
           method = "update",
           args   = list(
-            list(visible = c(FALSE, FALSE, TRUE)),
-            list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(FALSE, FALSE, TRUE))
           ),
           label  = "Hot House World"
         ),
         list(
           method = "update",
           args   = list(
-            list(visible = c(FALSE, TRUE, FALSE)),
-            list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(FALSE, TRUE, FALSE))
           ),
           label  = "Disorderly Transition"
         ),
         list(
           method = "update",
           args   = list(
-            list(visible = c(TRUE, FALSE, FALSE)),
-            list(title   = list(text = "Climate Transmission Chain: NGFS Scenario Impact on CET1 (2050)",
-                               font = list(color = "#555555", size = 14)))
+            list(visible = c(TRUE, FALSE, FALSE))
           ),
           label  = "Orderly Transition"
         )
@@ -354,11 +319,11 @@ fig_waterfall <- plot_ly() %>%
 fig_waterfall
 ```
 
-*Figure: Meridian Bank plc — CBES transmission chain from physical hazard intensity to CET1 ratio drawdown. Use the dropdown to switch between NGFS scenarios at the 2050 horizon. Hover for exact basis point values at each step. Methodology: BoE CBES five-channel transmission (physical hazard → collateral impairment → LTV deterioration → PD uplift → ECL → CET1).*
+*Figure: CET1 ratio before and after one year of extra expected credit loss at the 2050 horizon, split by channel.*
 
-### 2.2.2 CET1 Ratio Trajectory
+### 2.2.2 CET1 Ratio at Each Horizon
 
-All three NGFS pathways are plotted simultaneously to enable direct scenario comparison across the 2024–2050 stress horizon. Orderly Transition maintains the largest capital buffer above PRA requirements throughout the period; Hot House World is the only scenario where the buffer narrows materially by 2050, driven by sustained physical hazard accumulation rather than transition cost shocks.
+Each point shows the starting ratio less one year of extra expected loss under the conditions of that year. The points are separate one-year tests. The lines connect them for reading and are not a path of the bank's capital.
 
 ```{r cet1-trajectory}
 # ── Prepare trajectory data — add 2024 baseline row (all scenarios start at CET1_START) ──
@@ -405,7 +370,7 @@ fig_cet1 <- plot_ly() %>%
   ) %>%
   layout(
     title  = list(
-      text = "Meridian Bank plc \u2014 CET1 Ratio Trajectory Under NGFS Scenarios",
+      text = "CET1 Ratio After One Year of Extra Credit Loss, by Horizon",
       font = list(color = "#555555", size = 14)
     ),
     xaxis  = list(
@@ -420,20 +385,6 @@ fig_cet1 <- plot_ly() %>%
       color     = "#555555",
       gridcolor = "#E0E0E0"
     ),
-    shapes = list(list(
-      type = "line",
-      x0   = 2024, x1 = 2050,
-      y0   = 8.0,  y1 = 8.0,
-      line = list(color = "#555555", width = 1.5, dash = "dash")
-    )),
-    annotations = list(list(
-      x        = 2049,
-      y        = 8.3,
-      text     = "PRA effective minimum ~8%",
-      showarrow = FALSE,
-      font     = list(color = "#555555", size = 10),
-      xanchor  = "right"
-    )),
     legend = list(orientation = "h", y = -0.15),
     plot_bgcolor  = "#F8F9FA",
     paper_bgcolor = "#ffffff",
@@ -446,11 +397,11 @@ fig_cet1 <- plot_ly() %>%
 fig_cet1
 ```
 
-*Figure: CET1 ratio trajectory 2024–2050 under three NGFS pathways. Dashed line shows PRA effective minimum (~8.0% including combined buffer requirement). Starting CET1 ratio: `r CET1_START`%.*
+*Figure: CET1 ratio after one year of extra expected credit loss, for the conditions of 2030, 2040 and 2050. Starting ratio: `r CET1_START`% (assumed).*
 
 ### 2.2.3 Expected Credit Loss by Loan Type
 
-The Corporate versus CRE split reveals where ECL concentrates across the loan book. Commercial Real Estate borrowers are disproportionately affected by physical risk through collateral impairment and LTV covenant pressure, while Energy and Industrial Corporate loans bear the primary transition risk burden from carbon price escalation.
+The chart splits the extra expected loss between corporate loans and commercial real estate (CRE). Under Hot House World the CRE share is highest, because CRE has the highest assumed sensitivity to physical hazard.
 
 ```{r ecl-by-loantype}
 # ── ECL increase by loan_type across scenarios at 2050 ────────────────────────
@@ -471,11 +422,11 @@ fig_ecl <- plot_ly(
   layout(
     barmode = "stack",
     title   = list(
-      text = "Incremental ECL by Loan Type and Scenario (2050 Horizon, \u00a3m)",
+      text = "Extra One-Year ECL by Loan Type and Scenario (2050 conditions, \u00a3m)",
       font = list(color = "#555555", size = 14)
     ),
     xaxis   = list(
-      title         = "NGFS Scenario",
+      title         = "Scenario",
       categoryorder = "array",
       categoryarray = c("Orderly", "Disorderly", "Hot House"),
       color         = "#555555",
@@ -498,17 +449,17 @@ fig_ecl <- plot_ly(
 fig_ecl
 ```
 
-*Figure: Additional expected credit loss by loan type under three NGFS scenarios at 2050 horizon. Corporate loans include Infrastructure, Energy, and Industrial sectors. CRE = Commercial Real Estate.*
+*Figure: Extra expected credit loss in one year by loan type, 2050 conditions. Corporate loans include Infrastructure, Energy, and Industrial sectors. CRE = Commercial Real Estate.*
 
 ## 3. Risk Management
 
 ::: {.section-lede}
-Meridian Bank's Climate Risk Management framework integrates climate scenario outputs directly into credit risk appetite, sector concentration limits, and loan origination standards. This section presents the sector-level PD deterioration matrix and portfolio exposure detail that underpin our risk appetite review process.
+This section shows how the assumed sensitivities change default rates by sector, and lists the loans.
 :::
 
 ### 3.1 Sector PD Uplift Under Climate Scenarios
 
-The heatmap below shows the average PD uplift — relative to baseline — for each sector under each NGFS pathway at the 2050 horizon. Energy sector exposure faces the most severe transition risk; CRE faces the highest physical risk impairment. Infrastructure benefits from relatively stable PD under the Orderly pathway due to lower direct carbon price exposure.
+The heatmap shows the average rise in the one-year probability of default (PD) by sector at the 2050 horizon. The pattern follows from the sensitivities in Appendix A.2.
 
 ```{r pd-heatmap}
 # Compute average pd_uplift by sector x scenario at 2050
@@ -539,9 +490,9 @@ fig_heatmap <- plot_ly(
   colorbar   = list(title = "PD Uplift (pp)", tickfont = list(color = "#555555"), titlefont = list(color = "#555555"))
 ) %>%
   layout(
-    title  = list(text = "Sector PD Uplift vs Baseline \u2014 NGFS Scenarios at 2050 (pp)",
+    title  = list(text = "Sector PD Uplift vs Base Case \u2014 2050 conditions (pp)",
                   font = list(color = "#555555", size = 14)),
-    xaxis  = list(title = "NGFS Scenario", color = "#555555", gridcolor = "#E0E0E0"),
+    xaxis  = list(title = "Scenario", color = "#555555", gridcolor = "#E0E0E0"),
     yaxis  = list(title = "Sector", color = "#555555", gridcolor = "#E0E0E0"),
     plot_bgcolor  = "#F8F9FA",
     paper_bgcolor = "#ffffff",
@@ -554,13 +505,14 @@ fig_heatmap <- plot_ly(
 fig_heatmap
 ```
 
-*Figure: Average probability of default uplift (percentage points above baseline) by sector and NGFS scenario at the 2050 horizon. Colour scale: blue = low uplift, orange = moderate, red = severe. Energy sector under Hot House World reflects the combination of high physical hazard and minimal transition incentive.*
+*Figure: Average probability of default uplift (percentage points above baseline) by sector and scenario at the 2050 horizon. Colour scale: blue = low, orange = middle, red = high.*
 
 ### 3.2 Loan Book Exposure Summary
 
-The interactive table below presents summary statistics by sector and loan type. Columns are sortable and filterable; use the search box to identify individual high-exposure borrowers.
+The table lists all 70 loans. Columns can be sorted, and the search box finds individual loans. Borrowers are fictional and named by activity only.
 
 ```{r loan-book-table}
+#| column: page
 loan_summary <- loan_book %>%
   left_join(
     scenarios %>%
@@ -572,6 +524,7 @@ loan_summary <- loan_book %>%
                 .groups = "drop"),
     by = "loan_id"
   ) %>%
+  mutate(borrower = sub(" \\([A-Z]+-[0-9]+\\)$", "", borrower)) %>%   # the ID has its own column
   select(loan_id, borrower, loan_type, sector, uk_region,
          exposure_gbpm, ltv_ratio, pd_stressed_hh, ecl_increase_hh, ltv_breach_hh) %>%
   mutate(
@@ -609,17 +562,17 @@ DT::datatable(
                   fontWeight = DT::styleEqual("YES", "bold"))
 ```
 
-*Table: Meridian Bank plc loan book — 70 loans with Hot House World 2050 stressed PD, ECL increase, and LTV breach flag. Sortable by any column. LTV breach = stressed LTV > 80% (covenant trigger). Stressed PD calculated from full CBES transmission chain.*
+*Table: The 70 synthetic loans with stressed PD, extra one-year ECL and loan-to-value (LTV) flag under Hot House World 2050. Flag = stressed LTV above 80%, an assumed covenant level. LTV is a separate indicator and does not feed into the PD.*
 
 ## 4. Metrics and Targets
 
 ::: {.section-lede}
-This section quantifies Meridian Bank's climate-related financial exposures, presents sensitivity analysis showing the range of outcomes under varying assumptions, and compares our synthetic stress test results to published BoE CBES 2022 aggregate findings.
+This section gives the results for all horizons, shows which assumptions matter most, and compares the direction of the results with the Bank of England's published findings.
 :::
 
 ### 4.1 CET1 Capital Impact Summary
 
-The table below summarises CET1 ratio and ECL impact at all three horizons across NGFS scenarios. Results are presented as point estimates; the sensitivity analysis in Section 4.2 presents the uncertainty range.
+Each row is a separate one-year test under the conditions of that horizon. Rows must not be added together.
 
 ```{r cet1-summary-table}
 cet1_table <- cet1_results %>%
@@ -633,45 +586,49 @@ cet1_table <- cet1_results %>%
 
 knitr::kable(
   cet1_table,
-  col.names = c("Scenario", "Horizon", "Stressed CET1", "CET1 Drawdown", "ECL Increase"),
-  caption   = "Table: Meridian Bank plc \u2014 CET1 ratio under NGFS scenarios. Starting CET1: 14.2%. PRA effective minimum: ~8.0%.",
+  col.names = c("Scenario", "Horizon", "CET1 After Loss", "CET1 Fall", "Extra One-Year ECL"),
+  caption   = "Table: CET1 ratio after one year of extra expected credit loss. Starting CET1: 14.2% (assumed).",
   align     = c("l", "c", "c", "c", "c")
 )
 ```
 
 ### 4.2 Sensitivity Analysis
 
-Results are sensitive to key modelling assumptions. The tornado chart below shows how the CET1 drawdown under Hot House World 2050 varies when each parameter is varied independently across a plausible range. Carbon price assumptions are the dominant source of uncertainty, followed by physical hazard multiplier.
+Results are sensitive to key modelling assumptions. The tornado chart below shows how the CET1 drawdown under Hot House World 2050 changes when one assumption changes at a time: carbon price ±50%, physical hazard multiplier ±20%, loss given default (LGD) ±15% and base PD ±25%. The physical hazard multiplier matters most (`r round(sensitivity$low_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)` to `r round(sensitivity$high_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)`pp). The carbon price hardly matters here, because it is low in this scenario.
 
 ```{r tornado-chart}
 # sensitivity tibble from cache: parameter, low_drawdown_pp, central_drawdown_pp, high_drawdown_pp
 # Arrange by range width for tornado shape (widest bar at top)
+sens_labels <- c(phys_mult = "Physical hazard \u00b120%", pd_base_factor = "Base PD \u00b125%",
+                 lgd_factor = "LGD \u00b115%", carbon_price = "Carbon price \u00b150%")
+stopifnot(all(sensitivity$parameter %in% names(sens_labels)))
+
 sens_plot <- sensitivity %>%
   mutate(range_width = high_drawdown_pp - low_drawdown_pp) %>%
   arrange(range_width) %>%
-  mutate(parameter = factor(parameter, levels = parameter))
+  mutate(parameter = unname(sens_labels[as.character(parameter)]),
+         parameter = factor(parameter, levels = parameter))
 
-fig_tornado <- plot_ly() %>%
+# Each bar runs from the low to the high result and changes colour at the central estimate
+fig_tornado <- plot_ly(data = sens_plot, y = ~parameter) %>%
   add_trace(
-    x    = ~low_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
+    x    = ~central_drawdown_pp - low_drawdown_pp,
+    base = ~low_drawdown_pp,
     type = "bar", orientation = "h",
     name = "Low assumption",
-    marker = list(color = "#2E86AB", opacity = 0.85)
+    text = ~sprintf("%.2f pp", low_drawdown_pp), textposition = "none", hoverinfo = "y+text+name",
+    marker = list(color = "#2E86AB")
   ) %>%
   add_trace(
-    x    = ~high_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
+    x    = ~high_drawdown_pp - central_drawdown_pp,
+    base = ~central_drawdown_pp,
     type = "bar", orientation = "h",
     name = "High assumption",
-    marker = list(color = "#C0392B", opacity = 0.85)
+    text = ~sprintf("%.2f pp", high_drawdown_pp), textposition = "none", hoverinfo = "y+text+name",
+    marker = list(color = "#C0392B")
   ) %>%
   add_trace(
     x    = ~central_drawdown_pp,
-    y    = ~parameter,
-    data = sens_plot,
     type = "scatter", mode = "markers",
     name = "Central",
     marker = list(color = "#1B4F72", size = 10, symbol = "diamond")
@@ -702,199 +659,162 @@ fig_tornado <- plot_ly() %>%
 fig_tornado
 ```
 
-*Figure: Tornado chart showing sensitivity of Meridian Bank CET1 drawdown under Hot House World 2050 to four key assumptions. Each bar shows the range from low to high assumption; diamond shows central estimate. Parameters varied one at a time with others held at central values.*
+*Figure: Tornado chart showing sensitivity of the CET1 drawdown under Hot House World 2050 to four key assumptions. Each bar shows the range from low to high assumption; diamond shows central estimate. Parameters varied one at a time with others held at central values.*
 
 ### 4.3 Comparison with BoE CBES 2022 Published Findings
 
-The table below compares Meridian Bank's synthetic stress test results with published aggregate findings from the Bank of England's 2022 Climate Biennial Exploratory Scenario. Differences reflect our portfolio's specific composition (corporate/CRE only; no retail mortgages) and the stylised nature of the transmission parameters.
+The Bank of England published the results of its exploratory scenario in May 2022. Its figures are cumulative losses over 30 years for the largest UK banks, including mortgages. The figures here are one-year losses at the 2050 horizon for a commercial loan book. Only the direction can be compared.
 
 ```{r boe-comparison}
-# Build comparison table with inline R values from boe_comparison list
 comparison_df <- tibble(
   Metric = c(
-    "Annual profit drag (all scenarios)",
-    "Late Action ECL vs Early Action ECL",
-    "High-carbon sector impairment rate (2050)",
-    "Bank impairment rate uplift (Hot House vs baseline)",
-    "CET1 drawdown: Hot House 2050",
-    "CET1 drawdown: Orderly 2050"
+    "Late policy action compared with early action",
+    "No further policy action compared with the base case"
   ),
-  `Meridian Bank (Synthetic)` = c(
-    sprintf("%.0f%% \u2013 %.0f%%", boe_comparison$profit_drag_low, boe_comparison$profit_drag_high),
-    sprintf("+%.0f%%", boe_comparison$la_vs_ea_pct),
-    sprintf("%.0f%%", boe_comparison$hc_impairment_rate),
-    sprintf("+%.0f%%", boe_comparison$naa_impairment_uplift),
-    sprintf("%.1fpp (CET1: %.1f%%)",
-            cet1_results %>% filter(as.character(scenario) == "Hot House", horizon == 2050) %>% pull(cet1_drawdown_pp),
-            cet1_results %>% filter(as.character(scenario) == "Hot House", horizon == 2050) %>% pull(cet1_ratio)),
-    sprintf("%.1fpp (CET1: %.1f%%)",
-            cet1_results %>% filter(as.character(scenario) == "Orderly", horizon == 2050) %>% pull(cet1_drawdown_pp),
-            cet1_results %>% filter(as.character(scenario) == "Orderly", horizon == 2050) %>% pull(cet1_ratio))
+  `This model (synthetic, one year)` = c(
+    sprintf("Loss %.0f%% higher (Disorderly vs Orderly)", boe_comparison$la_vs_ea_pct),
+    sprintf("Average PD %.0f%% higher (Hot House)", boe_comparison$naa_impairment_uplift)
   ),
-  `BoE CBES 2022 (Published)` = c(
-    "10% \u2013 15% (aggregate)",
-    "+30% (Late Action vs Early Action)",
-    "~35% (mining, manufacturing, transport)",
-    "~50% above baseline (No Additional Action)",
-    "Not published",
-    "Not published"
+  `Bank of England 2022 (30 years)` = c(
+    "Credit losses 30% higher (Late vs Early Action)",
+    "Impairment rates just over 50% higher (No Additional Action)"
   ),
   Commentary = c(
-    "Below the BoE range. The measures differ: this is extra credit loss as a share of lending, not of profit",
-    "Same direction but larger; this model has a sharp late carbon price",
-    "Not comparable: this is an average stressed default rate; the BoE figure is a cumulative impairment rate",
-    "Much larger than the BoE figure; the physical risk effect in this model is strong",
-    "Inside the 3\u20135pp range chosen for this project",
-    "Inside the 1\u20132.5pp range chosen for this project"
+    "Same direction, larger here: the assumed late carbon price is high",
+    "Same direction, several times larger here: the physical risk sensitivities are set far above what the banks projected"
   )
 )
 
 knitr::kable(
   comparison_df,
-  caption = "Table: Comparison of Meridian Bank synthetic stress test results with BoE CBES 2022 published aggregate findings. BoE figures: Bank of England (2022) 'Results of the 2021 Climate Biennial Exploratory Scenario'. Synthetic differences reflect portfolio composition (no retail mortgages) and stylised transmission parameters.",
+  caption = "Table: Direction of results compared with the Bank of England's published findings (Results of the 2021 Climate Biennial Exploratory Scenario, May 2022).",
   align   = c("l", "c", "c", "l")
 )
 ```
 
 ::: {.callout-note title="Methodology Note" appearance="simple"}
-Published BoE CBES 2022 aggregate figures represent the average across the UK banking system, not individual firm results. Meridian Bank's synthetic results were tuned to ranges chosen for this project, so agreement with these aggregates is not independent evidence. Differences reflect: (1) our portfolio's concentration in corporate and CRE lending with no retail mortgage book; (2) stylised transmission parameters that are intentionally conservative relative to NGFS upper bounds; (3) a smaller, more concentrated loan book than the system aggregate.
+In the Bank of England's results, banks lose most under Late Action. In this model the largest loss comes from Hot House World. That difference comes from the hand-set physical sensitivities and is not evidence about real banks. The Bank also did not try to measure the full effect on capital, so there is no published CET1 figure to compare with.
 :::
 
 ## 5. Recommendations
 
 ::: {.section-lede}
-Based on Meridian Bank's NGFS scenario analysis, the following recommendations are made to management and the Board Risk Committee. Each recommendation is framed against PRA Supervisory Statement SS3/19 expectations and BoE guidance on how institutions should use climate stress test outputs.
+What a bank with these results could do next. The paragraph references are to PRA Supervisory Statement SS3/19, which was [superseded on 3 December 2025](https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2024/ss319-december-2025-update.pdf) by SS5/25. Current expectations must be read there.
 :::
 
 | Priority | Recommendation | Scenario Driver | PRA Reference |
 |----------|---------------|-----------------|---------------|
-| HIGH | Revise Energy/Industrial sector concentration limits | Disorderly 2050: highest transition PD uplift | SS3/19 §3.3 |
-| HIGH | Embed LTV covenant climate triggers in credit standards | `r n_ltv_breach` breaches under HH2050 | SS3/19 §3.5 |
-| MEDIUM | Update ICAAP to reflect climate CET1 drawdown range | `r round(cet1_hh_2050_draw, 1)`pp HH2050 drawdown | SS3/19 §3.7 |
-| MEDIUM | Strengthen TCFD disclosure in Annual Report | All three scenarios | FCA LR9.8 |
-| MEDIUM | Set portfolio decarbonisation target for Energy sector | HH2050 stranded asset risk | TCFD Metrics |
+| HIGH | Review Energy and Industrial concentration limits | Disorderly 2050: largest transition loss | SS3/19 §3.3 |
+| HIGH | Use physical risk in LTV standards for commercial real estate | `r n_ltv_breach` loans above 80% LTV, Hot House 2050 | SS3/19 §3.5 |
+| MEDIUM | Include climate scenarios in the ICAAP | `r round(cet1_hh_2050_draw, 1)`pp in one year, Hot House 2050 | SS3/19 §3.7 |
+| MEDIUM | Publish scenario results with their assumptions | All three scenarios | — |
+| MEDIUM | Consider a portfolio target for Energy lending | Orderly and Disorderly 2050 | — |
 
-::: {.callout-important title="REC-01 (HIGH): Revise Sector Concentration Limits for High-Transition-Risk Sectors" appearance="simple"}
-**Finding:** `r pct_high_risk`% of Meridian Bank's loan book is concentrated in Energy and Industrial sectors. Under the Disorderly Transition scenario, these sectors face the steepest PD uplift — driven by the abrupt carbon price spike after 2030. Our analysis shows these sectors experiencing the most severe transition channel stress across the three NGFS pathways.
+::: {.callout-important title="REC-01 (HIGH): Review Concentration Limits for Energy and Industrial" appearance="simple"}
+**Finding:** `r pct_high_risk`% of loans by number are in Energy and Industrial. These sectors have the highest assumed sensitivity to the carbon price and carry most of the transition loss under Disorderly Transition.
 
-**Action required:** Review and reduce the internal sector concentration limit for combined Energy + Industrial exposure from current levels. A phased limit reduction over a 3-year period allows orderly deleveraging without forced selling. New originations in fossil fuel-linked infrastructure should require a climate transition plan assessment from the borrower.
+**Action:** Review the combined limit for both sectors, and ask for a transition plan before new lending to fossil fuel infrastructure.
 
-**PRA alignment:** SS3/19 §3.3 expects a firm's risk appetite statement to include exposure limits and thresholds for climate-related financial risks.
+**Reference:** SS3/19 §3.3 expected a firm's risk appetite statement to include exposure limits and thresholds for climate-related financial risks.
 :::
 
-::: {.callout-important title="REC-02 (HIGH): Embed Climate-Linked LTV Covenant Triggers in Credit Standards" appearance="simple"}
-**Finding:** `r n_ltv_breach` loans (`r pct_ltv_breach`% of the portfolio) breach the 80% LTV covenant under Hot House World 2050. These breaches are concentrated in Thames Estuary and Humber region CRE and Infrastructure loans — assets with the highest flood exposure. Current credit standards do not incorporate forward-looking physical risk in covenant setting.
+::: {.callout-important title="REC-02 (HIGH): Use Physical Risk in LTV Standards for Commercial Real Estate" appearance="simple"}
+**Finding:** `r n_ltv_breach` loans (`r pct_ltv_breach`%) pass 80% LTV under Hot House World 2050. All are commercial real estate loans that already start at 75% or more. The collateral loss is a sector average; the model does not know the flood risk of a single property.
 
-**Action required:** For new CRE and Infrastructure originations in high-flood-risk regions (EA Flood Zone 2 or 3), set LTV covenants at a 10–15% discount to current standards to create buffer against physical risk collateral impairment. Include a climate condition review clause allowing re-assessment of LTV covenants if UKCP18 physical risk projections are revised materially upward.
+**Action:** For new commercial real estate loans in flood-prone areas, check the flood risk of the property and leave more room below the covenant level.
 
-**PRA alignment:** SS3/19 §3.5 expects firms to address climate-related financial risks through their existing risk management frameworks, in line with their risk appetite.
+**Reference:** SS3/19 §3.5 expected firms to address climate-related financial risks through their existing risk management frameworks, in line with their risk appetite.
 :::
 
-::: {.callout-warning title="REC-03 (MEDIUM): Incorporate CBES Outputs into ICAAP Capital Planning" appearance="simple"}
-**Finding:** Under the most severe scenario (Hot House World 2050), Meridian Bank faces a `r round(cet1_hh_2050_draw, 1)`pp CET1 drawdown, reducing the ratio from `r CET1_START`% to `r round(14.2 - cet1_hh_2050_draw, 1)`%. While this remains above the PRA's effective minimum (~8%), the buffer narrows from approximately `r round(14.2 - 8.0, 1)`pp to `r round((14.2 - cet1_hh_2050_draw) - 8.0, 1)`pp — leaving limited room for concurrent credit cycle stress.
+::: {.callout-warning title="REC-03 (MEDIUM): Include Climate Scenarios in the ICAAP" appearance="simple"}
+**Finding:** Under Hot House World 2050 conditions, one year of extra expected loss takes the CET1 ratio from `r CET1_START`% to `r round(cet1_hh_2050_ratio, 1)`%, before income.
 
-**Action required:** Include the climate scenario CET1 drawdown range in the ICAAP as a stress scenario alongside the standard macroeconomic stress tests. A combined climate + macroeconomic stress should be considered given the correlation between climate physical risk and economic slowdown in the Hot House pathway.
+**Action:** Run the climate scenarios next to the normal macroeconomic stress tests, with sensitivities estimated from data instead of set by hand.
 
-**PRA alignment:** SS3/19 §3.7 expects firms to include all material climate-related exposures in their ICAAP. SS5/25 replaced SS3/19 on 3 December 2025, so current expectations should be read there. The BoE expects banks to explain how scenario outputs have been used in capital planning.
+**Reference:** SS3/19 §3.7 expected firms to include all material climate-related exposures in their ICAAP.
 :::
 
-::: {.callout-warning title="REC-04 (MEDIUM): Enhance TCFD Disclosure with Quantitative Scenario Outputs" appearance="simple"}
-**Finding:** Current public disclosure describes climate risk qualitatively. This analysis provides the quantitative foundation — CET1 trajectories, ECL ranges, and sector PD uplifts — that can be disclosed under TCFD Metrics & Targets. Competitors who have completed CBES-aligned analysis are increasingly publishing quantitative scenario outputs in their Annual Reports.
+::: {.callout-warning title="REC-04 (MEDIUM): Publish Scenario Results with Their Assumptions" appearance="simple"}
+**Finding:** The result depends more on the assumed physical hazard than on anything else (Section 4.2).
 
-**Action required:** Publish a TCFD disclosure supplement with the scenario analysis outputs from this report (CET1 trajectory table, sector PD uplift heatmap) alongside qualitative commentary. Disclose the methodology, key assumptions, and the comparison to BoE CBES 2022 aggregate findings. This positions Meridian Bank ahead of FCA mandatory TCFD requirements (LR9.8 for premium listed companies; FCA PS21/23 for standard listed companies; FCA PS21/24 for asset managers).
-
-**PRA alignment:** PRA expects firms to make progress on climate-related disclosures annually, with quantitative scenario outputs included by 2025.
+**Action:** Any published figure should come with its horizon, its assumptions and the sensitivity range.
 :::
 
-::: {.callout-note title="REC-05 (MEDIUM): Set Portfolio Decarbonisation Target for Energy Sector Lending" appearance="simple"}
-**Finding:** Meridian Bank's `r pct_high_risk`% exposure to Energy and Industrial sectors creates long-term transition risk as carbon prices rise under Orderly and Disorderly scenarios. Absent a portfolio target, concentration in these sectors will grow as high-carbon borrowers face rising refinancing needs.
+::: {.callout-note title="REC-05 (MEDIUM): Consider a Portfolio Target for Energy Lending" appearance="simple"}
+**Finding:** Transition loss grows with the carbon price under both transition scenarios.
 
-**Action required:** Establish a portfolio-level climate target for the Energy sector lending book: reduce the share of fossil fuel-linked exposures (gas storage, oil refinery, coal-linked infrastructure) to below 10% of total portfolio by 2035. This is consistent with the Science Based Targets initiative (SBTi) Financial Sector pathway for commercial banks. New renewable energy infrastructure lending should be actively developed as an offset.
-
-**PRA alignment:** BoE expects firms to set and track climate-related targets with clear governance. This also supports TCFD Metrics & Targets pillar disclosure requirements.
+**Action:** Consider a target for the share of fossil fuel lending in the Energy book, with a base year and a method that can be checked.
 :::
 
 ## 6. Limitations
 
 ::: {.section-lede}
-This analysis uses stylised transmission parameters, tuned to target ranges chosen for this project. The following limitations are disclosed for transparency.
+The main limits of this analysis.
 :::
 
 | Limitation | Implication | How Addressed |
 |-----------|-------------|---------------|
-| Synthetic loan book — no real borrower data | Results illustrate methodology, not actual bank exposure | Deliberate concentration in high-risk sectors ensures non-trivial stress results; calibration targets were chosen for this project and are not Bank of England figures |
-| NGFS parameters are stylised proxies, not IIASA outputs | Carbon price trajectories simplified relative to full NGFS dataset | Values were set by hand, informed by NGFS scenarios; they are not traced to a published NGFS table |
-| Single-period transmission — no dynamic feedback | No second-round effects (e.g. credit crunch reducing GDP, further deteriorating PD) | Consistent with BoE CBES 2022 static balance sheet assumption; noted in BoE CBES methodology |
-| No retail mortgage book | CRE physical risk underestimated relative to full UK banking system | Portfolio scope limited to corporate/CRE per project design; residential flood risk captured separately in Phase 1 physical risk analysis |
-| Physical hazard uses regional proxy, not asset-level UKCP18 | Collateral impairment estimates are sector averages, not asset-specific | Physical sensitivity factors referenced to UKCP18 RCP regional ranges; consistent with the approach in Project 1 |
-| No liability risk channel | Third-party litigation and stranded asset write-offs not modelled | BoE CBES confirmed liability risk was the least material channel; excluded from core results |
+| Synthetic loan book | Results show the method, not a real bank's exposure | Stated at the top of the report |
+| Scenario values and sensitivities are set by hand | The size of every result is an assumption, not an estimate | Listed in the appendix; sensitivity range in Section 4.2 |
+| The physical sensitivities were first picked to reach a CET1 fall of 3 to 5pp | The worst case cannot be read as a finding | Stated at the top; the code no longer checks for a target range |
+| One-year losses at three horizons | No cumulative loss over the scenario, no income, no action by the bank | Stated in each table and chart |
+| Risk-weighted assets are constant | A real bank's risk weights would rise with default rates | Not modelled |
+| Collateral losses do not change the loss given default | The effect of falling property values on losses is missing | LTV is shown as a separate indicator |
+| Physical hazard is one multiplier per scenario | No difference between regions or single properties | Not modelled |
+| No mortgages and no liability risk | The scope is narrower than a full bank stress test | Outside the scope |
 
 ## 7. Data Sources
 
 | Source | Data Used | Citation |
 |--------|-----------|----------|
-| Bank of England | CBES methodology, published aggregate findings, SS3/19 | Bank of England (2022). *Results of the 2021 Climate Biennial Exploratory Scenario (CBES)*. |
-| NGFS | Scenario types. The carbon prices here are stylised, not NGFS outputs | Network for Greening the Financial System. *NGFS Scenarios Portal*. www.ngfs.net/ngfs-scenarios-portal |
-| UKCP18 | Context for the physical hazard multipliers, which are stylised | Met Office (2018). *UK Climate Projections 2018 (UKCP18)*. |
-| Set by hand | Base PD, LGD, sensitivities and risk weights by sector | Illustrative values; not taken from a published source. |
-| PRA / FCA | Regulatory framework references | PRA SS3/19 (2019). *Enhancing banks' and insurers' approaches to managing the financial risks from climate change*. Replaced by SS5/25 on 3 December 2025. FCA PS21/23 and PS21/24 (2021). |
-| Science Based Targets initiative | Portfolio decarbonisation target reference | SBTi (2022). *Financial Sector Science-Based Targets Guidance*. |
+| Bank of England | Published findings quoted in Section 4.3 | Bank of England (2022). [*Results of the 2021 Climate Biennial Exploratory Scenario (CBES)*](https://www.bankofengland.co.uk/stress-testing/2022/results-of-the-2021-climate-biennial-exploratory-scenario). |
+| Set by hand | Loan book, carbon prices, hazard multipliers, base PD, LGD, sensitivities, risk weights and starting CET1 ratio | Illustrative values; not taken from a published source. |
+| PRA | Supervisory expectations quoted in Section 5 | PRA SS3/19 (2019), superseded by SS5/25 on 3 December 2025. |
 
 ## Appendix
 
-### A.1 NGFS Scenario Parameter Table
+### A.1 Scenario Parameter Table
 
 ```{r appendix-ngfs-table}
 knitr::kable(
   ngfs_params %>% arrange(match(scenario, c("Orderly","Disorderly","Hot House")), horizon),
-  col.names = c("Scenario", "Horizon", "Carbon Price (USD/tCO2)", "Physical Hazard Multiplier", "GDP Drag (pp)"),
-  caption   = "Table A.1: Scenario parameters used in transmission chain. All values are stylised and set by hand, informed by NGFS scenarios and UKCP18.",
-  digits    = c(0, 0, 0, 2, 1)
+  col.names = c("Scenario", "Horizon", "Carbon Price (USD/tCO2)", "Physical Hazard Multiplier"),
+  caption   = "Table A.1: Scenario parameters. All values are set by hand.",
+  digits    = c(0, 0, 0, 2)
 )
 ```
 
 ### A.2 Sector Parameter Table
 
-| Sector | Base PD | LGD | Physical Sensitivity | Transition PD Mult | RWA Weight |
-|--------|---------|-----|---------------------|-------------------|------------|
-| Infrastructure | 1.2% | 30% | 0.08 | 0.10 | 0.75 |
-| Energy | 1.8% | 40% | 0.10 | 0.35 | 1.00 |
-| Industrial | 2.0% | 35% | 0.07 | 0.25 | 0.85 |
-| CRE | 2.5% | 45% | 0.12 | 0.15 | 1.00 |
+| Sector | Base PD | LGD | Collateral Sensitivity | Physical PD Sensitivity | Transition PD Sensitivity | RWA Weight |
+|--------|---------|-----|------------------------|-------------------------|---------------------------|------------|
+| Infrastructure | 1.2% | 30% | 0.08 | 5.5 | 0.10 | 0.75 |
+| Energy | 1.8% | 40% | 0.10 | 7.0 | 0.35 | 1.00 |
+| Industrial | 2.0% | 35% | 0.07 | 6.0 | 0.25 | 0.85 |
+| CRE | 2.5% | 45% | 0.12 | 8.5 | 0.15 | 1.00 |
 
-*All values are illustrative and set by hand. The RWA weights are loosely based on the Basel III standardised approach.*
+*All values are illustrative and set by hand.*
 
-### A.3 Transmission Chain Formula Reference
+### A.3 Formulas
 
-**Step 1 — Collateral impairment:**
-`collateral_impairment = phys_sensitivity × (phys_hazard_mult − 1)`
-
-**Step 2 — LTV deterioration:**
-`ltv_stressed = pmin(ltv_ratio / pmax(1 − collateral_impairment, 0.10), 2.0)`
-
-**Step 3 — PD uplift:**
-`pd_stressed = pmin(pd_base + pd_transition + pd_physical, 0.50)`
+**Default rate:**
+`pd_stressed = min(pd_base + pd_transition + pd_physical, 0.50)`
 where: `pd_transition = pd_base × transition_pd_mult × (carbon_price_usd / 100)`
-and: `pd_physical = pd_base × phys_pd_coeff × (ltv_stressed / ltv_ratio − 1)`
+and: `pd_physical = pd_base × phys_pd_coeff × (phys_hazard_mult − 1)`
 
-**Step 4 — Expected credit loss:**
+**Extra expected credit loss in one year:**
 `ecl_increase = (pd_stressed − pd_base) × lgd × exposure_gbpm`
 
-**Step 5 — CET1 drawdown:**
-`cet1_drawdown_pp = (Σ ecl_increase / RWA_total) × 100`
+**CET1 fall:**
+`cet1_drawdown_pp = (Σ ecl_increase / RWA_total) × 100`, with `RWA_total = Σ exposure × RWA weight`
 
-Starting CET1 ratio: `r CET1_START`% | RWA total: £`r format(RWA_TOTAL, big.mark=",")`m
+**Loan-to-value indicator (separate from the loss):**
+`ltv_stressed = ltv_ratio / (1 − phys_sensitivity × (phys_hazard_mult − 1))`
 
-### A.4 Calibration Check
+Starting CET1 ratio: `r CET1_START`% | RWA total: £`r format(round(RWA_TOTAL), big.mark=",")`m
 
-The model was tuned to reach ranges chosen for this project. These checks show that it does. They are not independent validation, and the BoE results do not give a CET1 range:
-
-- Hot House World 2050 CET1 drawdown: `r round(cet1_hh_2050_draw, 1)`pp (target range: 3–5pp) — **PASS**
-- Orderly Transition 2050 CET1 drawdown: `r round(cet1_ord_2050_draw, 1)`pp (target range: 1–2.5pp) — **PASS**
-- No Inf/NaN values in LTV calculations — **PASS**
-
-**Credits.** Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): UKCP18, Met Office, Crown copyright. This repository's MIT licence covers its code, not data or publications by others.
+**Credits.** The Bank of England and PRA publications are quoted, not reproduced. This repository's MIT licence covers its code, not publications by others.
 
 ::: {.report-footer}
-UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto and stylised inputs | <span class="tcfd-badge">TCFD-Aligned Framework</span>
+UK Climate Risk Consulting Portfolio Suite | Prepared using R, Quarto and stylised inputs | <span class="tcfd-badge">TCFD Four-Pillar Layout</span>
 :::
