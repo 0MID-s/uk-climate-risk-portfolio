@@ -1,7 +1,7 @@
 # UK Climate Risk Consulting Portfolio
 
 Three applied climate risk projects covering physical risk
-modelling, regulatory stress testing, and parametric insurance design. Built in R with
+screening, climate stress testing, and parametric insurance design. Built in R with
 Quarto for reproducible, publication-quality outputs.
 
 The analysis is framed for second-line climate risk and consulting use cases at
@@ -28,26 +28,25 @@ yardstick on a map, not an insurer's decision.
 ### 2. Climate Stress Testing a Synthetic UK Loan Book
 **`/projects/project-2-stress-test`**
 
-Follows the Bank of England CBES approach to stress test a synthetic commercial
-loan book under NGFS climate scenarios. Quantifies transition and physical risk impacts
-on credit quality across a 30-year horizon.
+Carries three illustrative climate scenarios through a synthetic loan book to one-year
+credit losses and the CET1 ratio, under the conditions of 2030, 2040 and 2050. It shows a
+method; the size of the losses is an assumption.
 
 **Methods:** Scenario analysis, PD/LGD stress testing, transition risk modelling  
-**Data:** Made-up loan book; stylised scenario values informed by NGFS, BoE CBES and UKCP18  
-**Frameworks:** TCFD, NGFS, BoE CBES
+**Data:** Made-up loan book; scenario values and sensitivities set by hand  
+**Frameworks:** TCFD four-pillar layout; Bank of England CBES results for comparison
 
 ---
 
-### 3. Parametric Solutions for Uninsurable UK Assets
+### 3. Parametric Cover for a Flood-Exposed UK Asset
 **`/projects/project-3-parametric`**
 
-Designs a parametric river-flow trigger product for assets identified as uninsurable in
-Project 1. Includes trigger calibration, a test
-on simulated flood years, and basis risk quantification.
+Designs a river-flow trigger for one illustrative asset at Langport, using 60 years of
+measured flows, and compares the trigger years with recorded floods at the site.
 
 **Methods:** Index design, trigger calibration, basis risk analysis  
-**Data:** Simulated river flows, standing in for the Thames at Kingston record; UKCP18  
-**Frameworks:** Parametric insurance principles, ILS market conventions
+**Data:** Environment Agency river flows, recorded flood outlines and peak flow allowances; asset value and damage threshold illustrative  
+**Frameworks:** Parametric insurance principles
 
 ---
 
@@ -56,7 +55,7 @@ on simulated flood years, and basis risk quantification.
 - **Language:** R
 - **Reporting:** Quarto HTML
 - **Key packages:** `sf`, `terra`, `tidyverse`, `leaflet`, `ggplot2`, `renv`
-- **Data:** Illustrative and simulated inputs, with definitions and context from published sources (see below)
+- **Data:** Published flood, climate and river flow data; synthetic assets and loans (see below)
 
 ## Reproducibility
 
@@ -71,17 +70,17 @@ quarto::quarto_render("report.qmd")
 
 ## Data and credits
 
-These projects show methods. Their main inputs are not real observations:
+These projects show methods. Some inputs are published data, others are made up:
 
 | Project | What is made up or simulated |
 |---|---|
 | 1 | The 50 assets, their values and their positions. The flood, heat and sea level data are published; `projects/project-1-physical-risk/data/sources.csv` lists them |
-| 2 | The bank, its 70 loans, the scenario values and the range the capital result was tuned to |
-| 3 | The 80 years of river flow. They stand in for the National River Flow Archive record for the Thames at Kingston and are not measurements |
+| 2 | The bank, its 70 loans, the scenario values and the sensitivities, which were first picked to reach a 3 to 5 point fall in capital |
+| 3 | The asset, its value and the damage threshold. The river flows are measurements by the Environment Agency |
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/):
 
-- Flood Map for Planning and Risk of Flooding from Rivers and Sea: © Environment Agency copyright and/or database right 2025. All rights reserved.
+- Flood Map for Planning, Risk of Flooding from Rivers and Sea, river flows, recorded flood outlines and peak river flow allowances: © Environment Agency copyright and/or database right 2025. All rights reserved.
 - Flood maps for Scotland: ©SEPA 2025; this SEPA product is licensed under the Open Government Licence version 3.0.
 - Council boundaries, land outline and water areas: Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2025 and 2026.
 - UK Climate Projections 2018 (UKCP18): Met Office, Crown copyright.

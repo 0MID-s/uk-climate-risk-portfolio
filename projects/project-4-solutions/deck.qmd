@@ -47,14 +47,25 @@ p3 <- readRDS("../project-3-parametric/data/parametric.rds")
 scored       <- p1$portfolio_scored
 scenarios_p1 <- p1$portfolio_scenarios
 
-n_frontier       <- sum(scored$insurability_status == "Frontier")
-gbp_frontier     <- round(sum(scored$asset_value_gbp[scored$insurability_status == "Frontier"]) / 1e6, 0)
-gbp_expected_loss <- round(sum(scored$expected_loss_gbp) / 1e6, 1)
+is_status <- function(x) scored$insurability_status == x
+gbp_m     <- function(x) round(sum(x) / 1e6)
 
-# Assets at frontier under RCP8.5 2050
-frontier_2050 <- scenarios_p1 |>
-  filter(year == 2050, scenario == "RCP8.5", insurability_projected == "Frontier")
-n_frontier_2050_rcp85 <- nrow(frontier_2050)
+n_frontier   <- sum(is_status("Frontier"))
+gbp_frontier <- gbp_m(scored$asset_value_gbp[is_status("Frontier")])
+n_borderline <- sum(is_status("Borderline"))
+
+# Zone 3 leaves flood defences out; the yearly chance counts them
+zone3            <- filter(scored, flood_zone == "Zone 3")
+n_zone3          <- nrow(zone3)
+n_zone3_defended <- sum(zone3$chance_now %in% c("Low", "Very low"))
+
+# 2050s: Environment Agency "Climate Change 1" map, based on RCP8.5, England only
+later <- scenarios_p1 |>
+  filter(year == 2050, scenario == "RCP8.5", !is.na(chance_2050s))
+n_england        <- nrow(later)
+n_frontier_later <- sum(later$insurability_projected == "Frontier")
+gbp_frontier_later <- gbp_m(later$asset_value_gbp[later$insurability_projected == "Frontier"])
+stopifnot(n_zone3 > 0, n_england > 0)
 
 # ── Project 2 stats ───────────────────────────────────────────────────────────
 cet1_results <- p2$cet1_results
@@ -81,38 +92,38 @@ premium_uplift_pct <- round((sensitivity_table$pure_premium_gbp[3] /
 
 # ── Action Matrix (build from analytical findings) ────────────────────────────
 action_matrix <- tribble(
-  ~`Risk Finding`, ~Recommendation, ~`TCFD Pillar`, ~Priority, ~Timeline, ~Source,
-  paste0(n_frontier, " frontier assets — Flood Zone 3 (illustrative)"),
-  "Divest or restructure flood-frontier assets; commission RICS valuation uplift review",
-  "Strategy", "HIGH", "Near-term", "P1-R2",
+  ~`Risk Finding`, ~Recommendation, ~Priority, ~Source,
+  paste0(n_frontier + n_borderline, " sites at or near the 1 in 75 line today"),
+  "Obtain a site flood risk assessment and written insurance terms",
+  "HIGH", "P1-R1",
 
-  paste0("£", gbp_expected_loss, "m EAL — TCFD Metrics KPI"),
-  "Disclose EAL as TCFD Metrics & Targets quantitative indicator in annual climate report",
-  "Metrics & Targets", "HIGH", "Near-term", "P1-R3",
+  paste0(n_zone3_defended, " of ", n_zone3, " Zone 3 sites are Low or Very low once defences are counted"),
+  "Find out who maintains the defences and what is planned for them",
+  "HIGH", "P1-R2",
 
-  paste0(n_frontier_2050_rcp85, " frontier assets under RCP8.5 2050"),
-  "Test a parametric flood index where a gauge measures the hazard at the site",
-  "Risk Management", "HIGH", "Near-term", "P1-R5",
+  paste0("Frontier sites in England rise from ", n_frontier, " to ", n_frontier_later, " by the 2050s"),
+  "Check the 2050s map as well as today's before investing",
+  "HIGH", "P1-R4",
 
-  "Energy/Industrial: most of the transition loss (Disorderly 2050)",
-  "Review Energy/Industrial concentration limits",
-  "Risk Management", "HIGH", "Near-term", "P2-REC01",
+  "Energy and Industrial carry most of the transition loss (Disorderly 2050)",
+  "Review concentration limits for both sectors",
+  "HIGH", "P2-REC01",
 
-  paste0(n_ltv_breach, " loans pass 80% LTV, all commercial real estate — Hot House 2050"),
+  paste0(n_ltv_breach, " loans pass 80% LTV, all commercial real estate (Hot House 2050)"),
   "Use physical risk in LTV standards for commercial real estate",
-  "Risk Management", "HIGH", "Near-term", "P2-REC02",
+  "HIGH", "P2-REC02",
 
-  paste0("One-year CET1 fall of ", round(cet1_hh_2050_draw, 1), "pp — Hot House 2050, hand-set sensitivities"),
+  paste0("One-year CET1 fall of ", round(cet1_hh_2050_draw, 1), "pp (Hot House 2050, hand-set sensitivities)"),
   "Include climate scenarios in the ICAAP",
-  "Metrics & Targets", "MEDIUM", "Medium-term", "P2-REC03",
+  "MEDIUM", "P2-REC03",
 
   "Both payout structures miss the same years",
   "Choose the structure by cash need, and show the insured the basis risk",
-  "Risk Management", "HIGH", "Near-term", "P3-REC01/04",
+  "HIGH", "P3-REC01/04",
 
-  paste0("+", premium_uplift_pct, "% pure premium — 2050s higher central allowance, RCP8.5"),
+  paste0("+", premium_uplift_pct, "% pure premium (2050s higher central allowance, RCP8.5)"),
   "Fix dates on which the trigger and the premium are set again",
-  "Risk Management", "MEDIUM", "Medium-term", "P3-REC03"
+  "MEDIUM", "P3-REC03"
 )
 
 # ── Resilience Scoring Framework ──────────────────────────────────────────────
@@ -155,29 +166,29 @@ p_cet1 <- ggplot(cet1_plot_data,
   theme_climate_risk_dark(base_size = 14)
 ```
 
-## Analytical Arc
+## Analytical Arc {.smaller}
 
 **Three worked examples and what follows from them**
 
 | Stage | Project | Core Question |
 |-------|---------|---------------|
-| **Exposure** | P1: Physical Risk & Insurability Frontier | Which assets are already uninsurable — and what is the capital at risk? |
+| **Exposure** | P1: Physical Risk & Insurability Frontier | Which sites do the flood maps put above a yearly chance of 1 in 75, today and in the 2050s? |
 | **Transmission** | P2: Climate Stress Testing | How does physical and transition risk flow through to credit loss and capital erosion? |
 | **Solutions** | P3: Parametric Insurance Design | Can index-based risk transfer close the protection gap — and at what basis risk cost? |
 | **Synthesis** | P4: This Deck | What are the prioritised actions? |
 
 ::: {.fragment}
-*Measured: the river flows in Project 3. Illustrative: the asset portfolio, the loan book, and the scenario values and sensitivities in Project 2*
+*Published or measured: the flood, heat and sea level data in Project 1 and the river flows in Project 3. Illustrative: the asset portfolio, the loan book, and the scenario values and sensitivities in Project 2*
 :::
 
-## Portfolio Context
+## Portfolio Context {.smaller}
 
 :::: {.columns}
 
 ::: {.column width="55%"}
 - **£5bn synthetic UK institutional portfolio** — 50 assets across Infrastructure, Energy, Industrial, Commercial RE, and Financial sectors
 - **Three steps:** physical risk exposure → credit stress → parametric risk transfer. Project 2 uses its own synthetic loan book
-- **Geography:** UK-focused; illustrative data, with public sources for context
+- **Geography:** 42 assets in England, 8 in Scotland. Values and positions are invented
 :::
 
 ::: {.column width="45%"}
@@ -193,7 +204,7 @@ knitr::kable(sector_weights, format = "html")
 
 ::::
 
-## The Risk Arc
+## The Risk Arc {.smaller}
 
 <div class="stat-grid">
 <div class="stat-box">
@@ -214,14 +225,16 @@ knitr::kable(sector_weights, format = "html")
 
 > The projects show **how** climate hazard can be carried into financial figures. The loan losses in Project 2 are not estimates for a real bank.
 
-## Physical Risk: The Insurability Frontier
+## Physical Risk: The Insurability Frontier {.smaller}
 
 :::: {.columns}
 
 ::: {.column width="38%"}
-- **`r n_frontier` assets** classified at the insurability frontier — Flood Zone 3 (illustrative), effectively uninsurable at commercial terms
-- **£`r gbp_frontier`m AUM** exposed at the frontier — capital at structural risk of stranded-asset repricing
-- **`r n_frontier_2050_rcp85` frontier assets** projected by 2050 under RCP8.5 — the pipeline of risk is growing
+- **`r n_frontier` of `r nrow(scored)` sites (£`r gbp_frontier`m)** are at the frontier today: the flood map gives them a yearly chance above 1 in 75. `r n_borderline` more are borderline
+- **`r n_zone3_defended` of `r n_zone3`** Zone 3 sites drop below 1 in 100 once defences are counted
+- **`r n_frontier_later` of `r n_england` English sites (£`r gbp_frontier_later`m)** are at the frontier in the 2050s (Environment Agency Climate Change 1, based on RCP8.5)
+
+The line is a yardstick on a map, not an insurer's decision.
 :::
 
 ::: {.column width="62%"}
@@ -229,24 +242,22 @@ knitr::kable(sector_weights, format = "html")
 #| fig-width: 6
 #| fig-height: 4
 
-insurability_palette <- c(
-  "Low"      = "#2E86AB",
-  "Medium"   = "#E8A838",
-  "High"     = "#C0392B",
-  "Frontier" = "#8B0000"
-)
+status_levels <- c("Standard", "Borderline", "Frontier")
 
-scored |>
-  count(sector, insurability_status) |>
-  ggplot(aes(x = sector, y = n, fill = insurability_status)) +
-  geom_col(position = "stack") +
-  scale_fill_manual(values = insurability_palette, name = "Insurability Status") +
-  labs(
-    title = "Assets by Insurability Status and Sector",
-    x = NULL, y = "Number of Assets"
-  ) +
-  theme_climate_risk_dark(base_size = 11) +
-  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+bind_rows(
+  transmute(later, when = "Today", status = insurability_status),
+  transmute(later, when = "2050s", status = insurability_projected)
+) |>
+  mutate(when = factor(when, levels = c("2050s", "Today")),
+         status = factor(status, levels = status_levels)) |>
+  count(when, status) |>
+  ggplot(aes(x = n, y = when, fill = status)) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = n), position = position_stack(vjust = 0.5), colour = "#ffffff", size = 5) +
+  scale_fill_manual(values = c(Standard = "#2E86AB", Borderline = "#B9770E", Frontier = "#C0392B"),
+                    breaks = rev(status_levels), name = NULL) +
+  labs(title = "English sites by status", x = "Number of sites", y = NULL) +
+  theme_climate_risk_dark(base_size = 14)
 ```
 :::
 
@@ -262,7 +273,7 @@ p_cet1
 
 Hot House 2050 conditions: one year of extra expected credit loss (£`r round(ecl_hh_2050_gbpm)`m) takes CET1 to **`r round(cet1_hh_2050_ratio, 1)`%**, before income. Each point is a separate one-year test. The sensitivities were set by hand, so the size is an assumption.
 
-## Parametric Solutions: Basis Risk & Premium Sensitivity
+## Parametric Cover: Basis Risk and Premium {.smaller}
 
 :::: {.columns}
 
@@ -307,7 +318,7 @@ ggplot(sensitivity_plot, aes(x = Scenario, y = pure_premium_gbp, fill = Scenario
 
 ::::
 
-## Prioritised Action Matrix
+## Prioritised Action Matrix {.smaller}
 
 ```{r}
 knitr::kable(action_matrix, format = "html")
@@ -317,7 +328,7 @@ knitr::kable(action_matrix, format = "html")
 Each action comes from one project, shown in the Source column.
 :::
 
-## Resilience Scoring Framework
+## Resilience Scoring Framework {.smaller}
 
 ```{r}
 knitr::kable(resilience_scores, format = "html",
@@ -332,7 +343,7 @@ The scores are set by hand as a basis for discussion. They are not calculated fr
 **Commercial RE (Total: 17):** scored low on adaptation because buildings cannot move. All loans that pass 80% LTV in Project 2 are in this sector.
 :::
 
-## Skills & Methodology Demonstrated
+## Methods and Sources {.smaller}
 
 :::: {.columns}
 
@@ -341,7 +352,7 @@ The scores are set by hand as a basis for discussion. They are not calculated fr
 
 | Project | Methods |
 |---------|---------------------|
-| P1: Physical Risk | Spatial analysis, UKCP18 projections, Leaflet mapping, protection gap estimation |
+| P1: Physical Risk | Point look-ups in published flood maps, UKCP18 heat and sea level data, Leaflet mapping |
 | P2: Credit Stress | Credit risk modelling (PD, LGD, ECL, CET1), scenario and sensitivity analysis |
 | P3: Parametric Design | Extreme value statistics (GEV), Monte Carlo simulation, parametric insurance design, basis risk quantification |
 | P4: This Deck | Summary of the three projects |
@@ -356,7 +367,7 @@ The scores are set by hand as a basis for discussion. They are not calculated fr
 - Bank of England CBES results (May 2022), for comparison only
 - Scenario types after the NGFS families; the values are assumptions
 - Environment Agency river flows, recorded flood outlines and peak flow allowances
-- EA Flood Zone definitions, UKCP18 RCP4.5/8.5 projections
+- Environment Agency and SEPA flood maps; Met Office UKCP18
 - Flood Re eligibility rules
 :::
 
@@ -364,8 +375,8 @@ The scores are set by hand as a basis for discussion. They are not calculated fr
 
 ## Thank You {.center}
 
-> Three worked examples: which assets are exposed, how a loan book could react, and what a parametric cover can and cannot do.
+> Three worked examples: which sites are exposed, how a loan book could react, and what a parametric cover can and cannot do.
 
 <br>
 
-<small>Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): Environment Agency, © Environment Agency copyright and/or database right.</small>
+<small>Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): © Environment Agency copyright and/or database right 2025. All rights reserved. ©SEPA 2025. Met Office UKCP18, Crown copyright.</small>
