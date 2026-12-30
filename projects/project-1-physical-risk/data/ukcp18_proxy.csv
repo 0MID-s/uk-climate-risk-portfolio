@@ -1,5 +1,0 @@
-scenario,year,temp_uplift_c,flood_intensity_multiplier,source_note
-RCP4.5,2030,0.9,1.10,"UKCP18 Temperature Factsheet Table 2 (50th percentile, 1981-2000 baseline)"
-RCP4.5,2050,1.4,1.20,"UKCP18 Temperature Factsheet Table 2 (50th percentile, 1981-2000 baseline)"
-RCP8.5,2030,1.0,1.15,"UKCP18 Temperature Factsheet Table 2 (50th percentile, 1981-2000 baseline)"
-RCP8.5,2050,2.0,1.40,"UKCP18 Temperature Factsheet Table 2 (50th percentile, 1981-2000 baseline)"

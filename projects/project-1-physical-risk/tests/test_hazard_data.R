@@ -41,7 +41,7 @@ test_that("heat and sea level data cover every asset, by warming level and by RC
 
 test_that("every data file has a source with a link and a licence", {
   sources <- read_data("../data/sources.csv")
-  files <- setdiff(list.files("../data", pattern = "\\.csv$"), c("sources.csv", "ukcp18_proxy.csv"))
+  files <- setdiff(list.files("../data", pattern = "\\.csv$"), "sources.csv")
   expect_true(all(files %in% sources$file))
   expect_true(all(startsWith(sources$link, "https://")))
   expect_true(all(startsWith(sources$licence, "Open Government Licence")))
