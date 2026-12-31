@@ -2,7 +2,7 @@
 # correct_coordinates.R
 # How the positions of 12 assets were corrected (run once, 30 December 2026)
 # =============================================================================
-# The 50 assets are made up, but each one names a council. A check against the
+# The 50 assets are synthetic, but each one names a council. A check against the
 # official boundaries showed that 11 positions were in the sea, a harbour or a
 # tidal river, and a check against the water areas on the Ordnance Survey map
 # showed that a gas storage site stood in a drainage ditch. This script applies

@@ -3,7 +3,7 @@
 UK Climate Risk Consulting Portfolio Suite
 
 A screen of 50 synthetic UK assets worth £5bn against published flood, heat and sea
-level data. The assets, their values and their positions are made up. The hazard data
+level data. The assets, their values and their positions are synthetic. The hazard data
 come from the Environment Agency, SEPA and the Met Office.
 
 **What the frontier is:** a site is at the insurability frontier when the published

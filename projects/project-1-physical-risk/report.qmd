@@ -78,7 +78,7 @@ names_of <- function(d) paste(arrange(d, desc(asset_value_gbp))$asset_name, coll
 ## Impact Summary
 
 ::: {.callout-warning appearance="simple"}
-**Data note: the portfolio is made up, the hazard data are published.** The 50 assets, their values and their positions are synthetic. The flood, heat and sea level figures were read from Environment Agency, SEPA and Met Office data at those positions on 30 December 2026. The results describe points on a map and say nothing about real companies or buildings.
+**Data note: the portfolio is synthetic, the hazard data are published.** The 50 assets, their values and their positions are synthetic. The flood, heat and sea level figures were read from Environment Agency, SEPA and Met Office data at those positions on 30 December 2026. The results describe points on a map and say nothing about real companies or buildings.
 :::
 
 ::: {.callout-note appearance="simple"}

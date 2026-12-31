@@ -20,11 +20,11 @@ The reports of [project 1](projects/project-1-physical-risk/report.html), [proje
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flood-line-dark.png">
-  <img src="docs/images/flood-line.png" width="408" alt="Project 1: 2 of 50 made-up sites are above the 1 in 75 flood line today, 10 of the 42 in England in the 2050s. Drawing: one dot for each site, those above the line in blue.">
+  <img src="docs/images/flood-line.png" width="408" alt="Project 1: 2 of 50 synthetic sites are above the 1 in 75 flood line today, 10 of the 42 in England in the 2050s. Drawing: one dot for each site, those above the line in blue.">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/capital-ratio-dark.png">
-  <img src="docs/images/capital-ratio.png" width="408" alt="Project 2: the capital ratio of a made-up bank falls from 14.2% to 11.0% in the worst case. Drawing: four bars, one before and one for each climate scenario.">
+  <img src="docs/images/capital-ratio.png" width="408" alt="Project 2: the capital ratio of a synthetic bank falls from 14.2% to 11.0% in the worst case. Drawing: four bars, one before and one for each climate scenario.">
 </picture>
 </p>
 
@@ -38,7 +38,7 @@ yardstick on a map, not an insurer's decision.
 
 **Result:** 2 of the 50 sites are above the 1 in 75 line today. In the 2050s it is 10 of the
 42 sites in England; no such map exists for Scotland. Main limit: the 2050s map shows one
-scenario only, based on RCP8.5, and each site is a single made-up point on it.
+scenario only, based on RCP8.5, and each site is a single synthetic point on it.
 
 **Methods:** Point look-ups in flood maps, one threshold for today and the 2050s  
 **Data:** Synthetic assets; Environment Agency and SEPA flood maps, Met Office UKCP18  
@@ -54,12 +54,12 @@ credit losses and the CET1 ratio, under the conditions of 2030, 2040 and 2050. I
 method; the size of the losses is an assumption.
 
 **Result:** In the worst case (Hot House World, 2050), one year of extra credit loss takes the
-CET1 ratio of the made-up bank from 14.2% to 11.0%. This is an assumption and no evidence about
+CET1 ratio of the synthetic bank from 14.2% to 11.0%. This is an assumption and no evidence about
 real banks: the scenario values and sensitivities were set by hand, and the sensitivities were
 first picked to give a fall of 3 to 5 points.
 
 **Methods:** Scenario analysis, PD/LGD stress testing, transition risk modelling  
-**Data:** Made-up loan book; scenario values and sensitivities set by hand  
+**Data:** Synthetic loan book; scenario values and sensitivities set by hand  
 **Frameworks:** TCFD four-pillar layout; Bank of England CBES results for comparison
 
 ---
@@ -105,9 +105,9 @@ quarto::quarto_render("report.qmd")
 
 ## Data and credits
 
-These projects show methods. Some inputs are published data, others are made up:
+These projects show methods. Some inputs are published data, others are synthetic:
 
-| Project | What is made up or simulated |
+| Project | What is synthetic or simulated |
 |---|---|
 | 1 | The 50 assets, their values and their positions. The flood, heat and sea level data are published; `projects/project-1-physical-risk/data/sources.csv` lists them |
 | 2 | The bank, its 70 loans, the scenario values and the sensitivities, which were first picked to reach a 3 to 5 point fall in capital |
