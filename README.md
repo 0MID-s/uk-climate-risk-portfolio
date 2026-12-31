@@ -94,11 +94,17 @@ record, which flatters the match.
 
 ## Reproducibility
 
-Each project uses `renv` for package lockfiles. To reproduce any report:
+Each project has its own list of R packages, `renv.lock`. To rebuild a report, start R in the project's folder and install the packages:
 
 ```r
-renv::restore()
-quarto::quarto_render("report.qmd")
+install.packages("renv")   # if it is missing
+renv::restore()            # in projects 1 and 4, let renv activate the project
+```
+
+Then, in a terminal in the same folder:
+
+```bash
+quarto render report.qmd   # project 4: deck.qmd
 ```
 
 </details>
