@@ -122,7 +122,7 @@ This report carries three illustrative climate scenarios (Orderly, Disorderly, H
 **Key Findings**
 
 - Under Hot House World 2050 conditions, one year of extra expected credit loss is £`r round(ecl_hh_2050_gbpm, 0)`m, or `r round(cet1_hh_2050_draw, 1)`pp of risk-weighted assets. The size follows from hand-set sensitivities
-- Physical hazard drives most of the loss in all three scenarios; the carbon price costs most under Disorderly Transition
+- Physical hazard drives most of the loss in all three scenarios; in 2050 the carbon price costs most under Disorderly Transition
 - `r n_ltv_breach` loans pass an 80% loan-to-value level under physical risk stress, all of them commercial real estate
 :::
 
@@ -180,7 +180,7 @@ Climate policy starts early and tightens steadily. The assumed carbon price rise
 
 **Disorderly Transition**
 
-Policy is delayed and then tightens abruptly. The assumed carbon price is $30/tCO2 in 2030 and $500/tCO2 in 2050. This scenario has the largest transition loss of the three, and a physical loss between the other two.
+Policy is delayed and then tightens abruptly. The assumed carbon price is $30/tCO2 in 2030 and $500/tCO2 in 2050. In 2050 this scenario has the largest transition loss of the three. Its physical loss lies between the other two.
 
 **Hot House World**
 
@@ -684,7 +684,7 @@ comparison_df <- tibble(
     "Impairment rates just over 50% higher (No Additional Action)"
   ),
   Commentary = c(
-    "Same direction, larger here: the assumed late carbon price is high",
+    "Same direction, larger here: mostly through the higher assumed physical hazard, the rest through the carbon price",
     "Same direction, several times larger here: the physical risk sensitivities are set far above what the banks projected"
   )
 )

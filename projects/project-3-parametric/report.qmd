@@ -82,7 +82,7 @@ fit_gev           <- parametric_results$fit_gev
 
 ::: {.callout-note appearance="simple"}
 ### Record Against Floods
-**`r sum(trigger_breaches$RecordedFlood)` of `r sum(amax_data$RecordedFlood)` recorded floods paid**
+**`r sum(trigger_breaches$RecordedFlood)` of `r sum(amax_data$RecordedFlood)` recorded floods fell in trigger years**
 
 The trigger was passed in every water year with a recorded flood outline over the site (February 1990, November 2012, early 2014), and in `r sum(!trigger_breaches$RecordedFlood)` years without one. Three floods are very few.
 :::
@@ -498,7 +498,7 @@ datatable(
 ```
 
 ::: {.callout-warning appearance="simple"}
-**How to read these rates.** `r round(basis_risk_table$Type_II_share[1], 0)`% of simulated loss years go unpaid, with an average loss of `r paste0("\u00a3", format(round(worked_example$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` in those years. This follows almost entirely from the assumption that damage starts at the 1-in-5 year flow while the cover starts at 1-in-10. Type I is close to zero for the same reason. The flood record in Section 3.4 points the other way: no missed flood at the site and three payments without a recorded one. Either damage starts at a higher flow than assumed here, or floods at the site went unrecorded.
+**How to read these rates.** `r round(basis_risk_table$Type_II_share[1], 0)`% of simulated loss years go unpaid, with an average loss of `r paste0("\u00a3", format(round(worked_example$gap_A_gbp / 1e6, 1), nsmall = 1), "m")` in those years. This follows almost entirely from the assumption that damage starts at the 1-in-5 year flow while the cover starts at 1-in-10. Type I is close to zero for the same reason. The flood record in Section 3.4 points the other way: no missed flood at the site and three payments without a recorded one. Possible reasons are the assumed damage threshold, unrecorded floods, river gauges that do not show the water level at the site, and chance.
 
 **The pure premium** of Structure A is about 10% of the limit by construction, because the trigger is a 1-in-10 year level. The interval shows simulation error only. The uncertainty of the trigger itself is larger. A market premium would add expenses, capital cost and a margin for this uncertainty.
 :::

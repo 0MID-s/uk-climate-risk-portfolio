@@ -20,7 +20,7 @@ The reports of [project 1](projects/project-1-physical-risk/report.html), [proje
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flood-line-dark.png">
-  <img src="docs/images/flood-line.png" width="408" alt="Project 1: 2 of 50 synthetic sites are above the 1 in 75 flood line today, 10 of the 42 in England in the 2050s. Drawing: one dot for each site, those above the line in blue.">
+  <img src="docs/images/flood-line.png" width="408" alt="Project 1: 2 of 50 synthetic sites are above the 1 in 75 flood line today, and 3 more are borderline. In the 2050s it is 10 of the 42 in England. Drawing: one dot for each site, those above the line in blue.">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/capital-ratio-dark.png">
@@ -36,9 +36,10 @@ which sites the flood maps put above a yearly chance of 1 in 75, how maps with a
 flood defences differ, and how the picture changes in England by the 2050s. The 1 in 75
 line is a yardstick on a map, not an insurer's decision.
 
-**Result:** 2 of the 50 sites are above the 1 in 75 line today. In the 2050s it is 10 of the
-42 sites in England; no such map exists for Scotland. Main limit: the 2050s map shows one
-scenario only, based on RCP8.5, and each site is a single synthetic point on it.
+**Result:** 2 of the 50 sites are above the 1 in 75 line today, and 3 more are borderline. In
+the 2050s it is 10 of the 42 sites in England; no such map exists for Scotland. Main limit:
+the 2050s map shows one scenario only, based on RCP8.5, and each site is a single synthetic
+point on it.
 
 **Methods:** Point look-ups in flood maps, one threshold for today and the 2050s  
 **Data:** Synthetic assets; Environment Agency and SEPA flood maps, Met Office UKCP18  
@@ -130,5 +131,7 @@ Contains public sector information licensed under the [Open Government Licence v
 - UK Climate Projections 2018 (UKCP18): Met Office, Crown copyright.
 
 Other sources are cited in each report. Not all of them are openly licensed.
+
+**Use of AI:** Claude, an AI model, helped with the code, the analysis and the texts.
 
 The [MIT licence](LICENSE) covers the code in this repository. It does not cover data or publications by others.
