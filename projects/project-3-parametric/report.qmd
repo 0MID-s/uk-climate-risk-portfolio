@@ -207,7 +207,7 @@ The index is built around one worked example, Langport Water Treatment Works. Th
 
 3. **Access.** The Environment Agency publishes the flows under the Open Government Licence, so the input file can be stored with this report.
 
-**Choice of the window:** ten days was chosen after comparing windows from 1 to 30 days on the same record. Windows of 10, 14 and 15 days select the same six trigger years; the other windows miss one or two of the three recorded floods. A choice made on the same data flatters the result.
+**Choice of the window:** ten days was chosen after comparing windows from 1 to 30 days on the same record. All windows from 9 to 15 days select the same six trigger years, and those of 16 and 17 days also catch all three recorded floods. Shorter and longer windows miss one or two of them. A choice made on the same data flatters the result.
 
 **Spatial basis risk:** the gauges measure the inflow to the moors, not the water level at the site. Pumping, embankments, sluices and flood works since 2014 can break the link between the two.
 

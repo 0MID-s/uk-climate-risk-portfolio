@@ -36,7 +36,7 @@ N_SIM <- 10000   # Monte Carlo sample size: large enough for stable CI, fast eno
 # Flow = highest 10-day mean of the daily flows at Chiselborough (Parrett), Ashford Mill (Isle)
 # and Pen Mill (Yeo) added together, per water year. The moors around Langport flood in long wet
 # spells, so a 10-day mean describes the hazard better than a one-day peak. The window was chosen
-# after comparing 1 to 30 days on the same record: 10, 14 and 15 days select the same six years.
+# after comparing 1 to 30 days on the same record: all windows from 9 to 15 days select the same six years.
 
 amax_raw <- read.csv("data/parrett_annual_max.csv")
 amax_raw$Date <- as.Date(amax_raw$Date)
