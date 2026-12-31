@@ -2,14 +2,31 @@
 
 Three applied climate risk projects covering physical risk
 screening, climate stress testing, and parametric insurance design. Built in R with
-Quarto for reproducible, publication-quality outputs.
+Quarto for reproducible reports.
 
-The analysis is framed for second-line climate risk and consulting use cases at
-Lloyd's/specialty insurers, reinsurers, and asset managers with climate mandates.
+<p><img src="docs/images/cover.png" width="100%" alt="Six payouts in sixty years, three recorded floods. Drawing: one bar for each year with its highest 10-day river flow. Six bars pass the payout line, and three of them are marked as years with a recorded flood."></p>
+
+**A parametric flood cover (project 3), triggered by river flow upstream of Langport, would
+have paid in six of the last sixty years. In three of them, a flood was recorded at the site.**
+The trigger was set on the same sixty years, so this shows how the design works on past data
+and does not predict future payouts.
 
 ---
 
 ## Projects
+
+The reports of [project 1](projects/project-1-physical-risk/report.html), [project 2](projects/project-2-stress-test/report.html) and [project 3](projects/project-3-parametric/report.html) are HTML files. GitHub shows them as code, so download them and open them in a browser.
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flood-line-dark.png">
+  <img src="docs/images/flood-line.png" width="408" alt="Project 1: 2 of 50 made-up sites are above the 1 in 75 flood line today, 10 of the 42 in England in the 2050s. Drawing: one dot for each site, those above the line in blue.">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/capital-ratio-dark.png">
+  <img src="docs/images/capital-ratio.png" width="408" alt="Project 2: the capital ratio of a made-up bank falls from 14.2% to 11.0% in the worst case. Drawing: four bars, one before and one for each climate scenario.">
+</picture>
+</p>
 
 ### 1. Physical Risk & the Insurability Frontier
 **`/projects/project-1-physical-risk`**
@@ -18,6 +35,10 @@ Screens 50 synthetic UK assets against published flood, heat and sea level data.
 which sites the flood maps put above a yearly chance of 1 in 75, how much of that depends
 on flood defences, and how it changes in England by the 2050s. The 1 in 75 line is a
 yardstick on a map, not an insurer's decision.
+
+**Result:** 2 of the 50 sites are above the 1 in 75 line today. In the 2050s it is 10 of the
+42 sites in England; no such map exists for Scotland. Main limit: the 2050s map shows one
+scenario only, based on RCP8.5, and each site is a single made-up point on it.
 
 **Methods:** Point look-ups in flood maps, one threshold for today and the 2050s  
 **Data:** Synthetic assets; Environment Agency and SEPA flood maps, Met Office UKCP18  
@@ -32,6 +53,11 @@ Carries three illustrative climate scenarios through a synthetic loan book to on
 credit losses and the CET1 ratio, under the conditions of 2030, 2040 and 2050. It shows a
 method; the size of the losses is an assumption.
 
+**Result:** In the worst case (Hot House World, 2050), one year of extra credit loss takes the
+CET1 ratio of the made-up bank from 14.2% to 11.0%. This is an assumption and no evidence about
+real banks: the scenario values and sensitivities were set by hand, and the sensitivities were
+first picked to give a fall of 3 to 5 points.
+
 **Methods:** Scenario analysis, PD/LGD stress testing, transition risk modelling  
 **Data:** Made-up loan book; scenario values and sensitivities set by hand  
 **Frameworks:** TCFD four-pillar layout; Bank of England CBES results for comparison
@@ -44,11 +70,18 @@ method; the size of the losses is an assumption.
 Designs a river-flow trigger for one illustrative asset at Langport, using 60 years of
 measured flows, and compares the trigger years with recorded floods at the site.
 
+**Result:** The trigger was passed in 6 of the 60 years, among them all 3 with a recorded
+flood at the site. Main limit: three floods are very few, and the 10-day flow window was
+chosen on the same record, which flatters the match.
+
 **Methods:** Index design, trigger calibration, basis risk analysis  
 **Data:** Environment Agency river flows, recorded flood outlines and peak flow allowances; asset value and damage threshold illustrative  
 **Frameworks:** Parametric insurance principles
 
 ---
+
+<details>
+<summary><b>Stack and reproducibility</b></summary>
 
 ## Stack
 
@@ -65,6 +98,8 @@ Each project uses `renv` for package lockfiles. To reproduce any report:
 renv::restore()
 quarto::quarto_render("report.qmd")
 ```
+
+</details>
 
 ---
 
