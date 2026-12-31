@@ -132,6 +132,4 @@ Contains public sector information licensed under the [Open Government Licence v
 
 Other sources are cited in each report. Not all of them are openly licensed.
 
-**Use of AI:** Claude, an AI model, helped with the code, the analysis and the texts.
-
 The [MIT licence](LICENSE) covers the code in this repository. It does not cover data or publications by others.
