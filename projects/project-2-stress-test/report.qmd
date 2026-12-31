@@ -59,6 +59,10 @@ cet1_hh_2050_ratio <- cet1_results %>% filter(scenario == "Hot House", horizon =
 cet1_ord_2050_draw <- cet1_results %>% filter(scenario == "Orderly", horizon == 2050) %>% pull(cet1_drawdown_pp)
 cet1_dis_2050_draw <- cet1_results %>% filter(scenario == "Disorderly", horizon == 2050) %>% pull(cet1_drawdown_pp)
 
+# CET1 fall if the extra hazard (multiplier - 1) moves by 20%, instead of the multiplier
+hh_2050_steps      <- transmission %>% filter(scenario == "Hot House", horizon == 2050)
+extra_hazard_20pct <- -(hh_2050_steps$step_transition + c(0.8, 1.2) * hh_2050_steps$step_physical)
+
 # ECL headlines
 ecl_hh_2050_gbpm   <- cet1_results %>% filter(scenario == "Hot House", horizon == 2050) %>% pull(total_ecl_increase_gbpm)
 ecl_ord_2050_gbpm  <- cet1_results %>% filter(scenario == "Orderly", horizon == 2050) %>% pull(total_ecl_increase_gbpm)
@@ -594,7 +598,7 @@ knitr::kable(
 
 ### 4.2 Sensitivity Analysis
 
-Results are sensitive to key modelling assumptions. The tornado chart below shows how the CET1 drawdown under Hot House World 2050 changes when one assumption changes at a time: carbon price ±50%, physical hazard multiplier ±20%, loss given default (LGD) ±15% and base PD ±25%. The physical hazard multiplier matters most (`r round(sensitivity$low_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)` to `r round(sensitivity$high_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)`pp). The carbon price hardly matters here, because it is low in this scenario.
+Results are sensitive to key modelling assumptions. The tornado chart below shows how the CET1 drawdown under Hot House World 2050 changes when one assumption changes at a time: carbon price ±50%, physical hazard multiplier ±20%, loss given default (LGD) ±15% and base PD ±25%. The bar for physical hazard is the widest (`r round(sensitivity$low_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)` to `r round(sensitivity$high_drawdown_pp[sensitivity$parameter == "phys_mult"], 1)`pp), because of the range chosen for it: 20% of the multiplier (1.55) is 56% of the extra hazard, the part above 1. With the extra hazard itself moved by 20%, the range would be `r round(extra_hazard_20pct[1], 1)` to `r round(extra_hazard_20pct[2], 1)`pp, narrower than the one for base PD. The carbon price hardly matters here, because it is low in this scenario.
 
 ```{r tornado-chart}
 # sensitivity tibble from cache: parameter, low_drawdown_pp, central_drawdown_pp, high_drawdown_pp
@@ -735,7 +739,7 @@ What a bank with these results could do next. The paragraph references are to PR
 :::
 
 ::: {.callout-warning title="REC-04 (MEDIUM): Publish Scenario Results with Their Assumptions" appearance="simple"}
-**Finding:** The result depends more on the assumed physical hazard than on anything else (Section 4.2).
+**Finding:** The result depends on values set by hand, above all on the physical hazard, the base PD and the LGD (Section 4.2).
 
 **Action:** Any published figure should come with its horizon, its assumptions and the sensitivity range.
 :::
