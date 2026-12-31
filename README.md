@@ -32,9 +32,9 @@ The reports of [project 1](projects/project-1-physical-risk/report.html), [proje
 **`/projects/project-1-physical-risk`**
 
 Screens 50 synthetic UK assets against published flood, heat and sea level data. Shows
-which sites the flood maps put above a yearly chance of 1 in 75, how much of that depends
-on flood defences, and how it changes in England by the 2050s. The 1 in 75 line is a
-yardstick on a map, not an insurer's decision.
+which sites the flood maps put above a yearly chance of 1 in 75, how maps with and without
+flood defences differ, and how the picture changes in England by the 2050s. The 1 in 75
+line is a yardstick on a map, not an insurer's decision.
 
 **Result:** 2 of the 50 sites are above the 1 in 75 line today. In the 2050s it is 10 of the
 42 sites in England; no such map exists for Scotland. Main limit: the 2050s map shows one
@@ -70,10 +70,10 @@ first picked to give a fall of 3 to 5 points.
 Designs a river-flow trigger for one illustrative asset at Langport, using 60 years of
 measured flows, and compares the trigger years with recorded floods at the site.
 
-**Result:** The trigger was passed in 6 of the 60 years, which is what a 1-in-10-year trigger
-should give, and these include all 3 years with a recorded flood at the site. If every
-trigger year pays the full limit of £11.6m, the expected payout is about £1.2m a year, before
-an insurer's costs and margin.
+**Result:** The trigger was passed in 6 of the 60 years. A count near 6 is by design, because
+the 1-in-10-year level was set on the same years. These 6 include all 3 years with a recorded
+flood at the site. If every trigger year pays the full limit of £11.6m, the expected payout is
+about £1.2m a year, before an insurer's costs and margin.
 Main limit: three floods are very few, and the 10-day flow window was chosen on the same
 record, which flatters the match.
 

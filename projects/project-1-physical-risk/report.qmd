@@ -95,10 +95,10 @@ names_of <- function(d) paste(arrange(d, desc(asset_value_gbp))$asset_name, coll
 :::
 
 ::: {.callout-note appearance="simple"}
-### What Defences Change
+### With Defences Counted
 **`r nrow(zone_3_low)` of `r nrow(zone_3)` sites**
 
-In Flood Zone 3, which leaves defences out, this many have a yearly chance below 1 in 100 once defences are counted.
+In Flood Zone 3, which leaves defences out, this many have a yearly chance below 1 in 100 on the map that counts defences.
 :::
 
 ::: {.callout-note appearance="simple"}
@@ -111,7 +111,7 @@ Up from `r nrow(filter(england, insurability_status == "Frontier"))` today, in t
 </div>
 
 ::: {.section-lede}
-This report screens a synthetic £5bn UK portfolio for flood, heat and sea level rise. It shows which sites the published maps already put above a yearly flood chance of 1 in 75, how much of that depends on flood defences, and how the picture changes in England by the 2050s.
+This report screens a synthetic £5bn UK portfolio for flood, heat and sea level rise. It shows which sites the published maps already put above a yearly flood chance of 1 in 75, how maps with and without flood defences differ, and how the picture changes in England by the 2050s.
 :::
 
 ::: {.callout-important appearance="simple"}
@@ -154,7 +154,7 @@ cat(paste0(
 
 ::: {.callout-warning title="Key Recommendations" appearance="simple"}
 1. Obtain a site flood risk assessment and written insurance terms for the `r nrow(frontier) + nrow(borderline)` sites that are at the frontier or borderline today.
-2. Find out who maintains the defences behind the `r nrow(zone_3_low)` Zone 3 sites that depend on them.
+2. Find out who maintains the defences behind the `r nrow(zone_3_low)` Zone 3 sites that may depend on them.
 3. Report the amount and share of assets exposed to flood, today and in the 2050s.
 4. Check new sites against the 2050s map as well as today's.
 :::
@@ -444,7 +444,7 @@ Land outline: Office for National Statistics licensed under the Open Government 
 ## 4. Flood Risk With and Without Defences
 
 ::: {.section-lede}
-Of the `r nrow(england)` English sites, `r nrow(zone_3)` are in Flood Zone 3. Once defences are counted, `r nrow(zone_3_low)` of them have a Low or Very low yearly chance. Their rating depends on defences that have to be kept in good condition.
+Of the `r nrow(england)` English sites, `r nrow(zone_3)` are in Flood Zone 3, which leaves defences out. On the map that counts defences, `r nrow(zone_3_low)` of them have a Low or Very low yearly chance. That rating may depend on defences that have to be kept in good condition. The two maps also differ in date, method and limits.
 :::
 
 ```{r zone-by-band}
@@ -613,7 +613,7 @@ Four recommendations follow from the results. The report gives no loss, premium 
 :::
 
 ::: {.callout-important title="R2 | Now" appearance="simple"}
-**Check the defences behind the Zone 3 sites.** `r nrow(zone_3_low)` sites worth `r gbp_m(zone_3_low)` are in Zone 3 and have a Low or Very low yearly chance with defences. **Action:** For each site, find out who maintains the defences, what standard they give and what is planned for them.
+**Check the defences behind the Zone 3 sites.** `r nrow(zone_3_low)` sites worth `r gbp_m(zone_3_low)` are in Zone 3 and have a Low or Very low yearly chance with defences. **Action:** For each site, find out whether defences protect it, who maintains them, what standard they give and what is planned.
 :::
 
 ::: {.callout-warning title="R3 | Next climate report" appearance="simple"}

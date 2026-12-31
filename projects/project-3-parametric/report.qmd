@@ -399,7 +399,7 @@ A 10% annual probability is a design choice for this example. A lower trigger wo
 
 ### 3.4 Trigger Years and Recorded Floods
 
-The 10-year trigger was passed in `r nrow(trigger_breaches)` of `r record_length` water years, which is what a 1-in-10 year level should give. Table 3 sets those years against the Environment Agency's [Recorded Flood Outlines](https://environment.data.gov.uk/dataset/8c75e700-d465-11e4-8b5b-f0def148f590).
+The 10-year trigger was passed in `r nrow(trigger_breaches)` of `r record_length` water years. A count near 6 is by design, because the level was set on the same years. Table 3 sets those years against the Environment Agency's [Recorded Flood Outlines](https://environment.data.gov.uk/dataset/8c75e700-d465-11e4-8b5b-f0def148f590).
 
 - **Paid and flooded:** 3 years. These are all the years with an outline over the site.
 - **Paid, no recorded flood:** 3 years (2000/01, 2023/24 and 2025/26). The Agency notes that a missing outline does not prove that an area did not flood.

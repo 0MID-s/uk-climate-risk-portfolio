@@ -97,8 +97,8 @@ action_matrix <- tribble(
   "Obtain a site flood risk assessment and written insurance terms",
   "HIGH", "P1-R1",
 
-  paste0(n_zone3_defended, " of ", n_zone3, " Zone 3 sites are Low or Very low once defences are counted"),
-  "Find out who maintains the defences and what is planned for them",
+  paste0(n_zone3_defended, " of ", n_zone3, " Zone 3 sites are Low or Very low on the map with defences"),
+  "Find out whether defences protect each site and who maintains them",
   "HIGH", "P1-R2",
 
   paste0("Frontier sites in England rise from ", n_frontier, " to ", n_frontier_later, " by the 2050s"),
@@ -231,7 +231,7 @@ knitr::kable(sector_weights, format = "html")
 
 ::: {.column width="38%"}
 - **`r n_frontier` of `r nrow(scored)` sites (£`r gbp_frontier`m)** are at the frontier today: the flood map gives them a yearly chance above 1 in 75. `r n_borderline` more are borderline
-- **`r n_zone3_defended` of `r n_zone3`** Zone 3 sites drop below 1 in 100 once defences are counted
+- **`r n_zone3_defended` of `r n_zone3`** Zone 3 sites are below 1 in 100 on the map with defences
 - **`r n_frontier_later` of `r n_england` English sites (£`r gbp_frontier_later`m)** are at the frontier in the 2050s (Environment Agency Climate Change 1, based on RCP8.5)
 
 The line is a yardstick on a map, not an insurer's decision.
