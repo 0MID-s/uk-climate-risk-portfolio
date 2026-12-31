@@ -71,8 +71,9 @@ Designs a river-flow trigger for one illustrative asset at Langport, using 60 ye
 measured flows, and compares the trigger years with recorded floods at the site.
 
 **Result:** The trigger was passed in 6 of the 60 years, which is what a 1-in-10-year trigger
-should give, and these include all 3 years with a recorded flood at the site. The expected
-payout is about £1.2m a year for a limit of £11.6m, before an insurer's costs and margin.
+should give, and these include all 3 years with a recorded flood at the site. If every
+trigger year pays the full limit of £11.6m, the expected payout is about £1.2m a year, before
+an insurer's costs and margin.
 Main limit: three floods are very few, and the 10-day flow window was chosen on the same
 record, which flatters the match.
 
